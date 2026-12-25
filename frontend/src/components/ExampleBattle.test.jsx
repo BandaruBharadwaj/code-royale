@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { battleAt, FINAL_SCORE, formatClock } from './exampleBattle.js'
+import { battleAt, FINAL_SCORE } from './exampleBattle.js'
+import { formatClock } from './time.js'
 import ExampleBattle from './ExampleBattle.jsx'
 
 afterEach(() => vi.useRealTimers())
