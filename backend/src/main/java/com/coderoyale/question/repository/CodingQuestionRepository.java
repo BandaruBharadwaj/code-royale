@@ -17,6 +17,11 @@ public interface CodingQuestionRepository extends JpaRepository<CodingQuestion, 
 
 	List<CodingQuestion> findAllByStatus(QuestionStatus status);
 
+	@Query("""
+			select question.id from CodingQuestion question
+			where question.status = :status and question.referenceTimeMs is null order by question.id""")
+	List<Long> findIdsWithoutReferenceTime(QuestionStatus status);
+
 	/** Makes other changes of the same question wait, so that nobody edits it while it is published. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select question from CodingQuestion question where question.id = :id")

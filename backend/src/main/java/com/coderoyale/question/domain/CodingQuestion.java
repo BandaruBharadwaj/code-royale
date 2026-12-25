@@ -47,6 +47,8 @@ public class CodingQuestion {
 
 	private Integer referenceTimeMs;
 
+	private int revision;
+
 	@Enumerated(EnumType.STRING)
 	private QuestionStatus status;
 
@@ -77,6 +79,12 @@ public class CodingQuestion {
 		this.timeLimitMs = Math.toIntExact(timeLimit.toMillis());
 		// Measured with the old version, so it no longer counts
 		this.referenceTimeMs = null;
+		this.revision++;
+	}
+
+	/** Our solution has passed every test in the sandbox. */
+	public void confirm(int cpuMillis) {
+		this.referenceTimeMs = Math.max(1, cpuMillis);
 	}
 
 	public void publish() {
@@ -130,6 +138,15 @@ public class CodingQuestion {
 
 	public Duration getTimeLimit() {
 		return Duration.ofMillis(this.timeLimitMs);
+	}
+
+	/** How long our own solution takes in the sandbox. Empty until it has passed every test there. */
+	public Integer getReferenceTimeMs() {
+		return this.referenceTimeMs;
+	}
+
+	public int getRevision() {
+		return this.revision;
 	}
 
 	public QuestionStatus getStatus() {

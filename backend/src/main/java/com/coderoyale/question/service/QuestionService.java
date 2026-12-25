@@ -50,7 +50,7 @@ public class QuestionService {
 	@Transactional(readOnly = true)
 	public QuestionDetails getPublished(String slug) {
 		CodingQuestion question = this.questions.findBySlugAndStatus(slug, QuestionStatus.PUBLISHED)
-			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "There is no question at this address."));
+			.orElseThrow(QuestionService::notFound);
 		List<Example> examples = this.tests.findByQuestionIdAndHiddenFalseOrderByPosition(question.getId())
 			.stream()
 			.map((test) -> toExample(question, test))
@@ -59,6 +59,10 @@ public class QuestionService {
 				question.getTopic(), question.getStatement(), question.getStarterCode(),
 				question.getTimeLimit().toMillis(), examples,
 				this.tests.countByQuestionIdAndHiddenTrue(question.getId()));
+	}
+
+	static ApiException notFound() {
+		return new ApiException(HttpStatus.NOT_FOUND, "There is no question at this address.");
 	}
 
 	private Example toExample(CodingQuestion question, TestCase test) {

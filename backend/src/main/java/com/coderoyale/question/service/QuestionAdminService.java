@@ -35,10 +35,14 @@ public class QuestionAdminService {
 
 	private final QuestionChecker checker;
 
-	QuestionAdminService(CodingQuestionRepository questions, TestCaseRepository tests, QuestionChecker checker) {
+	private final QuestionUsage usage;
+
+	QuestionAdminService(CodingQuestionRepository questions, TestCaseRepository tests, QuestionChecker checker,
+			QuestionUsage usage) {
 		this.questions = questions;
 		this.tests = tests;
 		this.checker = checker;
+		this.usage = usage;
 	}
 
 	@Transactional(readOnly = true)
@@ -55,7 +59,7 @@ public class QuestionAdminService {
 
 	@Transactional(readOnly = true)
 	public AdminQuestion get(Long id) {
-		return toAdminQuestion(this.questions.findById(id).orElseThrow(this::notFound));
+		return toAdminQuestion(this.questions.findById(id).orElseThrow(QuestionAdminService::notFound));
 	}
 
 	@Transactional
@@ -76,10 +80,14 @@ public class QuestionAdminService {
 			throw new ApiException(HttpStatus.CONFLICT,
 					"Players may be solving this question right now. Archive it before you change it.");
 		}
+		if (this.usage.isUsed(id)) {
+			throw new ApiException(HttpStatus.CONFLICT,
+					"Players have already sent solutions for this question, so it can no longer change. Create a new one.");
+		}
 		question.change(draft.slug(), draft.title(), draft.statement(), draft.difficulty(), draft.topic(),
 				signature(draft), draft.referenceSolution(), Duration.ofMinutes(draft.battleMinutes()),
 				Duration.ofMillis(draft.timeLimitMs()));
-		removeTests(id);
+		this.tests.deleteByQuestion(id);
 		save(question, draft);
 		return toAdminQuestion(question);
 	}
@@ -87,6 +95,10 @@ public class QuestionAdminService {
 	@Transactional
 	public AdminQuestion publish(Long id) {
 		CodingQuestion question = findForChange(id);
+		if (question.getReferenceTimeMs() == null) {
+			throw new ApiException(HttpStatus.CONFLICT,
+					"First check our solution. Players only get questions that surely can be solved.");
+		}
 		question.publish();
 		return toAdminQuestion(question);
 	}
@@ -98,13 +110,16 @@ public class QuestionAdminService {
 		return toAdminQuestion(question);
 	}
 
-	/** All or none, so that a failed start can simply be repeated. */
+	/**
+	 * All or none, so that a failed start can simply be repeated. The automated tests have checked
+	 * these questions, and the sandbox may not be running yet.
+	 */
 	@Transactional
 	int publishFirstQuestions(List<QuestionDraft> drafts) {
 		if (this.questions.count() > 0) {
 			return 0;
 		}
-		drafts.forEach((draft) -> publish(create(draft).id()));
+		drafts.forEach((draft) -> findForChange(create(draft).id()).publish());
 		return drafts.size();
 	}
 
@@ -126,21 +141,11 @@ public class QuestionAdminService {
 		this.tests.saveAll(newTests);
 	}
 
-	private void removeTests(Long questionId) {
-		try {
-			this.tests.deleteByQuestion(questionId);
-		}
-		catch (DataIntegrityViolationException ex) {
-			throw new ApiException(HttpStatus.CONFLICT,
-					"Players have already sent solutions for this question, so it can no longer change. Create a new one.");
-		}
-	}
-
 	private CodingQuestion findForChange(Long id) {
-		return this.questions.findForChange(id).orElseThrow(this::notFound);
+		return this.questions.findForChange(id).orElseThrow(QuestionAdminService::notFound);
 	}
 
-	private ApiException notFound() {
+	static ApiException notFound() {
 		return new ApiException(HttpStatus.NOT_FOUND, "There is no question with this number.");
 	}
 
@@ -160,7 +165,8 @@ public class QuestionAdminService {
 					.stream()
 					.map((test) -> new TestDraft(test.isHidden(), test.getInput(), test.getExpectedOutput()))
 					.toList());
-		return new AdminQuestion(question.getId(), question.getStatus(), question.getStarterCode(), content);
+		return new AdminQuestion(question.getId(), question.getStatus(), question.getStarterCode(),
+				question.getReferenceTimeMs(), content);
 	}
 
 	private static AdminQuestionSummary summary(CodingQuestion question, TestCount count) {
