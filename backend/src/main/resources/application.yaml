@@ -2,12 +2,16 @@ spring:
   application:
     name: code-royale
   config:
-    # Database passwords, shared with Docker. The file is optional: tests do not need it.
+    # Passwords, shared with Docker. The file is optional: tests do not need it.
     import: optional:file:../infra/.env[.properties]
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5432/coderoyale}
     username: ${DATABASE_USERNAME:coderoyale}
     password: ${POSTGRES_PASSWORD:}
+    hikari:
+      data-source-properties:
+        # Otherwise "already exists" errors write email addresses into the log
+        logServerErrorDetail: false
   jpa:
     hibernate:
       # Flyway creates the tables. Hibernate only checks that the Java classes match them.
@@ -22,6 +26,15 @@ server:
   port: 8080
   # Only this computer can reach the server unless SERVER_ADDRESS says otherwise
   address: ${SERVER_ADDRESS:127.0.0.1}
+
+code-royale:
+  auth:
+    # Signs the access tokens. Whoever knows it can sign in as anyone.
+    jwt-secret: ${JWT_SECRET:}
+    access-token-lifetime: 15m
+    refresh-token-lifetime: 14d
+    # Browsers accept secure cookies over HTTPS, and over HTTP only on localhost
+    secure-cookie: ${SECURE_COOKIE:true}
 
 management:
   endpoints:
