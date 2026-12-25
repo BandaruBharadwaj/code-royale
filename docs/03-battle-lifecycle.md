@@ -92,7 +92,7 @@ sequenceDiagram
 | Information | You | Opponent |
 |---|---|---|
 | Number of tests passed | Yes | Yes |
-| Input and output of failed **public** tests | Yes | No |
+| Input and output of failed **public** tests | Yes, with **Run** | No |
 | Details of **hidden** tests | Never, only pass or fail | Never |
 | Your code | Yes | Only after the battle, if you share it |
 

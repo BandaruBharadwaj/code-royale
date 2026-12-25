@@ -38,6 +38,8 @@ Each question has a reference solution with a measured time.
 | Up to 6 times | 20 |
 | Slower | 0 |
 
+Both times cover the whole program, including about 0.1 seconds for the start of Java.
+
 There are bands, not exact milliseconds, because the same code can take 40 ms and then
 55 ms on the same server. Nobody should lose a battle to noise. The reference time will be
 measured on the same sandbox, and the bands will be tuned in Phase 9 with real numbers.
@@ -123,7 +125,8 @@ system known from chess and starts at 1000.
 | Claiming a reward twice | Unique constraint on the reward ledger |
 | Two friends trading wins | Full rewards for the first 3 battles a day against the same person, then none |
 | Hard-coding public answers | Hidden tests carry 80% of the correctness points |
-| Printing hidden inputs | Output of hidden tests is never shown |
+| Printing hidden inputs | After **Submit**, nothing that the program printed or returned is shown |
+| Faking the result inside the program | The backend compares the answers itself, and the sandbox does not know the right ones |
 | Copying a solution | Similar code is flagged for an admin, never punished automatically |
 
 **Not solved:** the platform cannot stop someone from using another device or outside help

@@ -114,7 +114,10 @@ One large action, and everything else is smaller.
 ```
 
 - The two progress bars grow towards the timer from both sides, like a fighting game.
-- **Run** checks public tests only and does not count. **Submit** runs all tests.
+- **Run** checks public tests only and does not count. It shows the answer, the printed text and the
+  error of every test. **Submit** runs all tests and shows only passed or not passed.
+- The practice page works the same way. On phones, Run and Submit stay at the bottom of the screen
+  and open the tests.
 - In the last 60 seconds the timer turns red and pulses once per second.
 - Opponent events never cover the editor or take the keyboard focus.
 

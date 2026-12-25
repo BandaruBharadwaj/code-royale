@@ -47,7 +47,7 @@ flowchart TD
 | Spring Boot | Every rule and every score | Running student code |
 | Judge0 | Running code in isolation | Expected answers (it only receives inputs) |
 
-Judge0 never receives the expected answers. It returns what the program printed and our
+Judge0 never receives the expected answers. It returns what the program answered and our
 backend compares it. Code that breaks into the sandbox still cannot find the answers.
 
 ## Backend modules
@@ -60,8 +60,8 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `auth` | Login, registration, JWT, refresh tokens | 4 |
 | `user` | Accounts, roles, profiles, avatars, statistics | 4 |
 | `question` | Questions, test cases, starter code | 5 |
-| `evaluation` | Judge0 client, output comparison | 6 |
-| `submission` | Saving submissions, rate limits, results | 6 |
+| `evaluation` | Judge0 client, waiting line, comparing answers, checking our own solutions | 6 |
+| `submission` | Run and Submit, saving submissions, rate limits, results | 6 |
 | `matchmaking` | Random queue, friend challenges | 7 |
 | `battle` | Battle state, timers, live events | 8 |
 | `scoring` | Score formula, winner decision | 9 |
@@ -89,10 +89,12 @@ does not need to know that XP exists.
 | 4 | **One sandbox run per submission**, covering all its tests | Judge0 recompiles on every run. Ten tests in ten runs would mean ten compilations. |
 | 5 | **STOMP over WebSocket** | STOMP adds named channels and per-user messages, and Spring Security can check each subscription. |
 | 6 | **PostgreSQL is the truth, Redis is disposable** | If Redis is wiped, players re-join the queue and nothing permanent is lost. |
-| 7 | **`CodeExecutor` interface** in front of Judge0 | Tests use a fake one, and Judge0 can be replaced without touching battle code. |
+| 7 | **`CodeExecutor` interface** in front of Judge0 | Most tests use a simple local one for our own code, and Judge0 can be replaced without touching battle code. |
 | 8 | **Short access token + refresh cookie** | A 15-minute JWT is held in memory. The refresh token sits in an `HttpOnly` cookie that JavaScript cannot read, and is stored hashed. |
 | 9 | **The refresh token stays the same until it ends** | Replacing it on every use would detect some thefts, but two open tabs that renew at the same moment would log the player out. It ends after 14 days or at logout. |
-| 10 | **Login limits are counted in memory** | Enough for one server. They start at zero after a restart, and move to Redis if there are ever several servers. |
+| 10 | **Limits and the waiting line are kept in memory** | Enough for one server. They start at zero after a restart, and move to Redis if there are ever several servers. |
+| 11 | **Run and Submit differ in what the program gets** | Run sends only the public tests, so everything the program prints can be shown. Submit sends the hidden inputs too, so nothing it prints or returns is shown or saved, only passed or failed. |
+| 12 | **A question needs a passed check of our solution before publishing** | It proves that the right answers are right, and measures a fair time on the same sandbox. |
 
 ## How signing in works
 
@@ -118,24 +120,57 @@ sequenceDiagram
     participant J as Judge0
 
     P->>B: POST submission (code, idempotency key)
-    B->>B: Check participant, deadline, rate limit
+    B->>B: Rate limit, place in the waiting line
     B->>DB: Save as QUEUED with received_at
     B-->>P: 202 Accepted
-    B->>J: Solution + runner + all inputs
+    B->>J: Solution + all inputs
     loop until finished
         B->>J: Ask for status
     end
-    J-->>B: Outputs, CPU time, memory
-    B->>B: Compare with expected outputs
+    J-->>B: Answers, CPU time, memory
+    B->>J: Delete the program
+    B->>B: Compare with the right answers
     B->>DB: Save per-test results
-    B-->>P: Live event with the verdict
+    P->>B: Ask for the verdict
 ```
+
+In practice, the website asks twice a second until the verdict is there. In a battle (Phase 8),
+the backend will also check the participant and the deadline, and send the verdict as a live event.
 
 `received_at` is the time that counts for scoring. A slow sandbox queue never costs a
 player points.
 
 If a test exceeds its own time limit, the runner reports it and stops. Later tests count
 as failed, so tests are ordered from small inputs to large ones.
+
+### The runner
+
+[Runner.java](../infra/judge0/runner/Runner.java) is our own small program inside the Judge0 image.
+It reads the tests, calls the player's method once per test and prints one line per answer.
+
+- Every test loads the class again, so `static` fields start fresh.
+- It measures each test, catches exceptions with their line, and collects what the code prints.
+- It shares one program with the player's code, so **its output could be faked and is never
+  trusted**. A faked line does not help: it would have to contain the right answer, and the sandbox
+  does not know it. The CPU time that counts is measured from outside, by Judge0.
+
+### Limits
+
+| Limit | Value |
+|---|---|
+| CPU time per test | The question's limit, 0.5 to 5 seconds. Waiting without working: three times as long |
+| CPU time of the whole program | 2 seconds + 3 × the limit per test, at most 15 seconds |
+| Memory for Java | 256 MB |
+| Programs at the same time | 2. The others wait, at most 50 |
+| Programs per player | 1 at a time and 20 per minute, Run and Submit together |
+| Text shown to the player | Answer 1,000, printed text 2,000, compiler message 4,000 characters |
+
+### When the sandbox fails
+
+- **Run** answers 503 and says that the code is not the problem.
+- **Submit** ends with the status `SYSTEM_ERROR`. It does not count, and the same code can be sent
+  again.
+- **The backend stops** while code is waiting: it is judged after the next start.
 
 ## Repository layout
 

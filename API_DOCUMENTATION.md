@@ -1,6 +1,6 @@
 # API documentation
 
-> **The status and account endpoints work. Everything else is planned.**
+> **Accounts, questions, running code and submitting it work. The rest is planned.**
 > Each phase changes its endpoints from "Planned" to "Working" after they are tested. While
 > the backend runs, http://localhost:8080/swagger-ui.html shows the working endpoints. To try
 > the protected ones there, log in, copy `accessToken` and paste it under **Authorize**.
@@ -42,6 +42,7 @@ address answers 401.
 | 404 | Not found, or not visible to you |
 | 409 | Conflicts with the current state, for example the battle has ended |
 | 429 | Too many requests. `Retry-After` says how many seconds to wait |
+| 503 | The sandbox does not answer, or its waiting line is full. Try again later |
 
 ## Endpoints
 
@@ -135,11 +136,11 @@ PATCH /api/v1/users/me
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `/questions` | All published questions, from easy to hard | Works |
-| GET | `/questions/{slug}` | Statement, starter code, public tests | Works |
-| POST | `/questions/{slug}/run` | Run public tests only | Planned |
-| POST | `/questions/{slug}/submissions` | Submit in practice | Planned |
-| GET | `/submissions/{id}` | Own submission and verdict | Planned |
+| GET | `/questions` | All published questions, from easy to hard | **Working** |
+| GET | `/questions/{slug}` | Statement, starter code, public tests | **Working** |
+| POST | `/questions/{slug}/run` | Try code on the public tests. Nothing is saved | **Working** |
+| POST | `/questions/{slug}/submissions` | Send code for judging with all tests | **Working** |
+| GET | `/submissions/{id}` | Own submission and its verdict | **Working** |
 
 The list is short, so the website filters it itself.
 
@@ -177,6 +178,87 @@ GET /api/v1/questions/power-pair
 - The statement is plain text with three signs: an empty line starts a paragraph, `- ` makes a
   list, and backticks show code. HTML has no effect.
 
+#### Example: run code
+
+```http
+POST /api/v1/questions/power-pair/run
+
+{ "sourceCode": "class Solution { ... }" }
+```
+
+The answer comes when the program has finished, usually after about a second. This one crashed in
+the second of two public tests:
+
+```json
+{
+  "verdict": "RUNTIME_ERROR",
+  "compilerMessage": null,
+  "tests": [
+    { "verdict": "PASSED", "answer": "[0,1]", "printed": "target 9", "error": null, "millis": 3 },
+    {
+      "verdict": "RUNTIME_ERROR",
+      "answer": null,
+      "printed": "target 11",
+      "error": "ArithmeticException: / by zero (line 9)",
+      "millis": null
+    }
+  ]
+}
+```
+
+#### Example: submit code
+
+```http
+POST /api/v1/questions/power-pair/submissions
+Idempotency-Key: 5f0c1f0e-7f0a-4d0e-9a53-0d7b0f6c2a11
+
+{ "sourceCode": "class Solution { ... }" }
+```
+
+It answers 202 at once, with the status `QUEUED`. Ask `GET /submissions/{id}` until the status is
+neither `QUEUED` nor `RUNNING`:
+
+```json
+{
+  "id": "0b9f6a3e-2f1d-4c58-8a77-3f2b7a1c9d10",
+  "question": "power-pair",
+  "status": "WRONG_ANSWER",
+  "receivedAt": "2026-12-25T15:04:31.120Z",
+  "compilerMessage": null,
+  "testsPassed": 1,
+  "testsTotal": 2,
+  "runtimeMs": 134,
+  "memoryKb": 42000,
+  "tests": [
+    { "hidden": false, "passed": true },
+    { "hidden": true, "passed": false }
+  ]
+}
+```
+
+| Verdict | Meaning |
+|---|---|
+| `ACCEPTED` | All tests passed |
+| `WRONG_ANSWER` | A test got another answer |
+| `TIME_LIMIT`, `MEMORY_LIMIT` | Too slow, or more than 256 MB. After `TIME_LIMIT`, the later tests do not run |
+| `RUNTIME_ERROR` | An exception, or the program ended early |
+| `COMPILE_ERROR` | `compilerMessage` says why. Also used when the class or method has another name |
+| `SYSTEM_ERROR` | Only for submissions: the sandbox failed. It does not count |
+
+A single test can also be `PASSED` or `NOT_RUN`. The overall verdict is that of the first test that
+did not pass.
+
+| Rule | Value |
+|---|---|
+| Code | 1 to 50,000 characters |
+| `Idempotency-Key` | A new UUID for each click. The same key returns the same submission |
+| Same code again | Returns the earlier submission, unless the sandbox had failed |
+| Limits | One program at a time and 20 per minute per player, Run and Submit together. Otherwise 429 |
+| Submissions of other players | 404, like unknown ones |
+| Decimal numbers | Right if they differ by at most 0.000001, or by a millionth for large numbers |
+
+There is no way to get the output of a submission, because it could contain hidden tests.
+
 ### Matchmaking and battles (Phases 7 to 9)
 
 | Method | Path | Purpose | Status |
@@ -194,7 +276,7 @@ GET /api/v1/questions/power-pair
 
 There is deliberately no endpoint for sending a score or finishing a battle.
 
-#### Example: submit code
+#### Example: submit code in a battle
 
 ```http
 POST /api/v1/battles/{id}/submissions
@@ -211,8 +293,7 @@ Idempotency-Key: 5f0c1f0e-7f0a-4d0e-9a53-0d7b0f6c2a11
 }
 ```
 
-The verdict follows as a live event. `Idempotency-Key` is a random value the browser
-creates for each click, so a repeated request is recognised.
+The verdict follows as a live event.
 
 ### Progress and learning (Phases 10 to 12)
 
@@ -230,13 +311,13 @@ creates for each click, so a repeated request is recognised.
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `/admin/questions` | All questions with their status and number of tests | Works |
-| GET | `/admin/questions/{id}` | One question with hidden tests and our solution | Works |
-| POST | `/admin/questions` | Create a draft | Works |
-| PUT | `/admin/questions/{id}` | Replace the content of a draft or archived question | Works |
-| POST | `/admin/questions/{id}/publish` | Show it to players | Works |
-| POST | `/admin/questions/{id}/archive` | Take it away from players | Works |
-| POST | `/admin/questions/{id}/verify` | Run our solution on all tests | Planned for Phase 6 |
+| GET | `/admin/questions` | All questions with their status and number of tests | **Working** |
+| GET | `/admin/questions/{id}` | One question with hidden tests and our solution | **Working** |
+| POST | `/admin/questions` | Create a draft | **Working** |
+| PUT | `/admin/questions/{id}` | Replace the content of a draft or archived question | **Working** |
+| POST | `/admin/questions/{id}/verify` | Run our solution on all tests, also the hidden ones | **Working** |
+| POST | `/admin/questions/{id}/publish` | Show it to players | **Working** |
+| POST | `/admin/questions/{id}/archive` | Take it away from players | **Working** |
 
 #### Example: create a question
 
@@ -262,7 +343,9 @@ POST /api/v1/admin/questions
 }
 ```
 
-The answer contains `id`, `status`, the generated `starterCode` and everything above as `content`.
+The answer contains `id`, `status`, the generated `starterCode`, `referenceTimeMs` and everything
+above as `content`. `referenceTimeMs` is empty until `verify` has answered `ACCEPTED`, and again after
+every change. `verify` answers like `run`, together with `cpuMillis` and `memoryKb`.
 
 | Rule | Value |
 |---|---|
@@ -274,8 +357,9 @@ The answer contains `id`, `status`, the generated `starterCode` and everything a
 | Time limit per test | 500 to 5,000 milliseconds |
 | Mistakes | 400, with the place in `errors`, for example `tests[1].arguments` |
 | Address already taken | 409, with `slug` in `errors` |
+| Publishing without a passed check | 409. Call `verify` first |
 | Changing a published question | 409. Archive it first |
-| Changing a question whose tests already judged a solution | 409. Create a new one |
+| Changing a question that a player has already sent code for | 409. Create a new one |
 
 ## Live events (Phase 8)
 

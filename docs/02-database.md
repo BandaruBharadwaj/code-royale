@@ -69,6 +69,7 @@ erDiagram
         int battle_seconds
         int time_limit_ms
         int reference_time_ms
+        int revision
         varchar status
     }
     TEST_CASES {
@@ -125,6 +126,7 @@ erDiagram
         int tests_total
         int runtime_ms
         int memory_kb
+        text compiler_message
         timestamptz received_at
     }
     SUBMISSION_RESULTS {
@@ -249,6 +251,7 @@ hold even then, because PostgreSQL refuses the second row.
 | The score adds up | `final_score` equals the sum of its parts | A manipulated total |
 | `ACCEPTED` means all tests | `tests_passed = tests_total`, and at least one test | A partly correct solution counted as correct |
 | A running battle is complete | Question, start and deadline are required after the ready check | A battle without an end |
+| Hidden tests stay out of messages | `compiler_message` only together with `COMPILE_ERROR` | Saving what a program printed, which could be a hidden test |
 | Names are unique in any spelling | Unique on `lower(email)` and `lower(username)` | "Asha" and "asha" as two players |
 
 The rewards rules arrive with their tables in Phase 9 and 10. All others are in place, and
@@ -270,6 +273,13 @@ The rewards rules arrive with their tables in Phase 9 and 10. All others are in 
 - **`winner_user_id` may be empty**, which means a draw.
 - **Hidden tests:** the API has separate DTOs for public tests. A hidden test's input and
   expected output have no field in any player-facing response.
+- **`reference_time_ms`** is how much CPU time our own solution needs for all tests. It is empty
+  until the solution has passed every test in the sandbox, and again after every change.
+- **`revision`** goes up with every change of a question. If a question changes while its check is
+  still running, the result does not count for the new version.
+- **`submissions.runtime_ms`** is the CPU time of the whole program, including about 0.1 seconds for
+  the start of Java. `submission_results.runtime_ms` comes from inside the program, so it could be
+  faked and must never decide a score.
 - **Roles:** `PLAYER` and `ADMIN` to begin with.
 
 ## Added later, when their phase needs them

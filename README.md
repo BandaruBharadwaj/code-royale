@@ -4,8 +4,9 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 5, questions.** You can sign up, pick one of 12 Java questions and write
-> a solution in the code editor. The website cannot run your code yet: that follows in Phase 6.
+> **Current state: Phase 6, running code.** You can sign up, pick one of 12 Java questions, write a
+> solution, run it and submit it. A sandbox runs the code, and the server checks it with public and
+> hidden tests. Battles against other players follow in Phases 7 to 9.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
@@ -26,11 +27,16 @@ backend does not start without it.
 
 **Every time:** open Docker Desktop, then two terminals in the project folder.
 
-**Terminal 1, the backend.** It starts PostgreSQL too, and creates missing tables:
+**Terminal 1, the backend.** It also starts PostgreSQL and Judge0, the sandbox that runs the code
+of players, and creates missing tables:
 
 ```powershell
 .\scripts\backend.cmd
 ```
+
+The very first start downloads about 3.4 GB for the sandbox and needs about 15 GB of disk space.
+Later it takes a few seconds. The sandbox needs up to a minute more than the backend. Until the
+backend writes `The sandbox is ready`, the website works but cannot run code.
 
 **Terminal 2, the website:**
 
@@ -40,6 +46,9 @@ backend does not start without it.
 
 Then open http://localhost:5173. The top right corner should say **Server online**. Click
 **Create your account** to sign up, then on **Practice**. Stop either one with `Ctrl+C`.
+
+In a question, **Run** tries your code with the public tests and shows what it returned and printed.
+**Submit**, or `Ctrl+Enter`, checks it with all tests.
 
 After getting a new version of the project, stop both and start them again. The scripts then add
 new libraries, tables and questions by themselves.
@@ -55,7 +64,8 @@ Use Chrome, Edge or Firefox. Safari does not keep the sign-in cookie without HTT
 ## Test it
 
 Docker Desktop must be open. The backend tests create their own empty database and remove it
-afterwards, so your data is safe.
+afterwards, so your data is safe. The tests with hostile programs need the sandbox and are skipped
+while it is not running.
 
 ```powershell
 .\scripts\backend.cmd test
@@ -68,7 +78,7 @@ afterwards, so your data is safe.
 ## Databases
 
 The backend script starts PostgreSQL by itself. Redis follows in Phase 7. Your data stays when
-you stop them with this command:
+you stop it with this command:
 
 ```powershell
 docker compose -f infra/compose.yaml down
@@ -98,34 +108,30 @@ It should answer `INSERT 0 1`. The menu then shows **Admin**, where you manage t
 ## Write questions
 
 Click **Admin**, then **New question**. The page checks that every test fits the method. A saved
-question is a draft that players cannot see until you click **Publish**. To change a published
-question, archive it first.
+question is a draft that players cannot see. **Check our solution** runs your solution with all
+tests. When it passes, you can click **Publish**. To change a published question, archive it first.
+Once a player has sent code for a question, it can no longer change.
 
 The first 12 questions come from
 [backend/src/main/resources/questions](backend/src/main/resources/questions). The backend copies
 them only into a database without any questions. After that the database counts, so change
 questions on the admin page and not in these files.
 
-## Judge0, the sandbox for student code (needed from Phase 6)
+## Judge0, the sandbox for the code of players
 
-It uses the same `infra/.env`. The first start downloads about 3.4 GB and needs about 15 GB of
-disk space.
-
-```powershell
-docker compose -f infra/judge0/compose.yaml --env-file infra/.env up -d --build
-```
-
-Then send 11 test programs through it. The script waits until Judge0 is ready, and the last
-line should say `all passed`:
-
-```powershell
-node --env-file=infra/.env infra/judge0/trial.mjs
-```
-
-Stop it to free memory:
+The backend script starts it. It keeps running after you stop the backend and uses about 600 MB of
+memory. This stops it:
 
 ```powershell
 docker compose -f infra/judge0/compose.yaml --env-file infra/.env stop
+```
+
+If the website says that the sandbox is not available, look at Docker Desktop. All four parts of
+`code-royale-judge0` should be running. This sends 11 test programs through it, and the last line
+should say `all passed`:
+
+```powershell
+node --env-file=infra/.env infra/judge0/trial.mjs
 ```
 
 ## Folders
