@@ -71,7 +71,7 @@ One large action, and everything else is smaller.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────┐
-│ ARENA    Practice   Learn   Leaderboard         1,240 XP   (avatar)│
+│ CODE ROYALE   Practice   Learn   Leaderboard  1,240 XP  (avatar) │
 ├──────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │   READY, ASHA?                             ┌── APPRENTICE ─────┐ │

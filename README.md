@@ -1,4 +1,4 @@
-# Interview Battle Arena
+# Code Royale
 
 A competitive multiplayer coding platform. Two players get the same Java question at the
 same moment, write a solution against the clock, and the server decides the winner fairly.

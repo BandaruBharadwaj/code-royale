@@ -23,6 +23,8 @@
 
 - Spring Boot 4.2.x instead of 3.x, because free support for 3.5 ended on 30 June 2026.
 - The GitHub repository is private.
+- The project is called Code Royale (first named Interview Battle Arena). Other projects use
+  this name too, so check it again before a public launch.
 
 ## Proposed, needs approval
 

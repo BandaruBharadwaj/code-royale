@@ -116,3 +116,4 @@ submission restrictions.
 |---|---|
 | 25 December 2026 | Spring Boot 4.2.x instead of 3.x, because free support for 3.5 ended on 30 June 2026 |
 | 25 December 2026 | A new private repository instead of an existing one |
+| 25 December 2026 | Renamed from Interview Battle Arena to **Code Royale** |

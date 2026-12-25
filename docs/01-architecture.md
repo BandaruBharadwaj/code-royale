@@ -52,7 +52,7 @@ backend compares it. Code that breaks into the sandbox still cannot find the ans
 
 ## Backend modules
 
-Package root: `com.battlearena`. Each module has the same inside shape:
+Package root: `com.coderoyale`. Each module has the same inside shape:
 `api` (controllers, DTOs), `domain` (entities), `service`, `repository`.
 
 | Module | Owns | Phase |
@@ -124,7 +124,7 @@ as failed, so tests are ordered from small inputs to large ones.
 ## Planned repository layout
 
 ```text
-interview-battle-arena/
+code-royale/
 ├── backend/            Spring Boot (Phase 2)
 ├── frontend/           React + Vite (Phase 2)
 ├── infra/              Docker Compose files (Phase 2)
