@@ -119,7 +119,7 @@ questions on the admin page and not in these files.
 
 ## Judge0, the sandbox for the code of players
 
-The backend script starts it. It keeps running after you stop the backend and uses about 600 MB of
+The backend script starts it. It keeps running after you stop the backend and uses about 700 MB of
 memory. This stops it:
 
 ```powershell

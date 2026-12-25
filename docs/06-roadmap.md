@@ -77,7 +77,7 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 |---|---|---|
 | **Judge0 does not run on WSL 2 with its default settings.** Its sandbox needs an older Linux feature (cgroup v1) that WSL 2 no longer has (Judge0 issue 603) | Solved in Phase 2 | Two settings switch this feature off, and the trial passed. If it ever fails again, in order: hosted Judge0, Judge0 on a small Linux server, another sandbox behind the same `CodeExecutor` interface |
 | The self-hosted Judge0 contains only Java 13 | Solved in Phase 2 | Our own image adds JDK 21 |
-| Docker fills the memory of a 16 GB computer | Low | Judge0 used about 600 MB in Phase 6 and is limited to a few GB. Stop it when it is not needed |
+| Docker fills the memory of a 16 GB computer | Low | Judge0 used about 700 MB in Phase 6 and is limited to a few GB. Stop it when it is not needed |
 | Judge0's last release is from April 2024 | Medium | Keep it off the public internet, reachable only by the backend. Review alternatives in Phase 13 |
 | **One player with many accounts keeps the sandbox busy** | Medium | Each account has one place in the line and 20 programs per minute. More needs proof that an email is real, see Phase 13 |
 | Hidden tests can be guessed bit by bit, because a program can decide to fail when an input starts with "a" | Low | Every platform of this kind has this gap. In battles, 20 submissions are the limit. Exchange questions now and then |

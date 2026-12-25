@@ -187,7 +187,7 @@ POST /api/v1/questions/power-pair/run
 ```
 
 The answer comes when the program has finished, usually after about a second. This one crashed in
-the second of two public tests:
+the second of three public tests:
 
 ```json
 {
@@ -201,7 +201,8 @@ the second of two public tests:
       "printed": "target 11",
       "error": "ArithmeticException: / by zero (line 9)",
       "millis": null
-    }
+    },
+    { "verdict": "PASSED", "answer": "[0,1]", "printed": "target 8", "error": null, "millis": 0 }
   ]
 }
 ```
@@ -216,7 +217,7 @@ Idempotency-Key: 5f0c1f0e-7f0a-4d0e-9a53-0d7b0f6c2a11
 ```
 
 It answers 202 at once, with the status `QUEUED`. Ask `GET /submissions/{id}` until the status is
-neither `QUEUED` nor `RUNNING`:
+neither `QUEUED` nor `RUNNING`. Here, only two of the ten tests are shown:
 
 ```json
 {
@@ -225,8 +226,8 @@ neither `QUEUED` nor `RUNNING`:
   "status": "WRONG_ANSWER",
   "receivedAt": "2026-12-25T15:04:31.120Z",
   "compilerMessage": null,
-  "testsPassed": 1,
-  "testsTotal": 2,
+  "testsPassed": 7,
+  "testsTotal": 10,
   "runtimeMs": 134,
   "memoryKb": 42000,
   "tests": [
