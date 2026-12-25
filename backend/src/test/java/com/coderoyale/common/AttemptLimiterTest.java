@@ -1,4 +1,4 @@
-package com.coderoyale.auth.service;
+package com.coderoyale.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;

@@ -13,6 +13,9 @@ import com.coderoyale.battle.domain.BattleResult;
 import com.coderoyale.battle.domain.BattleStatus;
 import com.coderoyale.battle.domain.EndReason;
 import com.coderoyale.battle.domain.ParticipantState;
+import com.coderoyale.evaluation.domain.Evaluation;
+import com.coderoyale.evaluation.domain.TestOutcome;
+import com.coderoyale.evaluation.domain.TestVerdict;
 import com.coderoyale.question.domain.CodingQuestion;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.MethodSignature;
@@ -23,7 +26,6 @@ import com.coderoyale.question.domain.Topic;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionResult;
 import com.coderoyale.submission.domain.SubmissionStatus;
-import com.coderoyale.submission.domain.TestVerdict;
 import com.coderoyale.user.domain.Role;
 import com.coderoyale.user.domain.RoleName;
 import com.coderoyale.user.domain.User;
@@ -136,6 +138,34 @@ class EntityMappingTest {
 		assertThat(foundResult.getTestCaseId()).isEqualTo(test.getId());
 		assertThat(foundResult.getVerdict()).isEqualTo(TestVerdict.PASSED);
 		assertThat(foundResult.getRuntimeMs()).isEqualTo(12);
+	}
+
+	@Test
+	void judgedSubmission() {
+		Long asha = saveUser("Asha").getId();
+		Long question = saveQuestion().getId();
+		Submission accepted = new Submission(asha, question, null, "click-1", "hash-1", "code", NOW);
+		accepted.finish(Evaluation.of(
+				List.of(TestOutcome.of(TestVerdict.PASSED), TestOutcome.of(TestVerdict.PASSED)), 130, 41_000));
+		Submission broken = new Submission(asha, question, null, "click-2", "hash-2", "code", NOW);
+		broken.finish(Evaluation.compileError("';' expected", 2));
+		this.database.persist(accepted);
+		this.database.persist(broken);
+		forgetEverything();
+
+		assertThat(this.database.find(Submission.class, accepted.getId())).satisfies((found) -> {
+			assertThat(found.getStatus()).isEqualTo(SubmissionStatus.ACCEPTED);
+			assertThat(found.getTestsPassed()).isEqualTo(2);
+			assertThat(found.getTestsTotal()).isEqualTo(2);
+			assertThat(found.getRuntimeMs()).isEqualTo(130);
+			assertThat(found.getMemoryKb()).isEqualTo(41_000);
+			assertThat(found.getCompilerMessage()).isNull();
+		});
+		assertThat(this.database.find(Submission.class, broken.getId())).satisfies((found) -> {
+			assertThat(found.getStatus()).isEqualTo(SubmissionStatus.COMPILE_ERROR);
+			assertThat(found.getTestsPassed()).isZero();
+			assertThat(found.getCompilerMessage()).isEqualTo("';' expected");
+		});
 	}
 
 	private User saveUser(String username) {

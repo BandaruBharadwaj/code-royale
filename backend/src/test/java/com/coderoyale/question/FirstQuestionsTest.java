@@ -5,19 +5,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import com.coderoyale.LocalSandbox;
+import com.coderoyale.evaluation.domain.Evaluation;
+import com.coderoyale.evaluation.service.Evaluator;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.MethodSignature;
 import com.coderoyale.question.domain.MethodSignature.Parameter;
+import com.coderoyale.question.service.JudgedQuestion;
+import com.coderoyale.question.service.JudgedQuestion.JudgedTest;
 import com.coderoyale.question.service.QuestionDraft;
 import com.coderoyale.question.service.QuestionDraft.TestDraft;
 
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.yaml.snakeyaml.LoaderOptions;
@@ -36,8 +42,7 @@ class FirstQuestionsTest {
 
 	private static final Path WRONG_SOLUTIONS = Path.of("src/test/resources/wrong-solutions");
 
-	@TempDir
-	private Path folder;
+	private static final Evaluator EVALUATOR = new Evaluator(new LocalSandbox(), JsonMapper.shared());
 
 	static List<QuestionDraft> questions() throws IOException {
 		Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
@@ -77,17 +82,14 @@ class FirstQuestionsTest {
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("questions")
-	void ourSolutionPassesEveryTest(QuestionDraft question) throws Exception {
+	void ourSolutionPassesEveryTest(QuestionDraft question) {
 		assertThat(failedTests(question, question.referenceSolution())).isEmpty();
 	}
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("questions")
-	void starterCodeCompilesButSolvesNothing(QuestionDraft question) throws Exception {
-		var method = new MethodSignature(question.methodName(), question.returnType(),
-				question.parameters().stream().map((each) -> new Parameter(each.name(), each.type())).toList());
-
-		List<Integer> failed = failedTests(question, method.toStarterCode());
+	void starterCodeCompilesButSolvesNothing(QuestionDraft question) {
+		List<Integer> failed = failedTests(question, method(question).toStarterCode());
 
 		// Public tests must show that something is missing
 		assertThat(failed).containsAnyOf(1, 2, 3);
@@ -96,7 +98,7 @@ class FirstQuestionsTest {
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("wrongSolutions")
-	void wrongSolutionFails(WrongSolution wrong) throws Exception {
+	void wrongSolutionFails(WrongSolution wrong) throws IOException {
 		List<Integer> failed = failedTests(wrong.question(), Files.readString(wrong.file()));
 
 		assertThat(failed).isNotEmpty().hasSizeLessThan(wrong.question().tests().size());
@@ -104,8 +106,24 @@ class FirstQuestionsTest {
 			.anyMatch((position) -> wrong.question().tests().get(position - 1).hidden());
 	}
 
-	private List<Integer> failedTests(QuestionDraft question, String source) throws Exception {
-		return TrustedCode.compile(this.folder, source, question.methodName()).failedTests(question);
+	/** The positions of the tests that it does not pass, starting at 1. */
+	private static List<Integer> failedTests(QuestionDraft question, String source) {
+		List<JudgedTest> tests = question.tests()
+			.stream()
+			.map((test) -> new JudgedTest(0L, test.hidden(), test.arguments(), test.expected()))
+			.toList();
+		Evaluation evaluation = EVALUATOR.evaluate(source, new JudgedQuestion(0L, question.slug(), 1, method(question),
+				Duration.ofMillis(question.timeLimitMs()), question.referenceSolution(), tests), tests);
+		assertThat(evaluation.compilerMessage()).isNull();
+		return IntStream.rangeClosed(1, tests.size())
+			.filter((position) -> !evaluation.tests().get(position - 1).passed())
+			.boxed()
+			.toList();
+	}
+
+	private static MethodSignature method(QuestionDraft question) {
+		return new MethodSignature(question.methodName(), question.returnType(),
+				question.parameters().stream().map((each) -> new Parameter(each.name(), each.type())).toList());
 	}
 
 	private static List<Path> list(Path folder) throws IOException {

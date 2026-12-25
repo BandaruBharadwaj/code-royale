@@ -62,8 +62,21 @@ public class Browser {
 		return send(HttpMethod.GET, path, null);
 	}
 
+	public MvcTestResult post(String path, Object body) {
+		return send(HttpMethod.POST, path, body);
+	}
+
+	public MvcTestResult post(String path, Object body, String idempotencyKey) {
+		return send(HttpMethod.POST, path, body, Map.of("Idempotency-Key", idempotencyKey));
+	}
+
 	public MvcTestResult send(HttpMethod method, String path, Object body) {
+		return send(method, path, body, Map.of());
+	}
+
+	private MvcTestResult send(HttpMethod method, String path, Object body, Map<String, String> headers) {
 		var request = this.mvc.method(method).uri(path).remoteAddress(this.address);
+		headers.forEach(request::header);
 		if (this.cookie != null) {
 			request.cookie(this.cookie);
 		}

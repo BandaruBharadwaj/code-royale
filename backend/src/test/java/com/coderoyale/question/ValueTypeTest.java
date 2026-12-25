@@ -1,16 +1,9 @@
 package com.coderoyale.question;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 
-import java.nio.file.Path;
-import java.util.List;
-
-import com.coderoyale.question.domain.MethodSignature;
-import com.coderoyale.question.domain.MethodSignature.Parameter;
 import com.coderoyale.question.domain.ValueType;
 
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -18,19 +11,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import tools.jackson.databind.json.JsonMapper;
 
 class ValueTypeTest {
-
-	@TempDir
-	private Path folder;
-
-	@ParameterizedTest
-	@EnumSource
-	void starterCodeCompilesForEveryType(ValueType type) {
-		var method = new MethodSignature("solve", type.getJavaName(),
-				List.of(new Parameter("value", type.getJavaName())));
-
-		assertThatCode(() -> TrustedCode.compile(this.folder, method.toStarterCode(), "solve"))
-			.doesNotThrowAnyException();
-	}
 
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """

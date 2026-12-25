@@ -14,11 +14,11 @@ import com.coderoyale.battle.domain.BattleStatus;
 import com.coderoyale.battle.domain.EndReason;
 import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
+import com.coderoyale.evaluation.domain.TestVerdict;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.QuestionStatus;
 import com.coderoyale.question.domain.Topic;
 import com.coderoyale.submission.domain.SubmissionStatus;
-import com.coderoyale.submission.domain.TestVerdict;
 import com.coderoyale.user.domain.UserStatus;
 
 import org.flywaydb.core.Flyway;
@@ -164,6 +164,12 @@ class DatabaseRulesTest {
 						"update submissions set status = 'ACCEPTED'"),
 				arguments("negative runtime", "submissions_measurements_positive",
 						"update submissions set runtime_ms = -1"),
+				arguments("printed text saved as a compiler message", "submissions_message_from_compiler",
+						"update submissions set status = 'WRONG_ANSWER', compiler_message = 'hidden test'"),
+				arguments("endless compiler message", "submissions_message_from_compiler",
+						"update submissions set status = 'COMPILE_ERROR', compiler_message = repeat('x', 4001)"),
+				arguments("question without a version", "coding_questions_revision_positive",
+						"update coding_questions set revision = 0"),
 				arguments("two verdicts for one test", "submission_results_one_per_test",
 						"insert into submission_results (submission_id, test_case_id, verdict) values (" + submission
 								+ ", -1, 'PASSED')"),

@@ -3,16 +3,20 @@ package com.coderoyale.question;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 import com.coderoyale.ApplicationTest;
 import com.coderoyale.Browser;
+import com.coderoyale.TestSandbox;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,6 +54,9 @@ class QuestionApiTest {
 	private JdbcClient jdbc;
 
 	@Autowired
+	private TestSandbox sandbox;
+
+	@Autowired
 	@Qualifier("requestMappingHandlerMapping")
 	private RequestMappingHandlerMapping endpoints;
 
@@ -68,10 +75,18 @@ class QuestionApiTest {
 				insert into user_roles select users.id, roles.id from users, roles
 				where users.username = 'Boss' and roles.name = 'ADMIN'""").update();
 		this.admin.refresh();
+		// The sandbox measures the first questions after the start
+		Awaitility.await()
+			.atMost(Duration.ofSeconds(60))
+			.until(() -> this.jdbc.sql("select count(*) from coding_questions where reference_time_ms is null")
+				.query(Long.class)
+				.single() == 0);
+		this.sandbox.reset();
 	}
 
 	@AfterEach
 	void removeQuestions() {
+		this.sandbox.reset();
 		this.jdbc.sql("delete from submissions").update();
 		this.jdbc.sql("delete from coding_questions where slug like 'test-%'").update();
 	}
@@ -177,6 +192,8 @@ class QuestionApiTest {
 		assertThat(this.player.send(HttpMethod.POST, ADMIN, draft("test-mine"))).hasStatus(HttpStatus.FORBIDDEN);
 		assertThat(this.player.send(HttpMethod.PUT, ADMIN + "/" + id, draft("test-mine")))
 			.hasStatus(HttpStatus.FORBIDDEN);
+		assertThat(this.player.send(HttpMethod.POST, ADMIN + "/" + id + "/verify", null))
+			.hasStatus(HttpStatus.FORBIDDEN);
 		assertThat(this.player.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null))
 			.hasStatus(HttpStatus.FORBIDDEN);
 		assertThat(this.player.send(HttpMethod.POST, ADMIN + "/" + id + "/archive", null))
@@ -201,6 +218,60 @@ class QuestionApiTest {
 
 		publish(id);
 		assertThat(this.player.get(PLAYER + "/test-new")).hasStatusOk();
+	}
+
+	@Test
+	void onlyCheckedQuestionsCanBePublished() {
+		Long id = create(draft("test-new"));
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null)).hasStatus(HttpStatus.CONFLICT)
+			.bodyJson()
+			.extractingPath("$.detail")
+			.asString()
+			.startsWith("First check our solution");
+
+		String result = Browser.text(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/verify", null));
+
+		assertThat(JsonPath.<String>read(result, "$.verdict")).isEqualTo("ACCEPTED");
+		assertThat(JsonPath.<List<String>>read(result, "$.tests[*].answer")).containsExactly("9", "0", "-10");
+		assertThat(this.admin.get(ADMIN + "/" + id)).bodyJson().extractingPath("$.referenceTimeMs").isEqualTo(100);
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null)).hasStatusOk();
+
+		archive(id);
+		assertThat(this.admin.send(HttpMethod.PUT, ADMIN + "/" + id, draft("test-new"))).hasStatusOk();
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null))
+			.as("a changed question needs a new check")
+			.hasStatus(HttpStatus.CONFLICT);
+	}
+
+	@Test
+	void wrongAnswersOfOurOwnAreFound() {
+		Map<String, Object> draft = draft("test-wrong");
+		draft.put("tests", List.of(test(false, "[[1, 2], 3]", "9"), test(true, "[[1], 1]", "2")));
+		Long id = create(draft);
+
+		MvcTestResult result = this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/verify", null);
+
+		assertThat(result).hasStatusOk();
+		assertThat(JsonPath.<String>read(Browser.text(result), "$.verdict")).isEqualTo("WRONG_ANSWER");
+		assertThat(JsonPath.<String>read(Browser.text(result), "$.tests[1].answer")).isEqualTo("1");
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null))
+			.hasStatus(HttpStatus.CONFLICT);
+	}
+
+	/** Otherwise players could get a version that nobody has checked. */
+	@Test
+	void checkDoesNotCountForAVersionThatCameLater() throws Exception {
+		Long id = create(draft("test-new"));
+		this.sandbox.close();
+		var check = CompletableFuture
+			.supplyAsync(() -> this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/verify", null));
+		Awaitility.await().until(() -> !this.sandbox.getPrograms().isEmpty());
+		assertThat(this.admin.send(HttpMethod.PUT, ADMIN + "/" + id, draft("test-new"))).hasStatusOk();
+		this.sandbox.open();
+
+		assertThat(check.get()).hasStatusOk();
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null))
+			.hasStatus(HttpStatus.CONFLICT);
 	}
 
 	@Test
@@ -302,6 +373,7 @@ class QuestionApiTest {
 	void unknownQuestionIsNotFound() {
 		assertThat(this.admin.get(ADMIN + "/0")).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(this.admin.send(HttpMethod.PUT, ADMIN + "/0", draft("test-new"))).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/0/verify", null)).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/0/publish", null)).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/0/archive", null)).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(this.admin.get(ADMIN + "/abc")).hasStatus(HttpStatus.BAD_REQUEST);
@@ -393,7 +465,12 @@ class QuestionApiTest {
 		draft.put("parameters", parameters("numbers", "int[]", "factor", "int"));
 		draft.put("battleMinutes", 15);
 		draft.put("timeLimitMs", 2000);
-		draft.put("referenceSolution", "class Solution { }");
+		draft.put("referenceSolution", """
+				class Solution {
+					int weightedSum(int[] numbers, int factor) {
+						return factor * java.util.Arrays.stream(numbers).sum();
+					}
+				}""");
 		draft.put("tests", List.of(test(false, "[[1, 2], 3]", "9"), test(true, "[[], 1]", "0"),
 				test(true, "[[-5], 2]", "-10")));
 		return draft;
@@ -430,7 +507,9 @@ class QuestionApiTest {
 		return idOf((String) draft.get("slug"));
 	}
 
+	/** As if our solution had passed in the sandbox. */
 	private Long publish(Long id) {
+		this.jdbc.sql("update coding_questions set reference_time_ms = 100 where id = ?").param(id).update();
 		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null)).hasStatusOk()
 			.bodyJson()
 			.extractingPath("$.status")
