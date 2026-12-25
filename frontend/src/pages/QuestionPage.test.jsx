@@ -45,7 +45,7 @@ test('a question shows its text, its public tests and how many are hidden', asyn
   expect(tests.getByText('[4,4]')).toBeInTheDocument()
   expect(tests.getByText('[1,0]')).toBeInTheDocument()
   expect(tests.getByText(/^7 more tests are hidden/)).toBeInTheDocument()
-  expect(tests.getByText(/cannot run your code yet/)).toBeInTheDocument()
+  expect(tests.getByRole('status')).toBeEmptyDOMElement()
   expect(await editor()).toHaveValue(START)
 })
 

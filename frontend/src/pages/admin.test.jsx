@@ -25,7 +25,10 @@ const CONTENT = {
     { hidden: true, arguments: '[[4, 4], 8]', expected: '[0, 1]' },
   ],
 }
-const question = (status, content = CONTENT) => [200, { id: 5, status, starterCode: 'code', content }]
+const question = (status, content = CONTENT, referenceTimeMs = 134) => [
+  200,
+  { id: 5, status, starterCode: 'code', referenceTimeMs, content },
+]
 
 const type = async (label, text) => {
   await userEvent.clear(screen.getByLabelText(label))
@@ -122,6 +125,60 @@ test('mistakes are shown where they were made', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(await screen.findByText('Use at least one public and one hidden test')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Add a test' })).toHaveFocus()
+})
+
+test('publishing needs a solution that passes every test', async () => {
+  const outcome = { answer: null, printed: '', error: null, millis: 3 }
+  const passed = { ...outcome, verdict: 'PASSED', answer: '[0,1]' }
+  const server = fakeServer({
+    'POST /auth/refresh': session(BOSS),
+    'GET /admin/questions/5': question('DRAFT', CONTENT, null),
+    'PUT /admin/questions/5': question('DRAFT', CONTENT, null),
+    'POST /admin/questions/5/verify': [
+      problem(503, 'The sandbox that runs code is not available.'),
+      [200, { verdict: 'COMPILE_ERROR', compilerMessage: "Solution.java:1: error: ';' expected", tests: [] }],
+      [
+        200,
+        {
+          verdict: 'WRONG_ANSWER',
+          compilerMessage: null,
+          tests: [passed, { ...outcome, verdict: 'WRONG_ANSWER', answer: '[1,0]' }],
+        },
+      ],
+      [200, { verdict: 'ACCEPTED', compilerMessage: null, tests: [passed, passed], cpuMillis: 215 }],
+    ],
+  })
+  open('/admin/questions/5')
+  const check = () => userEvent.click(screen.getByRole('button', { name: 'Check our solution' }))
+  expect(await screen.findByRole('button', { name: 'Publish' })).toBeDisabled()
+
+  await check()
+  expect(await screen.findByRole('alert')).toHaveTextContent('The sandbox that runs code is not available.')
+  await check()
+  expect(await screen.findByRole('region', { name: 'What the compiler says' })).toHaveTextContent("';' expected")
+  await check()
+  const failed = await screen.findByRole('alert', { name: 'Our solution failed' })
+  await waitFor(() => expect(failed).toHaveTextContent('Wrong answer'))
+  expect(within(failed).getAllByRole('heading', { level: 3 }).map((each) => each.textContent)).toEqual(['Test 2 Wrong answer'])
+  expect(failed).toHaveTextContent('expected[0, 1]yours[1,0]')
+  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByText('Saved')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  await check()
+  expect(await screen.findByText('Our solution passed every test in 0.21 seconds.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+  // The check was for the saved version, and saving makes a new one
+  await type('Title', 'Power duo')
+  expect(screen.getByRole('button', { name: 'Check our solution' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByText('Before you can publish, our solution has to pass every test.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  expect(server.to('POST /admin/questions/5/verify')).toHaveLength(4)
 })
 
 test('a published question must be archived before it can change', async () => {

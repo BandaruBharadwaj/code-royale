@@ -33,8 +33,10 @@ export function fakeServer(routes) {
     const request = {
       name,
       token: config.headers.get('Authorization') ?? null,
+      idempotencyKey: config.headers.get('Idempotency-Key') ?? null,
       body: config.data ? JSON.parse(config.data) : null,
     }
+    config.signal?.throwIfAborted()
     requests.push(request)
     let answer = routes[name]
     const isList = Array.isArray(answer) && typeof answer[0] !== 'number'
