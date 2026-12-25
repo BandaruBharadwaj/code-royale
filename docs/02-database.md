@@ -65,6 +65,7 @@ erDiagram
         varchar topic
         jsonb method_signature
         text starter_code
+        text reference_solution
         int battle_seconds
         int time_limit_ms
         int reference_time_ms

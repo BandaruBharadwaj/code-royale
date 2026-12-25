@@ -24,7 +24,8 @@ am I facing, how much time is left, and who is ahead.
 
 - **Blue is you and violet is the opponent on every screen.** Nobody has to read a label in
   the middle of a battle.
-- Avatars have colours of their own (`--avatar-...`), so they never look like a meaning.
+- Avatars and Java code have colours of their own (`--avatar-...`, `--code-...`), so they never
+  look like a meaning. Difficulty is shown by one to three bars, not by a colour.
 - Headings: Chakra Petch. Text: Inter. Code, timers and scores: JetBrains Mono, whose
   digits all have the same width, so the timer does not wobble.
 - Panels have one cut corner. That single shape is the signature of the arena.
@@ -47,7 +48,7 @@ am I facing, how much time is left, and who is ahead.
 | 11 | Player profile | `/players/:username` | Player | 4 |
 | 12 | Achievements | `/achievements` | Player | 10 |
 | 13 | Tournaments | `/tournaments` | Player | 11 |
-| 14 | Admin | `/admin` | Admin | 5 onwards |
+| 14 | Admin | `/admin`, `/admin/questions/new`, `/admin/questions/:id` | Admin | 5 onwards |
 
 ```mermaid
 flowchart LR
@@ -153,8 +154,7 @@ effects become simple fades.
 ## Responsive and accessible
 
 - **1024 px and wider:** the full battle layout above.
-- **Tablet:** the question collapses into a drawer.
-- **Phone:** tabs for Question, Code and Tests. Every other page works fully. Monaco does
-  not officially support phone browsers, so battles there show a notice first.
+- **Tablet and phone:** tabs for Question, Code and Tests. Every other page works fully. Monaco
+  does not officially support phone browsers, so the editor shows a notice there.
 - Pass and fail always have an icon and text, never colour alone.
 - Everything can be reached by keyboard. `Ctrl+Enter` submits.

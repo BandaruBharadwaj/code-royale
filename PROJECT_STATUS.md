@@ -1,6 +1,6 @@
 # Project status
 
-**Current phase:** 4, accounts. Finished, waiting for approval.
+**Current phase:** 5, questions and editor. Finished, waiting for approval.
 **Last updated:** 25 December 2026
 
 | Phase | Status |
@@ -8,8 +8,8 @@
 | 1. Requirements, architecture, database, UI concept, roadmap | Approved on 25 December 2026 |
 | 2. Project setup and Judge0 trial | Approved on 25 December 2026 |
 | 3. PostgreSQL, entities, migrations | Approved on 25 December 2026 |
-| 4. Authentication and profiles | **Done, waiting for approval** |
-| 5. Question bank and editor | Not started |
+| 4. Authentication and profiles | Approved on 25 December 2026 |
+| 5. Question bank and editor | **Done, waiting for approval** |
 | 6. Judge0 evaluation | Not started |
 | 7. Matchmaking and lobby | Not started |
 | 8. Live 1v1 battles | Not started |
@@ -19,12 +19,62 @@
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
 
+## Phase 5
+
+| Part | State |
+|---|---|
+| 12 questions of our own: 4 easy, 5 medium, 3 hard. Each has 3 public and 7 hidden tests | Done, tested |
+| Practice list with filters, and a page to solve a question | Done, tested |
+| Code editor (Monaco). Unfinished code is kept in the browser, separately for each player | Done, tested |
+| Admin pages to write, change, publish and archive questions | Done, tested |
+| **Running code and checking it against the tests** | Not part of this phase. It follows in Phase 6 |
+
+### Tested
+
+- Backend: 325 automated tests.
+  - Our 12 solutions really run and pass all tests. 28 typical wrong solutions really run too,
+    and hidden tests catch every one of them.
+  - The right answers were calculated twice, by a slow and simple JavaScript program and by our
+    Java solution. Both agree.
+  - One test opens every address of the API as a player and searches the answers for hidden
+    tests, our solutions and drafts. It will also check addresses that are added later.
+  - 44 kinds of mistakes in a question, each reported at the right field.
+- Website: 57 automated tests and the code check (oxlint).
+- **Do the tests notice mistakes?** 17 faults were built into copies of the backend. The tests
+  found all of them. Of 15 faults in copies of the website they first found 14. The missing
+  check was added, and now they find all 15.
+- Against the running server: 36 checks as a dishonest player, with odd addresses, forged
+  headers, 12 equal questions at once, and editing and publishing at the same moment. No attack
+  succeeded and no hidden value came out.
+- In a real browser: writing code with suggestions, search and keyboard only, a reload, starting
+  over, creating and publishing a question, and windows 375, 900 and 1366 pixels wide. The
+  finished build works too and loads nothing from other companies' servers.
+
+### Known limits
+
+- **You cannot run code yet.** The page says so, and there are no buttons that only pretend.
+- **The admin page cannot try out our solution yet.** Until Phase 6, whoever writes a question must
+  check the right answers. The first 12 questions are checked by the automated tests.
+- Unfinished code stays in one browser. It does not follow the player to another device.
+- If two admins change the same question at the same time, the last one to save wins.
+- `npm audit` reports one weakness in the library DOMPurify, which came with the editor. It
+  concerns an option that the editor does not use. Update `monaco-editor` when a fixed version
+  appears.
+
+### To handle later
+
+- **Phase 6:** the program that calls the player's method must know the 10 value types in
+  `ValueType`. Add the button that runs our solution on all tests, and allow publishing only
+  after that.
+- **Phase 8:** a question must not change while a battle still uses it. Today it is enough to
+  archive it first.
+
 ## Phase 4
 
 | Part | State |
 |---|---|
 | Sign up, log in, stay signed in, log out | Done, tested |
-| Roles PLAYER and ADMIN, admin area closed for players | Done, tested. Admin pages follow in Phase 5 |
+| Roles PLAYER and ADMIN, admin area closed for players | Done, tested |
 | Own profile with display name, bio and one of 6 avatars | Done, tested |
 | Public profile of other players, without their email | Done, tested |
 | Limits against password guessing | Done, tested |

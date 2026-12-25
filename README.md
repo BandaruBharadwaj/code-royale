@@ -4,9 +4,9 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 4, accounts.** You can sign up, log in and edit your profile. You
-> cannot play yet: questions and the code editor follow in Phase 5. See
-> [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Current state: Phase 5, questions.** You can sign up, pick one of 12 Java questions and write
+> a solution in the code editor. The website cannot run your code yet: that follows in Phase 6.
+> See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
 
@@ -39,7 +39,10 @@ backend does not start without it.
 ```
 
 Then open http://localhost:5173. The top right corner should say **Server online**. Click
-**Create your account** to sign up. Stop either one with `Ctrl+C`.
+**Create your account** to sign up, then on **Practice**. Stop either one with `Ctrl+C`.
+
+After getting a new version of the project, stop both and start them again. The scripts then add
+new libraries, tables and questions by themselves.
 
 Use Chrome, Edge or Firefox. Safari does not keep the sign-in cookie without HTTPS.
 
@@ -90,7 +93,18 @@ username instead of `Asha`, then log out and in again:
 docker compose -f infra/compose.yaml exec postgres psql -U coderoyale -c "insert into user_roles (user_id, role_id) select users.id, roles.id from users, roles where users.username = 'Asha' and roles.name = 'ADMIN'"
 ```
 
-It should answer `INSERT 0 1`. Admin pages follow in Phase 5.
+It should answer `INSERT 0 1`. The menu then shows **Admin**, where you manage the questions.
+
+## Write questions
+
+Click **Admin**, then **New question**. The page checks that every test fits the method. A saved
+question is a draft that players cannot see until you click **Publish**. To change a published
+question, archive it first.
+
+The first 12 questions come from
+[backend/src/main/resources/questions](backend/src/main/resources/questions). The backend copies
+them only into a database without any questions. After that the database counts, so change
+questions on the admin page and not in these files.
 
 ## Judge0, the sandbox for student code (needed from Phase 6)
 

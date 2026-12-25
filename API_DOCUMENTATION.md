@@ -135,11 +135,47 @@ PATCH /api/v1/users/me
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `/questions` | List, filtered by topic and difficulty | Planned |
-| GET | `/questions/{slug}` | Statement, starter code, public tests | Planned |
+| GET | `/questions` | All published questions, from easy to hard | Works |
+| GET | `/questions/{slug}` | Statement, starter code, public tests | Works |
 | POST | `/questions/{slug}/run` | Run public tests only | Planned |
 | POST | `/questions/{slug}/submissions` | Submit in practice | Planned |
 | GET | `/submissions/{id}` | Own submission and verdict | Planned |
+
+The list is short, so the website filters it itself.
+
+#### Example: read a question
+
+```http
+GET /api/v1/questions/power-pair
+```
+
+```json
+{
+  "slug": "power-pair",
+  "title": "Power pair",
+  "difficulty": "EASY",
+  "topic": "HASH_MAPS",
+  "statement": "A duo challenge needs a team of two players ...",
+  "starterCode": "import java.util.*;\n\nclass Solution { ... }",
+  "timeLimitMs": 2000,
+  "examples": [
+    {
+      "arguments": [
+        { "name": "powers", "value": "[2,7,11,4]" },
+        { "name": "target", "value": "9" }
+      ],
+      "expected": "[0,1]"
+    }
+  ],
+  "hiddenTests": 7
+}
+```
+
+- `examples` are the public tests. Of the hidden tests, players only learn how many there are.
+- All test values are texts, because JavaScript would silently round large numbers.
+- Drafts and archived questions answer 404, exactly like questions that do not exist.
+- The statement is plain text with three signs: an empty line starts a paragraph, `- ` makes a
+  list, and backticks show code. HTML has no effect.
 
 ### Matchmaking and battles (Phases 7 to 9)
 
@@ -194,10 +230,52 @@ creates for each click, so a repeated request is recognised.
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| POST | `/admin/questions` | Create a question | Planned |
-| PUT | `/admin/questions/{id}` | Edit a question | Planned |
-| POST | `/admin/questions/{id}/verify` | Run the reference solution on all tests | Planned |
-| POST | `/admin/questions/{id}/publish` | Make it available | Planned |
+| GET | `/admin/questions` | All questions with their status and number of tests | Works |
+| GET | `/admin/questions/{id}` | One question with hidden tests and our solution | Works |
+| POST | `/admin/questions` | Create a draft | Works |
+| PUT | `/admin/questions/{id}` | Replace the content of a draft or archived question | Works |
+| POST | `/admin/questions/{id}/publish` | Show it to players | Works |
+| POST | `/admin/questions/{id}/archive` | Take it away from players | Works |
+| POST | `/admin/questions/{id}/verify` | Run our solution on all tests | Planned for Phase 6 |
+
+#### Example: create a question
+
+```http
+POST /api/v1/admin/questions
+
+{
+  "slug": "double-it",
+  "title": "Double it",
+  "statement": "Return `number` times two.",
+  "difficulty": "EASY",
+  "topic": "MATHS",
+  "methodName": "twice",
+  "returnType": "int",
+  "parameters": [{ "name": "number", "type": "int" }],
+  "battleMinutes": 10,
+  "timeLimitMs": 2000,
+  "referenceSolution": "class Solution { int twice(int number) { return 2 * number; } }",
+  "tests": [
+    { "hidden": false, "arguments": "[2]", "expected": "4" },
+    { "hidden": true, "arguments": "[-7]", "expected": "-14" }
+  ]
+}
+```
+
+The answer contains `id`, `status`, the generated `starterCode` and everything above as `content`.
+
+| Rule | Value |
+|---|---|
+| Types | `int`, `long`, `double`, `boolean`, `String`, `int[]`, `String[]`, `int[][]`, `List<Integer>`, `List<String>` |
+| Parameters | 1 to 6 |
+| Tests | 2 to 50, at least one public and one hidden. `arguments` is a JSON list with one value per parameter |
+| Public tests | At most 300 characters per value, because players read them |
+| Battle time | 5 to 60 minutes |
+| Time limit per test | 500 to 5,000 milliseconds |
+| Mistakes | 400, with the place in `errors`, for example `tests[1].arguments` |
+| Address already taken | 409, with `slug` in `errors` |
+| Changing a published question | 409. Archive it first |
+| Changing a question whose tests already judged a solution | 409. Create a new one |
 
 ## Live events (Phase 8)
 

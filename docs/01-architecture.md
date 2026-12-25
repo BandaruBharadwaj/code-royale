@@ -70,7 +70,7 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `learning` | Worlds, missions, quizzes | 11 |
 | `hints` | Hints and explanations | 12 |
 | `notification` | In-app notifications | 10 |
-| `admin` | Question management, moderation | 5 onwards |
+| `admin` | Moderation of players. Questions are managed inside `question` | Later |
 
 **Boundary rule:** a module may call another module's *service*, never its *repository*.
 An automated test (`ModuleBoundariesTest`) fails the build if this rule is broken.
