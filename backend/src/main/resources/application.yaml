@@ -1,6 +1,18 @@
 spring:
   application:
     name: code-royale
+  config:
+    # Database passwords, shared with Docker. The file is optional: tests do not need it.
+    import: optional:file:../infra/.env[.properties]
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5432/coderoyale}
+    username: ${DATABASE_USERNAME:coderoyale}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    hibernate:
+      # Flyway creates the tables. Hibernate only checks that the Java classes match them.
+      ddl-auto: validate
+    open-in-view: false
   mvc:
     # Errors use the standard "problem details" JSON format
     problemdetails:
