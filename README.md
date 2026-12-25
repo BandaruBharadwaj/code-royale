@@ -4,8 +4,62 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 1, design.** There is no application code yet, so there is
-> nothing to run. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Current state: Phase 2, project setup.** The backend and the website start and talk to
+> each other. There are no accounts, questions or battles yet. See
+> [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+## Run it on Windows
+
+You need [Java 21](https://adoptium.net) and [Node.js](https://nodejs.org) 22.22 or newer.
+Maven is not needed: the project downloads the right version itself.
+
+Open two terminals in the project folder.
+
+**Terminal 1, the backend:**
+
+```powershell
+.\scripts\backend.cmd
+```
+
+**Terminal 2, the website:**
+
+```powershell
+.\scripts\frontend.cmd
+```
+
+Then open http://localhost:5173. The top right corner should say **Server online**. Stop
+either one with `Ctrl+C`.
+
+| Address | What it shows |
+|---|---|
+| http://localhost:5173 | The website |
+| http://localhost:8080/swagger-ui.html | The API, with buttons to try it |
+| http://localhost:8080/actuator/health | Whether the backend is healthy |
+
+## Test it
+
+```powershell
+.\scripts\backend.cmd test
+```
+
+```powershell
+.\scripts\frontend.cmd test
+```
+
+## Databases (needed from Phase 3)
+
+PostgreSQL and Redis will run in Docker. The setup is in [infra/compose.yaml](infra/compose.yaml),
+but it has **not been tested yet**. The two apps do not use it so far.
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `backend/` | Spring Boot application, Java 21 |
+| `frontend/` | React website |
+| `infra/` | Docker setup for the databases |
+| `scripts/` | Start and test commands for Windows |
+| `docs/` | Design documents |
 
 ## Design documents
 
@@ -18,7 +72,7 @@ Around the battles there are XP, ranks, practice and structured Java and DSA lea
 | [Scoring](docs/04-scoring.md) | The formula, the winner rules, cheating |
 | [UI concept](docs/05-ui-concept.md) | Pages, colours, wireframes |
 | [Roadmap](docs/06-roadmap.md) | MVP, phases, software, risks |
-| [API](API_DOCUMENTATION.md) | Planned endpoints |
+| [API](API_DOCUMENTATION.md) | Working and planned endpoints |
 
 ## Technology
 
@@ -27,9 +81,11 @@ Around the battles there are XP, ranks, practice and structured Java and DSA lea
 | Backend | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA, WebSocket, Maven |
 | Frontend | React, Vite, JavaScript, Monaco Editor, React Router, Axios, Recharts |
 | Data | PostgreSQL, Flyway, Redis |
-| Code execution | Judge0, isolated from the application. Student code runs on Java 17 |
-| Tests | JUnit 5, Mockito, Spring Boot Test, frontend tests |
+| Code execution | Judge0, isolated from the application |
+| Tests | JUnit 5, Mockito, Spring Boot Test, Vitest, React Testing Library |
 | Delivery | Docker Compose, GitHub |
+
+Each library is added in the phase that first uses it.
 
 ## Ground rules
 

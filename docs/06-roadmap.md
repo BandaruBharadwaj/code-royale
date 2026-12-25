@@ -57,8 +57,8 @@ Checked on this computer on 25 December 2026.
 | Node.js 22.23.5, npm 10.9.9 | Installed | Frontend. New enough for Vite 8 and React Router 8 |
 | VS Code | Installed | Editing |
 | Git, GitHub CLI | Installed in Phase 1 | Version control |
-| WSL 2 | **Missing** | Docker Desktop needs it. Requires admin rights and a restart |
-| Docker Desktop | **Missing** | PostgreSQL, Redis, Judge0 |
+| WSL 2 | Being installed in Phase 2 | Docker Desktop needs it. Requires admin rights and a restart |
+| Docker Desktop | Installed in Phase 2, not started yet | PostgreSQL, Redis, Judge0 |
 | Maven | Not needed | The Maven Wrapper in the project downloads the right version |
 
 The computer has 15.7 GB of memory and 132 GB of free disk space, which is enough.
@@ -75,7 +75,8 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 
 | Risk | Impact | Plan |
 |---|---|---|
-| **Judge0 may not run under Docker on Windows.** Its sandbox expects an older Linux feature (cgroup v1), and WSL 2 users report failures | High | Try it in Phase 2. Alternatives in order: hosted Judge0, Judge0 on a small Linux server, another sandbox behind the same `CodeExecutor` interface |
+| **Judge0 does not run on WSL 2 with its default settings.** Its sandbox needs an older Linux feature (cgroup v1) that WSL 2 no longer has (Judge0 issue 603) | High | Try the two settings that switch this feature off, in Phase 2. Alternatives in order: hosted Judge0, Judge0 on a small Linux server, another sandbox behind the same `CodeExecutor` interface |
+| The self-hosted Judge0 contains only Java 13 | Medium | Build our own image from it with a newer JDK added |
 | Judge0's last release is from April 2024 | Medium | Keep it off the public internet, reachable only by the backend. Review alternatives in Phase 13 |
 | Timing and double-finish bugs in live battles | High | One place changes battle state, with row locks, database constraints and tests that run many requests at once |
 | CPU time varies between runs | Medium | Score bands instead of milliseconds |
@@ -83,5 +84,4 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 | Good questions take a lot of work | High | Start with 10. Each needs a reference solution and known wrong solutions that must fail |
 | Copied questions | Medium | Write our own statements and tests, never copy from other sites |
 | Cheating with a second device | Medium | Flag suspicious patterns. It cannot be fully prevented |
-| OneDrive syncing the project folder | Medium | `node_modules` and `target` contain thousands of files. Move the project outside OneDrive before Phase 2 |
 | The scope is large for one beginner | High | One phase at a time, and a playable game after Phase 9 |
