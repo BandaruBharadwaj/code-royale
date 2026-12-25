@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: code-royale
+  mvc:
+    # Errors use the standard "problem details" JSON format
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+  # Only this computer can reach the server unless SERVER_ADDRESS says otherwise
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Other actuator pages can reveal passwords and settings
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
