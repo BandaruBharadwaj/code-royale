@@ -1,0 +1,82 @@
+slug: fewest-edits
+title: Fewest edits
+difficulty: HARD
+topic: DYNAMIC_PROGRAMMING
+methodName: fewestEdits
+returnType: int
+parameters:
+  - name: from
+    type: 'String'
+  - name: to
+    type: 'String'
+battleMinutes: 30
+timeLimitMs: 2000
+
+statement: |-
+  A player mistyped a command, and the game wants to suggest the right one. For that it has to know how different two words are.
+
+  With one edit you can do one of these things:
+
+  - insert one letter anywhere
+  - delete one letter
+  - replace one letter with another
+
+  Return the smallest number of edits that turns `from` into `to`.
+
+  Limits: both words have 0 to 500 small English letters.
+
+# As secret as the hidden tests
+referenceSolution: |
+  import java.util.*;
+
+  class Solution {
+
+      int fewestEdits(String from, String to) {
+          int[] previous = new int[to.length() + 1];
+          for (int j = 0; j <= to.length(); j++) {
+              previous[j] = j;
+          }
+          for (int i = 1; i <= from.length(); i++) {
+              int[] current = new int[to.length() + 1];
+              current[0] = i;
+              for (int j = 1; j <= to.length(); j++) {
+                  int replace = previous[j - 1] + ((from.charAt(i - 1) == to.charAt(j - 1)) ? 0 : 1);
+                  current[j] = Math.min(replace, Math.min(previous[j], current[j - 1]) + 1);
+              }
+              previous = current;
+          }
+          return previous[to.length()];
+      }
+  }
+
+tests:
+  - hidden: false
+    arguments: '["java","lava"]'
+    expected: '1'
+  - hidden: false
+    arguments: '["code","coder"]'
+    expected: '1'
+  - hidden: false
+    arguments: '["loop","pool"]'
+    expected: '2'
+  - hidden: true
+    arguments: '["",""]'
+    expected: '0'
+  - hidden: true
+    arguments: '["","heal"]'
+    expected: '4'
+  - hidden: true
+    arguments: '["shield","shield"]'
+    expected: '0'
+  - hidden: true
+    arguments: '["ab","ba"]'
+    expected: '2'
+  - hidden: true
+    arguments: '["respawn","spawn"]'
+    expected: '2'
+  - hidden: true
+    arguments: '["algorithm","logarithm"]'
+    expected: '3'
+  - hidden: true
+    arguments: '["bheghfahadaacbcgabgaefbffafgfggdfhdedcechgdbbccfdabeegggcchdhcgcacehabgeeacdcdafdahehabcgdbhdecdffggbddecbbcgbhgfhbeffcahffcdfeehhggfadbhbffdfccdhgcffbhfeabddhhhbbaecbdcaghgceafegahfdcgbfghdbgefccfcbcdheccggfhchdgcdecffefahcgbcfdheabcebggfegdaggaceefhgaeaddgheccdcdchcdfccdccccacbagfgdbhdgdebaaaadahabehadgeefcafdahfefhbbagbeefedahhcgdhdgdcebccbdcaafaghacfdagcfeahbebfebfahcebcdgdehfbafecfacebhdbfadgfafbgadbaaaafadbedagbheehdhhbdgfgffgcabffgdbcfhbfchbgeafddfgfcbefcehcehcdfgdgdbbgcgececgdeececgcggdd","fbegcfdeagacdcabgheegfbdgggchfdfaechdhefgffegghhbebfeebdbgdbgghgfdcgfddbeedafechgcgfddghbfhcdggcahhecdgbhehbhghbaffdecaaebaahbadcgaahafddcadccdffgagchbhddgcfdfhedcbefcfbgaacffdeedfehfbgbhbaceebdfcfgecaafhcdbbgacgdcfffbeacefeachdhcfbhhfdceebfcecefhgbegagagacgdgegbachcehahhfdaaegecgdhgabaagcchchacaeagdhcbgchbbfdfecgbedeahahcadegbgedbgefafcdfbgdhhbfbbdfecfaafbeebheebafhdcgfagafadfchbfeeaabggcgccacafcdhecfadgffcfafgfgfahgdhheabdbfaebfcehcaedfceefhfcbedhffdhgaeabcfdgchbc"]'
+    expected: '338'

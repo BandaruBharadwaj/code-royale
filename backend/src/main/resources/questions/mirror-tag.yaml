@@ -1,0 +1,82 @@
+slug: mirror-tag
+title: Mirror tag
+difficulty: EASY
+topic: STRINGS
+methodName: isMirror
+returnType: boolean
+parameters:
+  - name: tag
+    type: 'String'
+battleMinutes: 10
+timeLimitMs: 2000
+
+statement: |-
+  Some players choose a tag that reads the same from left to right and from right to left. Find out whether `tag` is such a mirror tag.
+
+  - Only letters and digits count. Skip all other characters.
+  - Capital and small letters are the same, so `A` equals `a`.
+  - A tag without any letters or digits counts as a mirror tag.
+
+  Limits: 0 to 10,000 characters. All letters are English.
+
+# As secret as the hidden tests
+referenceSolution: |
+  import java.util.*;
+
+  class Solution {
+
+      boolean isMirror(String tag) {
+          int left = 0;
+          int right = tag.length() - 1;
+          while (left < right) {
+              char first = tag.charAt(left);
+              char last = tag.charAt(right);
+              if (!Character.isLetterOrDigit(first)) {
+                  left++;
+              }
+              else if (!Character.isLetterOrDigit(last)) {
+                  right--;
+              }
+              else if (Character.toLowerCase(first) != Character.toLowerCase(last)) {
+                  return false;
+              }
+              else {
+                  left++;
+                  right--;
+              }
+          }
+          return true;
+      }
+  }
+
+tests:
+  - hidden: false
+    arguments: '["Level 1 level"]'
+    expected: 'true'
+  - hidden: false
+    arguments: '["Pro_Gamer"]'
+    expected: 'false'
+  - hidden: false
+    arguments: '["x1x"]'
+    expected: 'true'
+  - hidden: true
+    arguments: '[""]'
+    expected: 'true'
+  - hidden: true
+    arguments: '["?!"]'
+    expected: 'true'
+  - hidden: true
+    arguments: '["0P"]'
+    expected: 'false'
+  - hidden: true
+    arguments: '["A1b2B1a"]'
+    expected: 'true'
+  - hidden: true
+    arguments: '["1a2"]'
+    expected: 'false'
+  - hidden: true
+    arguments: '["Was it a bat I saw? No: was it a rat I saw"]'
+    expected: 'false'
+  - hidden: true
+    arguments: '["1za11 bxzx10c yx9c,ayz10 1,b9 yz1a,a0c9y1bc,b 0 yy9y 00 xa 0xzxz00b9ac,ba91,19a00y,,1ayy0xxx0a,1y,x0,0xxc,x1c0y0y ,x9ybxby 09a0x yy0,a,1,1001xcza9b01az1xzy11z9b0y 0xa,,a09z1aax91 9xzb1y9c9 010  cb   a,90090  czc b0x1y9z,a9c9x0,, zca1b 0xx a,00x,b,ax, , 0a9b,c19bzb9 1bz x0aaa,19aa0z9z9,99 9ax,yy9 a0,ba9zycby9azx0za,z1zb99cc1919,bybcc xc czyza9caz1yyy,baayxyxy z90zyxcxaycb,ca,c,1 x, b0xc9a, azyx0 bxa0z caza,0y9y,xc1cz9,z1xzacaxb 99xczc10x 1 xy9 zx9c,yaz b xy ax911 z,1yayb1199x 9aazy,b 1xaz1xcyz9b y 99a z  c,acc9a9zz1yz yx9x  y1bab ,,c1cc,ca99900y9 1x9yczaababx9ayy 0b 11 ,c ,1 z1zzz,,b0,cxb90bzy0 , a0a 11x1,b0yb109axc0c0,bzxcb 9b9,1,zx11ybbb x1yz0x9c0,cyc,bayb ybyy0xx z0zzz90a,0b9,9z1xbcca yb9a191c9xaacazx9xba,9,099abxyxa1cb,xx00xb,c1y a ,ybxbxbzx,yzb,b0babb,01c0ayy9yz9xc10x1zbc,zy byx1c1a1zx a0zcc  111xzc,xc 09c1,baycz1,9yy,z  9 x0ba0 xzxx0a1x9byb 0  9z9xzy,,1xczzc9 x,91 ,,0,cbaycz0z bybzc9bb1 ,b9x , 1z cz9y,cxa0zyb0xaybbz,aabca 0x9c1b,byyx0b0b   99zy,1y9zbya0a010zcbc, ,0zaz bc,ya09yaza cxxxb  9c 0 xc cyz xca ,, 01z,yyyb1a1,90b 1x1010,y1,z, 0y9c0 c00,bc11, 09x ,0zzb01byy10bzy1axaz1 c cbc z1zx9yza01yybb1,c yb0xaxz199 ,1b,byz,a0abz,y0909a 000bzbzbczbc11xz990z0 bzaz xa,azaa 019aaab acyc1xb,11,axybz,xc,ba0x 91xa cycac1cb19czyzaax0a,xayb 9,1,11ccy9x z,yc9y900zc99x011xbzxx01,zc z 1z0bz9y 01ax,,a0b 09y z19 ,cby a0zz,xza9xcab0cc y91cb990x 00azbyxc0zzxz yc y, zxz,,1  x09 cza1zcybyaz09xy,x1c91909,9y9a,90z y99z0xbx0aaxcya9x0 cz,,9bax,c1a0x9x9b1zb9y b0bbb,110,yzc a y0yx ,x0yzy,cza 1cy1, xz,,c b,0x0 z1z9b0b axaacb1ycyc 9x yz1,c9 a9 9bc,90yz90, zy 11xa1y,zb0ayc1xbybx,1axxxcxxxb, z9xy 1cxzxc,c ,z9azc19x  bbb0a,z ,10ay,cacy0a y110xx,yzc9 x1 b91y0z,zzy 0,c99 xaz9bc,, x0z ,abcc,0,b0z,bz,x,0 zcccx9,00acaa,z01cc,,,,1yzxczx,y1yba9019bbx110 cx0101xz,yb9,0,1xc0cxaay,9cayc0,b,,cxz00zz9zyzbcb 9,yz9z,,zybx0 0z0bxyb991911bc cxxxyb110bx xzbax,191aa910,xz1,y0 z1bx9z0x azz0 c11ay cb0 a9cyz9xa9yc09xyxbxaa999y,bz09yay,cay1z99xa,ycx b1,z90z z 09ya1011y,zz9,cax yb1,zy,a0y9x99x0b0c9,10caa aayxz0zz1,9y1axa0aby9,0c91c1 9x9b,azc11abbc 01x0c bz1, xa0y910c 11a9 yx0 bacya a9a0acazcyz,9zc0 0zb9y9 yxcycbbz1ycza90,z,yyxc0cxxcb0x  z1c900y1 ba   xy19,9aczxx10c x191bz0acyzba a1baz0b,11,9b9azzc ayyxa ,,b1bc01 xb9 xc xxyy,,ac,zxb11a1x91xxy1cyyz,bcc9baaxcccxx1cxa,a0bxaxzby,c91zzx0bya cx9a0a0a 1yb9xxax91aa c,xxbxz,bcccxxc 0y,y  x,119ax0,,9xy0,9a9bcbacab  xybc cab0,aa9y1y01zz10bzy0,zya,z90x9,c,0zybxab, a x acb0a0za910z0x 9a99c 1ycxxx99 yc,1y bacxbazx zxxx0 ,xaxb b, aaaaa19x0 x bb9y 9  b99,z,bc19yb 0czzz1zxy1 9 ,0yx  9,0,a0 yx99x,9x900b 0,c9y01 9,01zxc 11 c1bzx9yx1x90y0c9z11c a10c1019xbx 091190y1y1c,,zc,zaayxz,bxzbycc1b1y a bzbcczyy00c9aaab  za9cxcc a1c9 , b1yzzabxbaa,ayaybx9a1y a9czy9x,1cxyby1,90 90z1y0 x9 11 c,9 cxz1,az1 ayz yc0y,caba9y0, 00c0 zaczb1c9xzb, ,yc0x1y,y9b bbyb09bbxz91ac ccc, 1ab99bz1 zba aya9c991yyc, yac099199yzxy ay zy,yz1xy01zb9y zc1ccz1bbxxbcby0b900zccz9bcca1yyy ,bb19c9cxyb00zay1 zc9z19a,11yx9y,1a99bc09 1,bxccbb 0c0c9a1ycyyz0 09z0 c, a, 9 9a1 abxyaxzxx0,y1,z00b cxb0z1 c, ,9y,abyacz0 y0 yz09yb0aa ay ,,a0y,z0 z,b00a,bb0 ybbxx19a110 b11,cbz0bx1x0bb 1aaxc 0,z9,bz0bcby1bx,y9,cac b1bbyyc01ybc00xy9, 1z xx c,zy1c 01cab19zb0,199,yy10c,aaz0bb9,yccc x,xz9a9xbby1 00cx0yx 01z0 bx9 0c0ax,x,yy,bb,ab,cc9ybyxayc9x1,cbzcaxyya10,1901ayx0y0a 9a,19,zcz0c9x0yby 0zx1,byyc zcyza1 cx z1cyyc,zzz,c9b ayz09ya1ybbbz0,c001cyabc19zbxbaczybb1z0yc10cxz xbz1zczacxb9ac91 0y,1,0,0a,01c1 ,b1yac1,y9za1x1 y,,b,yaax ,,bzcz1ya90xxbx01cy, zc000x00 ,  yxcy9yzz199c09,yb,xcxyb,09,b000,, ab ,c za cb0xyb b90xy,az19  b aa,za09a 0911zz1yc,1yy bz zy bb,a  aac0yzz0cy1x9xay0,,1 zbbyz,9x0a9zzc a0a,0bybzcxyy 9bc  0 c 00xc,9 xacyya1axaa00a9 1yy,,,b0c y10aczyay0ba0xb1y90, c0c0a1 zy,90x1a,zx1a 99,y9z z,  az11a19xczbc01 aacy1b, ,zy9a1z1xb1ba1bxa,ay10a09 1az  zya,9,9xbx,xax,xz0cb19a1z9900zc,ax y0x1b,ycy,yzyyaxz,,z,c9 0y,y,z1cz ,x 1c c,xbyzza,1caxxby0by,ca, cxbb1aycbcab09zxz9xby0z11zycxz,1b 1y,b,yxc0,9xzaxx bb01 0x9xxbca01x,z zzb99 x1, 9y9 ac 0yx,czx, 0cyybyb900010zy1x 9,yxa9xb,1a 1b9 y,x1xyb zyz900,910bza9cycx,cx1,9bxay9xzbbcx9,x 10zb c yxyxc9xzb x11a  001 0 ay9az11bc10,za0b9y0  czzc,90z0cczxc0zb9 a 9191bzy,c1x9a910xy9 9a 9yyxbcby,19zaac1,ayyz,cb yy09c1cx9bayxxaxb9019cza19czyyb91cy9y ,0,9yb a9,0ab11ay,ayxyc9 1cayb 0 zc,bxc09 by9zy c0 9,ba czacb0,c 9,ycx, z b9by00xba90a9c0xa0xa1b,xac  yc,1b 01,0bzb,x,y00xzyycb,  baz9z,19a9y,  0 xyy 01axb 110ay,zzaxzc1ay 0zc090y,10y  z x0 yb110 0czbca9a,yzca9c 11bzz,1xyya9zzyxb1a90 cz y0z9 b, zba1bz,1cxbab,,bazxc ,z911b1c ,x01xc,99,0x1y99a,,cy, 0 bx0xza1c0aab 090xb zyb9 1,,00xa0axa  00,1yyb zy1zycxc zx0 a9z0yy1azb 9zbz,0c1zczy9yz, 919 c czxya c1a1bx,9c0 y,cyc ax1,cayxb9ab9y0xa z9zz10c900,cxb0cb091zcx 1yy,,,,0ybbyzy0y  1zybxczax,zcyxczyxya 9yyb,xxay,90z1y9c0xz1cby 9 01z9a10y0yzx9azxa byb1 x x0,bz0,bxy0axx1czz0,a0a 1b  ca 9cbb01a 0a1c0b bc0  a0x,,1bx yx00cxz1yz aab,z, 9xcxz0z cyz1,9a9xxcb01axb9cba,ay cxz,1x990a 1 9ca9cc,  00a ycybxxay1ycbcczycxb11zyaaxa ayxazy9bcx,xzbb09y0b -_- B0Y90BBZX,XCB9YZAXYA AXAAYZ11BXCYZCCBCY1YAXXBYCY A00  ,CC9AC9 1 A099X1,ZXC YA,ABC9BXA10BCXX9A9,1ZYC Z0ZXCX9 ,Z,BAA ZY1ZXC00XY XB1,,X0A  0CB B0C1A0 A10BBC9 AC  B1 A0A,0ZZC1XXA0YXB,0ZB,0X X 1BYB AXZA9XZY0Y01A9Z10 9 YBC1ZX0C9Y1Z09,YAXX,BYY9 AYXYZCXYCZ,XAZCXBYZ1  Y0YZYBBY0,,,,YY1 XCZ190BC0BXC,009C01ZZ9Z AX0Y9BA9BXYAC,1XA CYC,Y 0C9,XB1A1C AYXZC C 919 ,ZY9YZCZ1C0,ZBZ9 BZA1YY0Z9A 0XZ CXCYZ1YZ BYY1,00  AXA0AX00,,1 9BYZ BX090 BAA0C1AZX0XB 0 ,YC,,A99Y1X0,99,CX10X, C1B119Z, CXZAB,,BABXC1,ZB1ABZ ,B 9Z0Y ZC 09A1BXYZZ9AYYX1,ZZB11 C9ACZY,A9ACBZC0 011BY 0X Z  Y01,Y090CZ0 YA1CZXAZZ,YA011 BXA10 YYX 0  ,Y9A91,Z9ZAB  ,BCYYZX00Y,X,BZB0,10 B1,CY  CAX,B1AX0AX0C9A09ABX00YB9B Z ,XCY,9 C,0BCAZC AB,9 0C YZ9YB 90CXB,CZ 0 BYAC1 9CYXYA,YA11BA0,9A BY9,0, Y9YC19BYYZC91AZC9109BXAXXYAB9XC1C90YY BC,ZYYA,1CAAZ91,YBCBXYY9 A9 9YX019A9X1C,YZB1919 A 9BZ0CXZCC0Z09,CZZC  0Y9B0AZ,01CB11ZA9YA 0 100  A11X BZX9CXYXY C BZ01 X,9XCBBZX9YAXB9,1XC,XCYC9AZB019,009ZYZ BYX1X,Y 9B1 A1,BX9AXY,9 X1YZ010009BYBYYC0 ,XZC,XY0 CA 9Y9 ,1X 99BZZ Z,X10ACBXX9X0 10BB XXAZX9,0CXY,B,Y1 B1,ZXCYZ11Z0YBX9ZXZ90BACBCYA1BBXC ,AC,YB0YBXXAC1,AZZYBX,C C1 X, ZC1Z,Y,Y0 9C,Z,,ZXAYYZY,YCY,B1X0Y XA,CZ0099Z1A91BC0ZX,XAX,XBX9,9,AYZ  ZA1 90A01YA,AXB1AB1BX1Z1A9YZ, ,B1YCAA 10CBZCX91A11ZA  ,Z Z9Y,99 A1XZ,A1X09,YZ 1A0C0C ,09Y1BX0AB0YAYZCA01Y C0B,,,YY1 9A00AAXA1AYYCAX 9,CX00 C 0  CB9 YYXCZBYB0,A0A CZZ9A0X9,ZYBBZ 1,,0YAX9X1YC0ZZY0CAA  A,BB YZ ZB YY1,CY1ZZ1190 A90AZ,AA B  91ZA,YX09B BYX0BC AZ C, BA ,,000B,90,BYXCX,BY,90C991ZZY9YCXY  , 00X000CZ ,YC10XBXX09AY1ZCZB,, XAAY,B,,Y 1X1AZ9Y,1CAY1B, 1C10,A0,0,1,Y0 19CA9BXCAZCZ1ZBX ZXC01CY0Z1BBYZCABXBZ91CBAYC100C,0ZBBBY1AY90ZYA B9C,ZZZ,CYYC1Z XC 1AZYCZ CYYB,1XZ0 YBY0X9C0ZCZ,91,A9 A0Y0XYA1091,01AYYXACZBC,1X9CYAXYBY9CC,BA,BB,YY,X,XA0C0 9XB 0Z10 XY0XC00 1YBBX9A9ZX,X CCCY,9BB0ZAA,C01YY,991,0BZ91BAC10 C1YZ,C XX Z1 ,9YX00CBY10CYYBB1B CAC,9Y,XB1YBCB0ZB,9Z,0 CXAA1 BB0X1XB0ZBC,11B 011A91XXBBY 0BB,A00B,Z 0Z,Y0A,, YA AA0BY90ZY 0Y 0ZCAYBA,Y9, ,C 1Z0BXC B00Z,1Y,0XXZXAYXBA 1A9 9 ,A ,C 0Z90 0ZYYCY1A9C0C0 BBCCXB,1 90CB99A1,Y9XY11,A91Z9CZ 1YAZ00BYXC9C91BB, YYY1ACCB9ZCCZ009B0YBCBXXBB1ZCC1CZ Y9BZ10YX1ZY,YZ YA YXZY991990CAY ,CYY199C9AYA ABZ 1ZB99BA1 ,CCC CA19ZXBB90BYBB B9Y,Y1X0CY, ,BZX9C1BZCAZ 0C00 ,0Y9ABAC,Y0CY ZYA 1ZA,1ZXC 9,C 11 9X 0Y1Z09 09,1YBYXC1,X9YZC9A Y1A9XBYAYA,AABXBAZZY1B , 9C1A CCXC9AZ  BAAA9C00YYZCCBZB A Y1B1CCYBZXB,ZXYAAZ,CZ,,C1Y1Y091190 XBX9101C01A C11Z9C0Y09X1XY9XZB1C 11 CXZ10,9 10Y9C,0 B009X9,X99XY 0A,0,9  XY0, 9 1YXZ1ZZZC0 BY91CB,Z,99B  9 Y9BB X 0X91AAAAA ,B BXAX, 0XXXZ XZABXCAB Y1,CY 99XXXCY1 C99A9 X0Z019AZ0A0BCA X A ,BAXBYZ0,C,9X09Z,AYZ,0YZB01ZZ10Y1Y9AA,0BAC CBYX  BACABCB9A9,0YX9,,0XA911,X  Y,Y0 CXXCCCB,ZXBXX,C AA19XAXX9BY1 A0A0A9XC AYB0XZZ19C,YBZXAXB0A,AXC1XXCCCXAAB9CCB,ZYYC1YXX19X1A11BXZ,CA,,YYXX CX 9BX 10CB1B,, AXYYA CZZA9B9,11,B0ZAB1A ABZYCA0ZB191X C01XXZCA9,91YX   AB 1Y009C1Z  X0BCXXC0CXYY,Z,09AZCY1ZBBCYCXY 9Y9BZ0 0CZ9,ZYCZACA0A9A AYCAB 0XY 9A11 C019Y0AX ,1ZB C0X10 CBBA11CZA,B9X9 1C19C0,9YBA0AXA1Y9,1ZZ0ZXYAA AAC01,9C0B0X99X9Y0A,YZ,1BY XAC,9ZZ,Y1101AY90 Z Z09Z,1B XCY,AX99Z1YAC,YAY90ZB,Y999AAXBXYX90CY9AX9ZYC9A 0BC YA11C 0ZZA X0Z9XB1Z 0Y,1ZX,019AA191,XABZX XB011BYXXXC CB119199BYXB0Z0 0XBYZ,,Z9ZY,9 BCBZYZ9ZZ00ZXC,,B,0CYAC9,YAAXC0CX1,0,9BY,ZX1010XC 011XBB9109ABY1Y,XZCXZY1,,,,CC10Z,AACA00,9XCCCZ 0,X,ZB,Z0B,0,CCBA, Z0X ,,CB9ZAX 99C,0 YZZ,Z0Y19B 1X 9CZY,XX011Y A0YCAC,YA01, Z,A0BBB  X91CZA9Z, C,CXZXC1 YX9Z ,BXXXCXXXA1,XBYBX1CYA0BZ,Y1AX11 YZ ,09ZY09,CB9 9A 9C,1ZY X9 CYCY1BCAAXA B0B9Z1Z 0X0,B C,,ZX ,1YC1 AZC,YZY0X, XY0Y A CZY,011,BBB0B Y9BZ1B9X9X0A1C,XAB9,,ZC 0X9AYCXAA0XBX0Z99Y Z09,A9Y9,90919C1X,YX90ZAYBYCZ1AZC 90X  1,,ZXZ ,Y CY ZXZZ0CXYBZA00 X099BC19Y CC0BACX9AZX,ZZ0A YBC, 91Z Y90 B0A,,XA10 Y9ZB0Z1 Z CZ,10XXZBX110X99CZ009Y9CY,Z X9YCC11,1,9 BYAX,A0XAAZYZC91BC1CACYC AX19 X0AB,CX,ZBYXA,11,BX1CYCA BAAA910 AAZA,AX ZAZB 0Z099ZX11CBZCBZBZB000 A9090Y,ZBA0A,ZYB,B1, 991ZXAX0BY C,1BBYY10AZY9XZ1Z CBC C 1ZAXA1YZB01YYB10BZZ0, X90 ,11CB,00C 0C9Y0 ,Z,1Y,0101X1 B09,1A1BYYY,Z10 ,, ACX ZYC CX 0 C9  BXXXC AZAY90AY,CB ZAZ0, ,CBCZ010A0AYBZ9Y1,YZ99   B0B0XYYB,B1C9X0 ACBAA,ZBBYAX0BYZ0AXC,Y9ZC Z1 , X9B, 1BB9CZBYB Z0ZCYABC,0,, 19,X 9CZZCX1,,YZX9Z9  0 BYB9X1A0XXZX 0AB0X 9  Z,YY9,1ZCYAB,1C90 CX,CZX111  CCZ0A XZ1A1C1XYB YZ,CBZ1X01CX9ZY9YYA0C10,BBAB0B,BZY,XZBXBXBY, A Y1C,BX00XX,BC1AXYXBA990,9,ABX9XZACAAX9C191A9BY ACCBX1Z9,9B0,A09ZZZ0Z XX0YYBY BYAB,CYC,0C9X0ZY1X BBBY11XZ,1,9B9 BCXZB,0C0CXA901BY0B,1X11 A0A , 0YZB09BXC,0B,,ZZZ1Z 1, C, 11 B0 YYA9XBABAAZCY9X1 9Y00999AC,CC1C,, BAB1Y  X9XY ZY1ZZ9A9CCA,C  Z A99 Y B9ZYCX1ZAX1 B,YZAA9 X9911BYAY1,Z 119XA YX B ZAY,C9XZ 9YX 1 X01CZCX99 BXACAZX1Z,9ZC1CX,Y9Y0,AZAC Z0AXB 0XYZA ,A9CX0B ,X 1,C,AC,BCYAXCXYZ09Z YXYXYAAB,YYY1ZAC9AZYZC CX CCBYB,9191CC99BZ1Z,AZ0XZA9YBCYZ9AB,0A 9YY,XA9 99,9Z9Z0AA91,AAA0X ZB1 9BZB91C,B9A0 , ,XA,B,X00,A XX0 B1ACZ ,,0X9C9A,Z9Y1X0B CZC  09009,A   BC  010 9C9Y1BZX9 19XAA1Z90A,,AX0 Y0B9Z11YZX1ZA10B9AZCX1001,1,A,0YY X0A90 YBXBY9X, Y0Y0C1X,CXX0,0X,Y1,A0XXX0YYA1,,Y00A91,19AB,CA9B00ZXZX0 AX 00 Y9YY 0 B,CB1Y9C0A,A1ZY 9B,1 01ZYA,C9XY C01XZXB 11AZ1"]'
+    expected: 'true'

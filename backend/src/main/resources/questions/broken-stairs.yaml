@@ -1,0 +1,76 @@
+slug: broken-stairs
+title: Broken stairs
+difficulty: MEDIUM
+topic: DYNAMIC_PROGRAMMING
+methodName: waysUp
+returnType: long
+parameters:
+  - name: steps
+    type: 'int'
+  - name: broken
+    type: 'int[]'
+battleMinutes: 20
+timeLimitMs: 2000
+
+statement: |-
+  A tower has `steps` steps, numbered from 1 at the bottom to `steps` at the top. You stand on the ground in front of step 1. With every move you climb 1 or 2 steps.
+
+  Some steps are broken, and you must not stand on them. `broken` holds their numbers.
+
+  Return in how many different ways you can reach the top step. If you cannot reach it, return 0.
+
+  Limits: 1 to 80 steps. `broken` holds 0 to 80 different numbers from 1 to `steps`, in any order. The answer can be too large for an `int`.
+
+# As secret as the hidden tests
+referenceSolution: |
+  import java.util.*;
+
+  class Solution {
+
+      long waysUp(int steps, int[] broken) {
+          boolean[] isBroken = new boolean[steps + 1];
+          for (int step : broken) {
+              isBroken[step] = true;
+          }
+          long twoBelow = 0;
+          long oneBelow = 1;
+          for (int step = 1; step <= steps; step++) {
+              long here = isBroken[step] ? 0 : oneBelow + twoBelow;
+              twoBelow = oneBelow;
+              oneBelow = here;
+          }
+          return oneBelow;
+      }
+  }
+
+tests:
+  - hidden: false
+    arguments: '[4,[]]'
+    expected: '5'
+  - hidden: false
+    arguments: '[4,[2]]'
+    expected: '1'
+  - hidden: false
+    arguments: '[3,[1,2]]'
+    expected: '0'
+  - hidden: true
+    arguments: '[1,[]]'
+    expected: '1'
+  - hidden: true
+    arguments: '[2,[1]]'
+    expected: '1'
+  - hidden: true
+    arguments: '[5,[5]]'
+    expected: '0'
+  - hidden: true
+    arguments: '[12,[7,3]]'
+    expected: '20'
+  - hidden: true
+    arguments: '[30,[11,10]]'
+    expected: '0'
+  - hidden: true
+    arguments: '[50,[]]'
+    expected: '20365011074'
+  - hidden: true
+    arguments: '[80,[]]'
+    expected: '37889062373143906'

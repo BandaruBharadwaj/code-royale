@@ -1,0 +1,70 @@
+slug: energy-refills
+title: Energy refills
+difficulty: EASY
+topic: LOOPS_AND_CONDITIONS
+methodName: countDrinks
+returnType: int
+parameters:
+  - name: full
+    type: 'int'
+  - name: exchange
+    type: 'int'
+battleMinutes: 10
+timeLimitMs: 2000
+
+statement: |-
+  You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.
+
+  Return how many cans you can drink in total.
+
+  Limits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.
+
+# As secret as the hidden tests
+referenceSolution: |
+  import java.util.*;
+
+  class Solution {
+
+      int countDrinks(int full, int exchange) {
+          int drinks = full;
+          int empty = full;
+          while (empty >= exchange) {
+              int fresh = empty / exchange;
+              drinks += fresh;
+              empty = empty % exchange + fresh;
+          }
+          return drinks;
+      }
+  }
+
+tests:
+  - hidden: false
+    arguments: '[9,3]'
+    expected: '13'
+  - hidden: false
+    arguments: '[5,5]'
+    expected: '6'
+  - hidden: false
+    arguments: '[3,4]'
+    expected: '3'
+  - hidden: true
+    arguments: '[15,4]'
+    expected: '19'
+  - hidden: true
+    arguments: '[1,2]'
+    expected: '1'
+  - hidden: true
+    arguments: '[2,2]'
+    expected: '3'
+  - hidden: true
+    arguments: '[10,3]'
+    expected: '14'
+  - hidden: true
+    arguments: '[100,10]'
+    expected: '111'
+  - hidden: true
+    arguments: '[100,100]'
+    expected: '101'
+  - hidden: true
+    arguments: '[1000000,2]'
+    expected: '1999999'
