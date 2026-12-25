@@ -35,6 +35,12 @@ code-royale:
     refresh-token-lifetime: 14d
     # Browsers accept secure cookies over HTTPS, and over HTTP only on localhost
     secure-cookie: ${SECURE_COOKIE:true}
+  sandbox:
+    # Judge0, which runs the code of players. See infra/judge0.
+    url: ${JUDGE0_URL:http://127.0.0.1:2358}
+    token: ${JUDGE0_TOKEN:}
+    language: 1022
+    workers: 2
 
 management:
   endpoints:
