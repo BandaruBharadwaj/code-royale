@@ -1,14 +1,13 @@
 # Judge0, the sandbox that runs student code. For development only.
 #   docker compose -f infra/judge0/compose.yaml --env-file infra/.env up -d --build
 #
-# Judge0 needs "privileged" containers to build its sandbox. So it gets its own network and
-# databases, listens on this computer only, and accepts only requests with our token.
+# The container that runs the code must be "privileged" to build its sandbox. So Judge0 gets its own
+# network and databases, listens on this computer only, and accepts only requests with our token.
 name: code-royale-judge0
 
 x-judge0: &judge0
   build: .
-  image: code-royale/judge0:1.13.1-java21
-  privileged: true
+  image: code-royale/judge0:1.13.1-2
   restart: unless-stopped
   environment: &judge0-settings
     REDIS_HOST: redis
@@ -18,6 +17,9 @@ x-judge0: &judge0
     POSTGRES_USER: judge0
     POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:?Set it in infra/.env}
     AUTHN_TOKEN: ${JUDGE0_TOKEN:?Set it in infra/.env}
+    # The backend deletes every program and its hidden test inputs as soon as it has the result
+    AUTHZ_TOKEN: ${JUDGE0_TOKEN}
+    ENABLE_SUBMISSION_DELETE: "true"
 
     # WSL 2 has no cgroup v1. With both settings on, the sandbox does not use it.
     ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "true"
@@ -53,7 +55,10 @@ services:
 
   workers:
     <<: *judge0
-    command: ["./scripts/workers"]
+    privileged: true
+    # Programs could leave data in these two folders for the next program, for example hidden test
+    # inputs. Without them there is no place left that survives a run.
+    command: ["sh", "-c", "sudo umount /dev/shm /dev/mqueue && exec ./scripts/workers"]
     # A last line of defence if student code escapes its own limits
     mem_limit: 2g
     cpus: 4

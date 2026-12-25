@@ -1,6 +1,6 @@
 @echo off
 rem Starts the backend with Java 21, whatever JAVA_HOME says.
-rem   scripts\backend.cmd          start the server
+rem   scripts\backend.cmd          start the server, its database and the sandbox
 rem   scripts\backend.cmd test     run the tests (any Maven goal works)
 rem Docker Desktop must be open: the server and the tests use PostgreSQL in Docker.
 setlocal
@@ -25,6 +25,9 @@ if not exist "..\infra\.env" (
 )
 docker compose -f ..\infra\compose.yaml up -d --wait postgres
 if errorlevel 1 exit /b 1
+rem The sandbox starts next to the server. Without it, everything works except running code.
+docker compose -f ..\infra\judge0\compose.yaml --env-file ..\infra\.env up -d
+if errorlevel 1 echo The sandbox could not be started, so nobody can run code. The message above says why.
 call .\mvnw.cmd spring-boot:run
 exit /b %errorlevel%
 
