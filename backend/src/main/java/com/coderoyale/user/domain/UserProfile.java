@@ -36,6 +36,22 @@ public class UserProfile {
 		this.avatarKey = avatarKey;
 	}
 
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public void setAvatarKey(String avatarKey) {
+		this.avatarKey = avatarKey;
+	}
+
+	public void setBio(String bio) {
+		this.bio = bio;
+	}
+
+	public User getUser() {
+		return this.user;
+	}
+
 	public Long getUserId() {
 		return this.userId;
 	}
