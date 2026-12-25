@@ -19,10 +19,12 @@ am I facing, how much time is left, and who is ahead.
 | `--rival` | `#9B5CFF` | Violet: always the opponent |
 | `--win` | `#2EE6A6` | Passed, victory |
 | `--danger` | `#FF4D6D` | Failed, last 60 seconds |
+| `--danger-text` | `#FF8EA2` | Small error texts |
 | `--gold` | `#FFC24B` | Rewards only |
 
 - **Blue is you and violet is the opponent on every screen.** Nobody has to read a label in
   the middle of a battle.
+- Avatars have colours of their own (`--avatar-...`), so they never look like a meaning.
 - Headings: Chakra Petch. Text: Inter. Code, timers and scores: JetBrains Mono, whose
   digits all have the same width, so the timer does not wobble.
 - Panels have one cut corner. That single shape is the signature of the arena.

@@ -39,7 +39,7 @@
 
 .field__error,
 .form-error {
-  color: #ff8ea2;
+  color: var(--danger-text);
 }
 
 .form-error {
