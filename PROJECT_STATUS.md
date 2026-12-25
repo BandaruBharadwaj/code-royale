@@ -1,14 +1,14 @@
 # Project status
 
-**Current phase:** 3, database. Finished, waiting for approval.
+**Current phase:** 4, accounts. Finished, waiting for approval.
 **Last updated:** 25 December 2026
 
 | Phase | Status |
 |---|---|
 | 1. Requirements, architecture, database, UI concept, roadmap | Approved on 25 December 2026 |
 | 2. Project setup and Judge0 trial | Approved on 25 December 2026 |
-| 3. PostgreSQL, entities, migrations | **Done, waiting for approval** |
-| 4. Authentication and profiles | Not started |
+| 3. PostgreSQL, entities, migrations | Approved on 25 December 2026 |
+| 4. Authentication and profiles | **Done, waiting for approval** |
 | 5. Question bank and editor | Not started |
 | 6. Judge0 evaluation | Not started |
 | 7. Matchmaking and lobby | Not started |
@@ -18,6 +18,41 @@
 | 11. Learning missions and other modes | Not started |
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
+
+## Phase 4
+
+| Part | State |
+|---|---|
+| Sign up, log in, stay signed in, log out | Done, tested |
+| Roles PLAYER and ADMIN, admin area closed for players | Done, tested. Admin pages follow in Phase 5 |
+| Own profile with display name, bio and one of 6 avatars | Done, tested |
+| Public profile of other players, without their email | Done, tested |
+| Limits against password guessing | Done, tested |
+| Website pages for all of this, also for phones and keyboard only | Done, tested |
+
+### Tested
+
+- Backend: 154 automated tests. New ones cover forged, changed and expired tokens, 10 wrong
+  passwords, 4 sign-ups with one name at the same moment, blocked accounts, and that neither
+  passwords nor email addresses reach the log.
+- Website: 42 automated tests and the code check (oxlint).
+- **Do the tests notice mistakes?** 12 faults were built into a copy of the backend and 7 into a
+  copy of the website. The tests found all of them.
+- Against the running server: about 50 checks, such as odd addresses, broken input, 20 guesses
+  at once and a comparison of answer times for known and unknown emails. No attack succeeded.
+- In a real browser: the whole path from signing up to logging out, a reload, a wrong password,
+  the renewal of an expired token, and a screen 360 pixels wide.
+
+### Known limits
+
+- **No email check and no password reset yet.** Nobody proves that an email is theirs, and a
+  forgotten password can only be changed in the database. Both need a service that sends
+  email. Decide before the public launch, at the latest in Phase 13.
+- Signing up reveals whether an email already has an account.
+- After blocking an account or changing its role, it takes up to 15 minutes until it counts.
+- Logging out in one tab leaves other open tabs usable for up to 15 minutes.
+- The limits count per internet address. For Phase 13: read the real address behind a proxy,
+  limit successful logins and the request size, and switch off the Swagger page.
 
 ## Phase 3
 

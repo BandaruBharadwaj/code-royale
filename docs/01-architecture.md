@@ -73,7 +73,7 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `admin` | Question management, moderation | 5 onwards |
 
 **Boundary rule:** a module may call another module's *service*, never its *repository*.
-An automated test will fail the build if this rule is broken.
+An automated test (`ModuleBoundariesTest`) fails the build if this rule is broken.
 
 **Events between modules:** when a battle finishes, `battle` publishes a
 `BattleCompleted` event. `gamification` and `leaderboard` listen to it. The battle code
@@ -91,6 +91,22 @@ does not need to know that XP exists.
 | 6 | **PostgreSQL is the truth, Redis is disposable** | If Redis is wiped, players re-join the queue and nothing permanent is lost. |
 | 7 | **`CodeExecutor` interface** in front of Judge0 | Tests use a fake one, and Judge0 can be replaced without touching battle code. |
 | 8 | **Short access token + refresh cookie** | A 15-minute JWT is held in memory. The refresh token sits in an `HttpOnly` cookie that JavaScript cannot read, and is stored hashed. |
+| 9 | **The refresh token stays the same until it ends** | Replacing it on every use would detect some thefts, but two open tabs that renew at the same moment would log the player out. It ends after 14 days or at logout. |
+| 10 | **Login limits are counted in memory** | Enough for one server. They start at zero after a restart, and move to Redis if there are ever several servers. |
+
+## How signing in works
+
+1. The player sends email and password once. The backend compares the password with its BCrypt
+   hash and answers with an **access token** and a **refresh cookie**.
+2. The website sends the access token with every request. The backend checks its signature and
+   expiry without asking the database.
+3. After 15 minutes the backend answers 401. The website then gets a new access token with the
+   cookie and repeats the request. The player notices nothing.
+4. Logging out cancels the refresh token in the database, so a copied cookie is useless.
+
+**What follows from this:** changed roles and blocked accounts take effect at the next renewal,
+so after at most 15 minutes. Anything that must work at once, such as removing a cheater from a
+running battle, has to check the database as well.
 
 ## How a submission is evaluated
 

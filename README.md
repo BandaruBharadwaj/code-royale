@@ -4,8 +4,8 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 3, database.** The backend creates its tables in PostgreSQL. You
-> cannot sign up or play yet: accounts follow in Phase 4. See
+> **Current state: Phase 4, accounts.** You can sign up, log in and edit your profile. You
+> cannot play yet: questions and the code editor follow in Phase 5. See
 > [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
@@ -15,7 +15,14 @@ You need [Java 21](https://adoptium.net), [Node.js](https://nodejs.org) 22.22 or
 needed: the project downloads the right version itself.
 
 **Once:** copy `infra/.env.example` to `infra/.env` and replace every `change-me` with your own
-long, random value. Git ignores this file.
+long, random value. Git ignores this file. This prints a good value, a new one each time:
+
+```powershell
+[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+```
+
+If your `infra/.env` is older than Phase 4, add a line `JWT_SECRET=` with such a value. The
+backend does not start without it.
 
 **Every time:** open Docker Desktop, then two terminals in the project folder.
 
@@ -31,8 +38,10 @@ long, random value. Git ignores this file.
 .\scripts\frontend.cmd
 ```
 
-Then open http://localhost:5173. The top right corner should say **Server online**. Stop
-either one with `Ctrl+C`.
+Then open http://localhost:5173. The top right corner should say **Server online**. Click
+**Create your account** to sign up. Stop either one with `Ctrl+C`.
+
+Use Chrome, Edge or Firefox. Safari does not keep the sign-in cookie without HTTPS.
 
 | Address | What it shows |
 |---|---|
@@ -71,6 +80,17 @@ docker compose -f infra/compose.yaml exec postgres psql -U coderoyale
 The tables come from the numbered files in
 [backend/src/main/resources/db/migration](backend/src/main/resources/db/migration). Flyway runs
 each file once. **Never change a file that has already run.** Add a new one instead.
+
+## Make an account an admin
+
+Nobody can become an admin on the website. While the backend runs, use this command with the
+username instead of `Asha`, then log out and in again:
+
+```powershell
+docker compose -f infra/compose.yaml exec postgres psql -U coderoyale -c "insert into user_roles (user_id, role_id) select users.id, roles.id from users, roles where users.username = 'Asha' and roles.name = 'ADMIN'"
+```
+
+It should answer `INSERT 0 1`. Admin pages follow in Phase 5.
 
 ## Judge0, the sandbox for student code (needed from Phase 6)
 

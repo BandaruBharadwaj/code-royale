@@ -7,8 +7,7 @@ The design is shown as two diagrams because one would be unreadable.
 
 ## Diagram A: accounts, questions and battles
 
-These tables exist since Phase 3, except `REFRESH_TOKENS`, which Phase 4 adds together with the
-login.
+These tables exist since Phase 3. `REFRESH_TOKENS` followed in Phase 4 together with the login.
 
 ```mermaid
 erDiagram
@@ -53,6 +52,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         varchar token_hash UK
+        timestamptz created_at
         timestamptz expires_at
         timestamptz revoked_at
     }

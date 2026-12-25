@@ -1,8 +1,9 @@
 # API documentation
 
-> **Only the status endpoint works so far. Everything else is planned.**
+> **The status and account endpoints work. Everything else is planned.**
 > Each phase changes its endpoints from "Planned" to "Working" after they are tested. While
-> the backend runs, http://localhost:8080/swagger-ui.html shows the working endpoints.
+> the backend runs, http://localhost:8080/swagger-ui.html shows the working endpoints. To try
+> the protected ones there, log in, copy `accessToken` and paste it under **Authorize**.
 
 ## Conventions
 
@@ -15,9 +16,23 @@
 {
   "title": "Not Found",
   "status": 404,
-  "detail": "No static resource api/v1/nope."
+  "detail": "There is no player with this name."
 }
 ```
+
+If the problem belongs to input fields, `errors` names them:
+
+```json
+{
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "Please check the marked fields.",
+  "errors": { "username": "Use 3 to 20 letters, digits or underscores" }
+}
+```
+
+Every endpoint needs a sign-in, except `/status` and `/auth/...`. Without one, even an unknown
+address answers 401.
 
 | Status | Meaning |
 |---|---|
@@ -26,7 +41,7 @@
 | 403 | Signed in, but not allowed |
 | 404 | Not found, or not visible to you |
 | 409 | Conflicts with the current state, for example the battle has ended |
-| 429 | Too many requests |
+| 429 | Too many requests. `Retry-After` says how many seconds to wait |
 
 ## Endpoints
 
@@ -51,13 +66,70 @@ Outside `/api/v1` there is also `GET /actuator/health` for monitoring. It answer
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| POST | `/auth/register` | Create an account | Planned |
-| POST | `/auth/login` | Get an access token and refresh cookie | Planned |
-| POST | `/auth/refresh` | Get a new access token | Planned |
-| POST | `/auth/logout` | Cancel the refresh token | Planned |
-| GET | `/users/me` | Own profile and statistics | Planned |
-| PATCH | `/users/me` | Change display name, bio, avatar | Planned |
-| GET | `/players/{username}` | Public profile | Planned |
+| POST | `/auth/register` | Create an account and sign in | **Working** |
+| POST | `/auth/login` | Get an access token and refresh cookie | **Working** |
+| POST | `/auth/refresh` | Get a new access token with the cookie | **Working** |
+| POST | `/auth/logout` | Cancel the refresh token of this browser | **Working** |
+| GET | `/users/me` | Own profile. Statistics follow in Phase 10 | **Working** |
+| PATCH | `/users/me` | Change display name, bio, avatar | **Working** |
+| GET | `/players/{username}` | Public profile, without the email address | **Working** |
+
+#### Register and log in
+
+```http
+POST /api/v1/auth/register
+
+{ "email": "asha@example.com", "username": "Asha", "password": "at least 10 characters" }
+```
+
+`/auth/login` takes only `email` and `password`. Both answer like this, `register` with status
+201 and `login` with 200. `/auth/refresh` needs no body and gives the same answer:
+
+```json
+{
+  "accessToken": "eyJhbGciOi...",
+  "expiresInSeconds": 900,
+  "user": {
+    "username": "Asha",
+    "email": "asha@example.com",
+    "displayName": "Asha",
+    "avatarKey": "crown",
+    "bio": null,
+    "roles": ["PLAYER"],
+    "memberSince": "2026-12-25T13:10:05.120Z"
+  }
+}
+```
+
+The refresh token is not in the answer. It arrives as the cookie `refresh_token`, which
+JavaScript cannot read. It is valid for 14 days or until logout.
+
+| Rule | Value |
+|---|---|
+| Username | 3 to 20 letters, digits or underscores. Cannot be changed |
+| Password | At least 10 characters, at most 72 bytes |
+| Email or username taken, in any upper or lower case | 409, with the field in `errors` |
+| Email or password wrong | 401, without saying which one |
+| Account blocked | 403, only after the right password |
+| Logins from one address | 10 wrong ones for one email, 100 wrong ones in total, per 15 minutes |
+| Sign-ups from one address | 100 per hour |
+
+#### Change the profile
+
+Fields that are missing stay as they are. An empty `bio` removes it. The answer is the new
+profile.
+
+```http
+PATCH /api/v1/users/me
+
+{ "displayName": "Asha R.", "bio": "Learning Java", "avatarKey": "gem" }
+```
+
+| Field | Rule |
+|---|---|
+| `displayName` | 1 to 40 characters with at least one letter or digit |
+| `bio` | At most 300 characters, line breaks allowed |
+| `avatarKey` | `bolt`, `crown`, `shield`, `flame`, `star` or `gem` |
 
 ### Questions and submissions (Phases 5 and 6)
 
