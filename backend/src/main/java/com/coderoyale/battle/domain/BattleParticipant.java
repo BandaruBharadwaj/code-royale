@@ -29,6 +29,9 @@ public class BattleParticipant {
 	@Enumerated(EnumType.STRING)
 	private ParticipantState state;
 
+	/** True until the battle is over. The database allows only one active battle per player. */
+	private boolean active;
+
 	private Integer finalScore;
 
 	private Integer correctnessPoints;
@@ -48,6 +51,20 @@ public class BattleParticipant {
 		this.battle = battle;
 		this.userId = userId;
 		this.state = ParticipantState.JOINED;
+		this.active = true;
+	}
+
+	public void pressReady() {
+		this.state = ParticipantState.READY;
+	}
+
+	public void leave() {
+		this.state = ParticipantState.LEFT;
+	}
+
+	/** Lets the player start another battle, because this one is over. */
+	public void release() {
+		this.active = false;
 	}
 
 	public Long getId() {
@@ -64,6 +81,10 @@ public class BattleParticipant {
 
 	public ParticipantState getState() {
 		return this.state;
+	}
+
+	public boolean isActive() {
+		return this.active;
 	}
 
 	public Integer getFinalScore() {

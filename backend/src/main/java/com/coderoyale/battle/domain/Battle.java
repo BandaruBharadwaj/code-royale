@@ -40,6 +40,9 @@ public class Battle {
 
 	private Instant createdAt;
 
+	/** The end of the lobby or the ready check. Empty as soon as the battle is certain. */
+	private Instant expiresAt;
+
 	private Instant startsAt;
 
 	private Instant deadlineAt;
@@ -50,23 +53,57 @@ public class Battle {
 	}
 
 	private Battle(MatchType matchType, BattleStatus status, Difficulty difficulty, String inviteCode,
-			Instant createdAt) {
+			Instant createdAt, Instant expiresAt) {
 		this.mode = BattleMode.ONE_VS_ONE;
 		this.matchType = matchType;
 		this.status = status;
 		this.difficulty = difficulty;
 		this.inviteCode = inviteCode;
 		this.createdAt = createdAt;
+		this.expiresAt = expiresAt;
 	}
 
 	/** Opens a lobby that waits for a friend. */
-	public static Battle againstFriend(Difficulty difficulty, String inviteCode, Instant createdAt) {
-		return new Battle(MatchType.FRIEND, BattleStatus.LOBBY, difficulty, inviteCode, createdAt);
+	public static Battle againstFriend(Difficulty difficulty, String inviteCode, Instant createdAt,
+			Instant expiresAt) {
+		return new Battle(MatchType.FRIEND, BattleStatus.LOBBY, difficulty, inviteCode, createdAt, expiresAt);
 	}
 
 	/** Both players are known already, so the ready check starts at once. */
-	public static Battle againstRandomPlayer(Difficulty difficulty, Instant createdAt) {
-		return new Battle(MatchType.RANDOM, BattleStatus.READY_CHECK, difficulty, null, createdAt);
+	public static Battle againstRandomPlayer(Difficulty difficulty, Instant createdAt, Instant expiresAt) {
+		return new Battle(MatchType.RANDOM, BattleStatus.READY_CHECK, difficulty, null, createdAt, expiresAt);
+	}
+
+	/** The friend has arrived. */
+	public void startReadyCheck(Instant expiresAt) {
+		changeStatus(BattleStatus.LOBBY, BattleStatus.READY_CHECK);
+		this.expiresAt = expiresAt;
+	}
+
+	/** Both players are ready. */
+	public void startCountdown(Long questionId, Instant startsAt, Instant deadlineAt) {
+		changeStatus(BattleStatus.READY_CHECK, BattleStatus.COUNTDOWN);
+		this.questionId = questionId;
+		this.startsAt = startsAt;
+		this.deadlineAt = deadlineAt;
+		this.expiresAt = null;
+	}
+
+	public void cancel() {
+		this.status = BattleStatus.CANCELLED;
+		this.expiresAt = null;
+	}
+
+	private void changeStatus(BattleStatus from, BattleStatus to) {
+		if (this.status != from) {
+			throw new IllegalStateException(this.status + " cannot become " + to);
+		}
+		this.status = to;
+	}
+
+	/** A lobby or a ready check that nobody has finished in time. */
+	public boolean isExpiredAt(Instant time) {
+		return this.expiresAt != null && !time.isBefore(this.expiresAt);
 	}
 
 	public UUID getId() {
@@ -99,6 +136,10 @@ public class Battle {
 
 	public Instant getCreatedAt() {
 		return this.createdAt;
+	}
+
+	public Instant getExpiresAt() {
+		return this.expiresAt;
 	}
 
 	public Instant getStartsAt() {
