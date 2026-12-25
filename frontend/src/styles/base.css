@@ -1,0 +1,95 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--you);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+.button {
+  --cut: 0.625rem;
+
+  display: inline-block;
+  padding: 0.8125rem 1.5rem;
+  border: 0;
+  background: var(--you);
+  clip-path: var(--button-shape);
+  color: var(--bg-0);
+  cursor: pointer;
+  font: 700 1rem / 1.2 var(--font-display);
+  text-decoration: none;
+
+  --button-shape: polygon(
+    0 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%
+  );
+}
+
+.button:hover {
+  background: #5cb2ff;
+}
+
+/* clip-path would cut off an outline, so focus is drawn inside the button */
+.button:focus-visible {
+  outline: 2px solid var(--bg-0);
+  outline-offset: -5px;
+}
+
+.button--quiet {
+  padding: 0.5rem 1rem;
+  background: var(--bg-2);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.button--quiet:hover {
+  background: var(--line);
+}
+
+.button--quiet:focus-visible {
+  outline-color: var(--you);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

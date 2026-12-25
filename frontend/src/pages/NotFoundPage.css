@@ -1,0 +1,13 @@
+.not-found {
+  padding-block: 1.25rem 4rem;
+}
+
+.not-found h1 {
+  margin: 4rem 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.not-found p {
+  margin: 0 0 2rem;
+  color: var(--muted);
+}
