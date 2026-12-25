@@ -16,6 +16,7 @@ import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.QuestionStatus;
+import com.coderoyale.question.domain.Topic;
 import com.coderoyale.submission.domain.SubmissionStatus;
 import com.coderoyale.submission.domain.TestVerdict;
 import com.coderoyale.user.domain.UserStatus;
@@ -47,8 +48,8 @@ class DatabaseRulesTest {
 			insert into refresh_tokens (user_id, token_hash, created_at, expires_at)
 			values (-1, 'token-1', now(), now() + interval '1 day')""", """
 			insert into coding_questions (id, slug, title, statement, difficulty, topic, method_signature, starter_code,
-				battle_seconds, time_limit_ms, status) overriding system value
-			values (-1, 'add', 'Add', 'Add two numbers', 'EASY', 'maths', '{}', 'code', 1200, 2000, 'PUBLISHED')""", """
+				reference_solution, battle_seconds, time_limit_ms, status) overriding system value
+			values (-1, 'add', 'Add', 'Add two numbers', 'EASY', 'MATHS', '{}', 'code', 'ours', 1200, 2000, 'PUBLISHED')""", """
 			insert into test_cases (id, question_id, position, is_hidden, input, expected_output) overriding system value
 			values (-1, -1, 1, false, '[2, 3]', '5')""", """
 			insert into battles (id, mode, match_type, status, difficulty, question_id, invite_code, created_at, starts_at,
@@ -106,8 +107,8 @@ class DatabaseRulesTest {
 				// Questions
 				arguments("same question address twice", "coding_questions_slug_unique", """
 						insert into coding_questions (slug, title, statement, difficulty, topic, method_signature,
-							starter_code, battle_seconds, time_limit_ms, status)
-						values ('add', 'Add', 'Add', 'EASY', 'maths', '{}', 'code', 1200, 2000, 'DRAFT')"""),
+							starter_code, reference_solution, battle_seconds, time_limit_ms, status)
+						values ('add', 'Add', 'Add', 'EASY', 'MATHS', '{}', 'code', 'ours', 1200, 2000, 'DRAFT')"""),
 				arguments("question address with a space", "coding_questions_slug_format",
 						"update coding_questions set slug = 'two sum'"),
 				arguments("signature that is a list", "coding_questions_signature_is_object",
@@ -202,6 +203,7 @@ class DatabaseRulesTest {
 		return Stream.of(arguments("users_status_known", UserStatus.values()),
 				arguments("coding_questions_difficulty_known", Difficulty.values()),
 				arguments("coding_questions_status_known", QuestionStatus.values()),
+				arguments("coding_questions_topic_known", Topic.values()),
 				arguments("battles_mode_known", BattleMode.values()),
 				arguments("battles_match_type_known", MatchType.values()),
 				arguments("battles_status_known", BattleStatus.values()),

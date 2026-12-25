@@ -108,8 +108,7 @@ class AccessRulesTest {
 				insert into user_roles select users.id, roles.id from users, roles
 				where users.username = 'Asha' and roles.name = 'ADMIN'""").update();
 		this.browser.refresh();
-		// Allowed in. The page itself does not exist before Phase 5.
-		assertThat(this.browser.get(adminPage)).hasStatus(HttpStatus.NOT_FOUND);
+		assertThat(this.browser.get(adminPage)).hasStatusOk();
 
 		this.jdbc.sql("delete from user_roles where role_id = (select id from roles where name = 'ADMIN')").update();
 		this.browser.refresh();

@@ -1,0 +1,126 @@
+package com.coderoyale.question;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import com.coderoyale.question.domain.Difficulty;
+import com.coderoyale.question.domain.MethodSignature;
+import com.coderoyale.question.domain.MethodSignature.Parameter;
+import com.coderoyale.question.service.QuestionDraft;
+import com.coderoyale.question.service.QuestionDraft.TestDraft;
+
+import jakarta.validation.Validation;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
+
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Really solves the questions that come with the program. A question is only fair if our
+ * solution passes every test and typical wrong solutions do not.
+ */
+class FirstQuestionsTest {
+
+	private static final Path QUESTIONS = Path.of("src/main/resources/questions");
+
+	private static final Path WRONG_SOLUTIONS = Path.of("src/test/resources/wrong-solutions");
+
+	@TempDir
+	private Path folder;
+
+	static List<QuestionDraft> questions() throws IOException {
+		Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
+		List<QuestionDraft> questions = new ArrayList<>();
+		for (Path file : list(QUESTIONS)) {
+			questions.add(JsonMapper.shared().convertValue(yaml.load(Files.readString(file)), QuestionDraft.class));
+			assertThat(file).hasFileName(questions.getLast().slug() + ".yaml");
+		}
+		return questions;
+	}
+
+	static List<WrongSolution> wrongSolutions() throws IOException {
+		List<WrongSolution> all = new ArrayList<>();
+		for (QuestionDraft question : questions()) {
+			List<Path> files = list(WRONG_SOLUTIONS.resolve(question.slug()));
+			assertThat(files).as(question.slug()).hasSizeGreaterThanOrEqualTo(2);
+			files.forEach((file) -> all.add(new WrongSolution(question, file)));
+		}
+		return all;
+	}
+
+	@Test
+	void everyDifficultyHasQuestions() throws IOException {
+		assertThat(questions()).hasSize(12).extracting(QuestionDraft::difficulty).contains(Difficulty.values());
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("questions")
+	void questionIsComplete(QuestionDraft question) {
+		try (var validation = Validation.buildDefaultValidatorFactory()) {
+			assertThat(validation.getValidator().validate(question)).isEmpty();
+		}
+		assertThat(question.tests()).extracting(TestDraft::hidden)
+			.containsExactly(false, false, false, true, true, true, true, true, true, true);
+		assertThat(question.tests()).doesNotHaveDuplicates();
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("questions")
+	void ourSolutionPassesEveryTest(QuestionDraft question) throws Exception {
+		assertThat(failedTests(question, question.referenceSolution())).isEmpty();
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("questions")
+	void starterCodeCompilesButSolvesNothing(QuestionDraft question) throws Exception {
+		var method = new MethodSignature(question.methodName(), question.returnType(),
+				question.parameters().stream().map((each) -> new Parameter(each.name(), each.type())).toList());
+
+		List<Integer> failed = failedTests(question, method.toStarterCode());
+
+		// Public tests must show that something is missing
+		assertThat(failed).containsAnyOf(1, 2, 3);
+		assertThat(failed).anyMatch((position) -> question.tests().get(position - 1).hidden());
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("wrongSolutions")
+	void wrongSolutionFails(WrongSolution wrong) throws Exception {
+		List<Integer> failed = failedTests(wrong.question(), Files.readString(wrong.file()));
+
+		assertThat(failed).isNotEmpty().hasSizeLessThan(wrong.question().tests().size());
+		assertThat(failed).as("found by a hidden test")
+			.anyMatch((position) -> wrong.question().tests().get(position - 1).hidden());
+	}
+
+	private List<Integer> failedTests(QuestionDraft question, String source) throws Exception {
+		return TrustedCode.compile(this.folder, source, question.methodName()).failedTests(question);
+	}
+
+	private static List<Path> list(Path folder) throws IOException {
+		try (Stream<Path> files = Files.list(folder)) {
+			return files.sorted().toList();
+		}
+	}
+
+	record WrongSolution(QuestionDraft question, Path file) {
+
+		@Override
+		public String toString() {
+			return this.question.slug() + ": " + this.file.getFileName();
+		}
+
+	}
+
+}

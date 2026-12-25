@@ -19,6 +19,7 @@ import com.coderoyale.question.domain.MethodSignature;
 import com.coderoyale.question.domain.MethodSignature.Parameter;
 import com.coderoyale.question.domain.QuestionStatus;
 import com.coderoyale.question.domain.TestCase;
+import com.coderoyale.question.domain.Topic;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionResult;
 import com.coderoyale.submission.domain.SubmissionStatus;
@@ -73,7 +74,10 @@ class EntityMappingTest {
 		CodingQuestion found = this.database.find(CodingQuestion.class, question.getId());
 		assertThat(found.getStatus()).isEqualTo(QuestionStatus.DRAFT);
 		assertThat(found.getDifficulty()).isEqualTo(Difficulty.EASY);
+		assertThat(found.getTopic()).isEqualTo(Topic.MATHS);
 		assertThat(found.getMethodSignature()).isEqualTo(ADD);
+		assertThat(found.getStarterCode()).contains("int add(int a, int b) {");
+		assertThat(found.getReferenceSolution()).isEqualTo("class Solution { /* ours */ }");
 		assertThat(found.getBattleTime()).isEqualTo(Duration.ofMinutes(20));
 		assertThat(found.getTimeLimit()).isEqualTo(Duration.ofSeconds(2));
 		TestCase foundTest = this.database.find(TestCase.class, test.getId());
@@ -144,8 +148,8 @@ class EntityMappingTest {
 	}
 
 	private CodingQuestion saveQuestion() {
-		return this.database.persist(new CodingQuestion("add", "Add", "Add two numbers", Difficulty.EASY, "maths", ADD,
-				"class Solution { }", Duration.ofMinutes(20), Duration.ofSeconds(2)));
+		return this.database.persist(new CodingQuestion("add", "Add", "Add two numbers", Difficulty.EASY, Topic.MATHS,
+				ADD, "class Solution { /* ours */ }", Duration.ofMinutes(20), Duration.ofSeconds(2)));
 	}
 
 	/** Makes the next read come from the database and not from memory. */
