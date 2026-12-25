@@ -12,9 +12,12 @@ export default function ArenaPage() {
       <section>
         <h1>Ready, {user.displayName}?</h1>
         <p className="arena__note">
-          The arena opens soon. First come the questions and the code editor, then battles against
-          your friends.
+          Battles against your friends open soon. Until then, get to know the questions in the
+          practice arena.
         </p>
+        <Link className="button" to="/practice">
+          Start practising
+        </Link>
       </section>
       <section className="player-card" aria-label="Your player card">
         <Avatar avatarKey={user.avatarKey} size="large" />

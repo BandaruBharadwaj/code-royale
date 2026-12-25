@@ -1,0 +1,149 @@
+.question-form {
+  max-width: 60rem;
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+.question-form > a {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.question-form h1 {
+  margin: 0.75rem 0 1rem;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+
+.question-form__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-1);
+}
+
+.question-form__status p {
+  margin: 0;
+}
+
+.question-form__status p:last-child,
+.question-form__note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.question-form form {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.question-form fieldset {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question-form legend,
+.question-form h2 {
+  margin: 0 0 1rem;
+  padding: 0;
+  font: 700 1.5rem / 1.2 var(--font-display);
+}
+
+.question-form__note {
+  max-width: 44rem;
+  margin: 0;
+}
+
+.question-form fieldset > .button {
+  justify-self: start;
+}
+
+.question-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.question-form__preview {
+  padding: 1.25rem 1.25rem 0.25rem;
+  border-left: 3px solid var(--line);
+  background: var(--bg-1);
+}
+
+.question-form__rows {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-form__rows [role='group'] {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1rem 1.25rem;
+  background: var(--bg-1);
+}
+
+.question-form__rows [role='group'] > .question-form__row {
+  width: 100%;
+}
+
+.question-form__rows h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.question-form__rows textarea {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.question-form__check {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.question-form__check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--you);
+}
+
+.question-form__solution .code-editor {
+  height: 26rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+}
+
+.question-form__save {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  /* One pixel wider, so that no border shows beside it */
+  margin-inline: -1px;
+  padding: 1rem 1px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-0);
+}
+
+.question-form__save p {
+  margin: 0;
+}
+
+.question-form__save p:empty {
+  display: none;
+}

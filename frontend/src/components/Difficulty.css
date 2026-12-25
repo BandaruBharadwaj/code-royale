@@ -1,0 +1,31 @@
+.difficulty {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.difficulty__bars {
+  display: flex;
+  gap: 0.1875rem;
+  align-items: flex-end;
+}
+
+.difficulty__bars span {
+  width: 0.25rem;
+  height: 0.875rem;
+  background: var(--line);
+}
+
+.difficulty__bars span:nth-child(1) {
+  height: 0.5rem;
+}
+
+.difficulty__bars span:nth-child(2) {
+  height: 0.6875rem;
+}
+
+.difficulty__bars span[data-filled='true'] {
+  background: var(--text);
+}

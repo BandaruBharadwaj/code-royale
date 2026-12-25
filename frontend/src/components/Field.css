@@ -9,6 +9,7 @@
 }
 
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   padding: 0.75rem 0.875rem;
@@ -24,8 +25,13 @@
 }
 
 .field--invalid input,
+.field--invalid select,
 .field--invalid textarea {
   border-color: var(--danger);
+}
+
+.field :disabled {
+  color: var(--muted);
 }
 
 .field p {

@@ -15,6 +15,12 @@
   --danger-text: #ff8ea2;
   --gold: #ffc24b;
 
+  /* Java code. The colours only help to read, so none of them has a meaning. */
+  --code-keyword: #ffabd6;
+  --code-string: #f2d8a7;
+  --code-number: #9be4f2;
+  --code-comment: #8f9bc9;
+
   /* Avatars. None of them uses a colour from above, because those have a meaning. */
   --avatar-bolt: #c8f051;
   --avatar-crown: #dba27a;

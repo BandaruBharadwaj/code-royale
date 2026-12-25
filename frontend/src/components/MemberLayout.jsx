@@ -28,6 +28,8 @@ export default function MemberLayout() {
           <Brand />
           <nav aria-label="Main">
             <NavLink to="/arena">Arena</NavLink>
+            <NavLink to="/practice">Practice</NavLink>
+            {user.roles.includes('ADMIN') && <NavLink to="/admin">Admin</NavLink>}
             <NavLink className="topbar__me" to={`/players/${user.username}`}>
               <Avatar avatarKey={user.avatarKey} size="small" />
               <span>{user.displayName}</span>

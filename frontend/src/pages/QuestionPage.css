@@ -1,0 +1,197 @@
+.solve {
+  display: flex;
+  flex-direction: column;
+}
+
+.solve h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.solve__switch {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.solve__switch button {
+  flex: 1;
+  padding: 0.875rem 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: 700 1rem / 1.2 var(--font-display);
+}
+
+.solve__switch button[aria-pressed='true'] {
+  border-bottom-color: var(--you);
+  color: var(--text);
+}
+
+.solve__switch button:focus-visible {
+  outline-offset: -4px;
+}
+
+.solve__question,
+.solve__tests {
+  padding: 1.5rem 1.25rem;
+}
+
+.solve__question a {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.solve__question a:hover {
+  color: var(--text);
+}
+
+.solve__question h1 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.875rem;
+}
+
+.solve__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.solve__question h2 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.solve__code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.solve__file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.solve__file h2 {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+}
+
+.solve__file p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.solve__code .code-editor {
+  min-height: 24rem;
+}
+
+.solve__phone,
+.solve__keys {
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.solve__keys {
+  border-top: 1px solid var(--line);
+}
+
+.solve__keys kbd {
+  font-family: var(--font-mono);
+}
+
+.solve__tests ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.solve__tests li {
+  padding: 0.75rem 1rem;
+  background: var(--bg-2);
+}
+
+.solve__tests h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.solve__tests p {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 63.99rem) {
+  .solve[data-view='question'] > section:not(.solve__question),
+  .solve[data-view='code'] > section:not(.solve__code),
+  .solve[data-view='tests'] > section:not(.solve__tests) {
+    display: none;
+  }
+
+  .solve[data-view='code'] .solve__code {
+    min-height: 75dvh;
+  }
+}
+
+@media (min-width: 40rem) {
+  .solve__phone {
+    display: none;
+  }
+}
+
+/* Everything at once. The page itself does not scroll, only its parts do. */
+@media (min-width: 64rem) {
+  #root:has(.solve) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 40rem;
+  }
+
+  .solve {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(20rem, 5fr) minmax(0, 8fr);
+    min-height: 0;
+  }
+
+  .solve__switch {
+    display: none;
+  }
+
+  .solve__question {
+    grid-row: span 2;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+  }
+
+  .solve__code .code-editor {
+    min-height: 0;
+  }
+
+  .solve__tests {
+    max-height: 16rem;
+    overflow-y: auto;
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg-1);
+  }
+}

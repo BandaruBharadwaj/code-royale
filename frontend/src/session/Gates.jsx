@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 
 import Brand from '../components/Brand.jsx'
+import NotFoundPage from '../pages/NotFoundPage.jsx'
 import { useSession } from './session.js'
 import './Gates.css'
 
@@ -18,6 +19,16 @@ export function MembersOnly() {
     return <Navigate to="/login" replace state={state} />
   }
   return <Waiting />
+}
+
+/**
+ * Pages for admins, inside MembersOnly. This only keeps the website tidy: the backend is what
+ * refuses everybody else.
+ */
+export function AdminsOnly() {
+  const { user } = useSession()
+
+  return user.roles.includes('ADMIN') ? <Outlet /> : <NotFoundPage />
 }
 
 /** Sign-in pages. Someone who is signed in already goes straight on. */

@@ -1,13 +1,18 @@
 import { Route, Routes } from 'react-router'
 
 import MemberLayout from './components/MemberLayout.jsx'
+import QuestionForm from './components/QuestionForm.jsx'
+import AdminQuestionPage from './pages/AdminQuestionPage.jsx'
+import AdminQuestionsPage from './pages/AdminQuestionsPage.jsx'
 import ArenaPage from './pages/ArenaPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlayerPage from './pages/PlayerPage.jsx'
+import PracticePage from './pages/PracticePage.jsx'
+import QuestionPage from './pages/QuestionPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
-import { GuestsOnly, MembersOnly } from './session/Gates.jsx'
+import { AdminsOnly, GuestsOnly, MembersOnly } from './session/Gates.jsx'
 import SessionProvider from './session/SessionProvider.jsx'
 
 export default function App() {
@@ -23,6 +28,15 @@ export default function App() {
           <Route element={<MemberLayout />}>
             <Route path="/arena" element={<ArenaPage />} />
             <Route path="/players/:username" element={<PlayerPage />} />
+            <Route path="/practice" element={<PracticePage />} />
+            <Route path="/practice/:slug" element={<QuestionPage />} />
+          </Route>
+          <Route element={<AdminsOnly />}>
+            <Route element={<MemberLayout />}>
+              <Route path="/admin" element={<AdminQuestionsPage />} />
+              <Route path="/admin/questions/new" element={<QuestionForm />} />
+              <Route path="/admin/questions/:id" element={<AdminQuestionPage />} />
+            </Route>
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

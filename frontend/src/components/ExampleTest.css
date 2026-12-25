@@ -1,0 +1,25 @@
+.example-test {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.example-test div {
+  display: contents;
+}
+
+.example-test dt {
+  color: var(--muted);
+}
+
+.example-test dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.example-test__answer dd {
+  font-weight: 700;
+}

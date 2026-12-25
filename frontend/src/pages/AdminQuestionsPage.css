@@ -1,0 +1,44 @@
+.admin-list {
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+.admin-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.admin-list h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+/* On a phone only the table scrolls sideways, not the page */
+.admin-list__table {
+  overflow-x: auto;
+}
+
+.admin-list table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-list thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.admin-list th,
+.admin-list td {
+  padding: 0.75rem 1.5rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-list tbody a {
+  color: var(--text);
+}
