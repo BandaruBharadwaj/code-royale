@@ -10,14 +10,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 
 /**
- * Starts the whole application once, with an empty database, a clock that tests can move and a
+ * Starts the whole application once, with empty databases, a clock that tests can move and a
  * sandbox for our own code.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({ TestDatabase.class, TestClock.class, TestSandbox.class })
+@Import({ TestDatabase.class, TestRedis.class, TestClock.class, TestSandbox.class })
 public @interface ApplicationTest {
 
 }

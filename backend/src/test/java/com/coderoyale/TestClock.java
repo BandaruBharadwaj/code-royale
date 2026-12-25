@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 import org.springframework.context.annotation.Primary;
 
@@ -24,7 +25,7 @@ public class TestClock extends Clock {
 
 	@Override
 	public Instant instant() {
-		return Instant.now().plus(this.ahead);
+		return Instant.now().plus(this.ahead).truncatedTo(ChronoUnit.MICROS);
 	}
 
 	@Override

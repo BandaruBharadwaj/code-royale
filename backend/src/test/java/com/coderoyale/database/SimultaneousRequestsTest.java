@@ -38,8 +38,8 @@ class SimultaneousRequestsTest {
 	@Test
 	void onlyOneOfManySimultaneousRequestsDecidesTheBattle() throws Exception {
 		this.jdbc.sql("""
-				insert into battles (id, mode, match_type, status, difficulty, created_at)
-				values (?, 'ONE_VS_ONE', 'RANDOM', 'READY_CHECK', 'EASY', now())""").param(this.battleId).update();
+				insert into battles (id, mode, match_type, status, difficulty, created_at, expires_at)
+				values (?, 'ONE_VS_ONE', 'RANDOM', 'READY_CHECK', 'EASY', now(), now())""").param(this.battleId).update();
 		CyclicBarrier sameMoment = new CyclicBarrier(REQUESTS);
 		Callable<Boolean> decide = () -> {
 			sameMoment.await();

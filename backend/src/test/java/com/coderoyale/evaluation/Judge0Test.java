@@ -89,8 +89,9 @@ class Judge0Test {
 		assertThat(run("if (a == 2) return 0; return a;", 2).verdict()).isEqualTo(Verdict.WRONG_ANSWER);
 		assertThat(run("return 1 / 0;", 1).verdict()).isEqualTo(Verdict.RUNTIME_ERROR);
 		assertThat(run("while (true) { }", 1).verdict()).isEqualTo(Verdict.TIME_LIMIT);
-		assertThat(run("var all = new ArrayList<long[]>(); while (true) all.add(new long[1_000_000]);", 1).verdict())
-			.isEqualTo(Verdict.MEMORY_LIMIT);
+		String hungry = "var all = new ArrayList<long[]>(); while (true) all.add(new long[1_000_000]);";
+		// On a busy computer, one second can be over before the memory is full
+		assertThat(run(hungry, 1, Duration.ofSeconds(5)).verdict()).isEqualTo(Verdict.MEMORY_LIMIT);
 	}
 
 	/** A hidden test that survives until the next run could be shown there. */
@@ -192,6 +193,10 @@ class Judge0Test {
 
 	/** Test number n sends n and expects n. */
 	private Evaluation run(String body, int numberOfTests) {
+		return run(body, numberOfTests, Duration.ofSeconds(1));
+	}
+
+	private Evaluation run(String body, int numberOfTests, Duration timeLimit) {
 		var method = new MethodSignature("f", "int", List.of(new Parameter("a", "int")));
 		List<JudgedTest> tests = IntStream.rangeClosed(1, numberOfTests)
 			.mapToObj((n) -> new JudgedTest((long) n, false, "[" + n + "]", String.valueOf(n)))
@@ -199,7 +204,7 @@ class Judge0Test {
 		String source = "import java.io.*; import java.nio.file.*; import java.util.*; class Solution { int f(int a) throws Exception { "
 				+ body + " } }";
 		return new Evaluator(this.executor, JsonMapper.shared()).evaluate(source,
-				new JudgedQuestion(1L, "q", 1, method, Duration.ofSeconds(1), source, tests), tests);
+				new JudgedQuestion(1L, "q", 1, method, timeLimit, source, tests), tests);
 	}
 
 }

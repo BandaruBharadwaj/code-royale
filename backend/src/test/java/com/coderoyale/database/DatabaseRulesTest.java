@@ -37,14 +37,15 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 class DatabaseRulesTest {
 
 	/**
-	 * Asha (-1) and Ben (-2) play battle b1. Chen (-3) does not. Battle b2 has no players. The
+	 * Asha (-1) and Ben (-2) play battle b1. Chen (-3) does not. Lobby b2 has no players. The
 	 * ids are negative, so they never meet an id that the database generates.
 	 */
 	private static final List<String> EXAMPLE_DATA = List.of("""
 			insert into users (id, email, username, password_hash, status, created_at) overriding system value values
 				(-1, 'asha@example.com', 'Asha', 'hash', 'ACTIVE', now()),
 				(-2, 'ben@example.com', 'Ben', 'hash', 'ACTIVE', now()),
-				(-3, 'chen@example.com', 'Chen', 'hash', 'ACTIVE', now())""", """
+				(-3, 'chen@example.com', 'Chen', 'hash', 'ACTIVE', now())""",
+			"insert into user_statistics (user_id, rating) values (-1, 1000)", """
 			insert into refresh_tokens (user_id, token_hash, created_at, expires_at)
 			values (-1, 'token-1', now(), now() + interval '1 day')""", """
 			insert into coding_questions (id, slug, title, statement, difficulty, topic, method_signature, starter_code,
@@ -52,15 +53,15 @@ class DatabaseRulesTest {
 			values (-1, 'add', 'Add', 'Add two numbers', 'EASY', 'MATHS', '{}', 'code', 'ours', 1200, 2000, 'PUBLISHED')""", """
 			insert into test_cases (id, question_id, position, is_hidden, input, expected_output) overriding system value
 			values (-1, -1, 1, false, '[2, 3]', '5')""", """
-			insert into battles (id, mode, match_type, status, difficulty, question_id, invite_code, created_at, starts_at,
-				deadline_at) values
+			insert into battles (id, mode, match_type, status, difficulty, question_id, invite_code, created_at, expires_at,
+				starts_at, deadline_at) values
 				('00000000-0000-0000-0000-0000000000b1', 'ONE_VS_ONE', 'FRIEND', 'IN_PROGRESS', 'EASY', -1, 'INVITE1', now(),
-					now(), now() + interval '20 minutes'),
+					null, now(), now() + interval '20 minutes'),
 				('00000000-0000-0000-0000-0000000000b2', 'ONE_VS_ONE', 'RANDOM', 'READY_CHECK', 'EASY', null, null, now(),
-					null, null)""", """
-			insert into battle_participants (id, battle_id, user_id, state) overriding system value values
-				(-1, '00000000-0000-0000-0000-0000000000b1', -1, 'READY'),
-				(-2, '00000000-0000-0000-0000-0000000000b1', -2, 'READY')""", """
+					now() + interval '15 seconds', null, null)""", """
+			insert into battle_participants (id, battle_id, user_id, state, active) overriding system value values
+				(-1, '00000000-0000-0000-0000-0000000000b1', -1, 'READY', true),
+				(-2, '00000000-0000-0000-0000-0000000000b1', -2, 'READY', true)""", """
 			insert into submissions (id, user_id, question_id, participant_id, idempotency_key, code_hash, source_code, status,
 				received_at)
 			values ('00000000-0000-0000-0000-0000000000c1', -1, -1, -1, 'click-1', 'hash', 'code', 'QUEUED', now())""", """
@@ -87,6 +88,7 @@ class DatabaseRulesTest {
 		String newUser = "insert into users (email, username, password_hash, status, created_at) values ";
 		String newSignIn = "insert into refresh_tokens (user_id, token_hash, created_at, expires_at) values ";
 		String newTest = "insert into test_cases (question_id, position, is_hidden, input, expected_output) values ";
+		String newPlayer = "insert into battle_participants (battle_id, user_id, state, active) values ";
 		String newResult = "insert into battle_results (battle_id, winner_user_id, outcome, end_reason, decided_at) values ";
 		String newSubmission = "insert into submissions (id, user_id, question_id, participant_id, idempotency_key, "
 				+ "code_hash, source_code, status, received_at) values (gen_random_uuid(), ";
@@ -131,7 +133,12 @@ class DatabaseRulesTest {
 				arguments("completed without a time", "battles_completed_has_time",
 						"update battles set status = 'COMPLETED' where id = " + battle1),
 				arguments("playing against yourself", "battle_participants_player_once",
-						"insert into battle_participants (battle_id, user_id, state) values (" + battle1 + ", -1, 'JOINED')"),
+						newPlayer + "(" + battle1 + ", -1, 'JOINED', false)"),
+				arguments("two battles at once", "battle_participants_one_battle_at_a_time",
+						newPlayer + "(" + battle2 + ", -1, 'JOINED', true)"),
+				arguments("ready check without an end", "battles_waiting_has_end",
+						"update battles set expires_at = null where id = " + battle2),
+				arguments("negative rating", "user_statistics_rating_range", "update user_statistics set rating = -1"),
 				// Scores
 				arguments("score without its parts", "battle_participants_score_complete",
 						"update battle_participants set final_score = 900"),

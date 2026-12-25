@@ -30,6 +30,7 @@ import com.coderoyale.user.domain.Role;
 import com.coderoyale.user.domain.RoleName;
 import com.coderoyale.user.domain.User;
 import com.coderoyale.user.domain.UserProfile;
+import com.coderoyale.user.domain.UserStatistics;
 import com.coderoyale.user.domain.UserStatus;
 
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,7 @@ class EntityMappingTest {
 	void account() {
 		User asha = saveUser("Asha");
 		this.database.persist(new UserProfile(asha, "Asha R.", "fox"));
+		this.database.persist(new UserStatistics(asha));
 		forgetEverything();
 
 		User found = this.database.find(User.class, asha.getId());
@@ -65,6 +67,7 @@ class EntityMappingTest {
 		assertThat(profile.getDisplayName()).isEqualTo("Asha R.");
 		assertThat(profile.getAvatarKey()).isEqualTo("fox");
 		assertThat(profile.getBio()).isNull();
+		assertThat(this.database.find(UserStatistics.class, asha.getId()).getRating()).isEqualTo(1000);
 	}
 
 	@Test
@@ -91,7 +94,7 @@ class EntityMappingTest {
 	@Test
 	void battleWithResult() {
 		User asha = saveUser("Asha");
-		Battle battle = this.database.persist(Battle.againstFriend(Difficulty.HARD, "INVITE", NOW));
+		Battle battle = this.database.persist(Battle.againstFriend(Difficulty.HARD, "INVITE", NOW, NOW.plusSeconds(600)));
 		BattleParticipant player = this.database.persist(new BattleParticipant(battle, asha.getId()));
 		this.database.flush();
 		BattleResult result = this.database
@@ -103,11 +106,13 @@ class EntityMappingTest {
 		assertThat(found.getDifficulty()).isEqualTo(Difficulty.HARD);
 		assertThat(found.getInviteCode()).isEqualTo("INVITE");
 		assertThat(found.getCreatedAt()).isEqualTo(NOW);
+		assertThat(found.getExpiresAt()).isEqualTo(NOW.plusSeconds(600));
 		assertThat(found.getQuestionId()).isNull();
 		BattleParticipant foundPlayer = this.database.find(BattleParticipant.class, player.getId());
 		assertThat(foundPlayer.getBattle().getId()).isEqualTo(battle.getId());
 		assertThat(foundPlayer.getUserId()).isEqualTo(asha.getId());
 		assertThat(foundPlayer.getState()).isEqualTo(ParticipantState.JOINED);
+		assertThat(foundPlayer.isActive()).isTrue();
 		assertThat(foundPlayer.getFinalScore()).isNull();
 		BattleResult foundResult = this.database.find(BattleResult.class, result.getId());
 		assertThat(foundResult.getOutcome()).isEqualTo(BattleOutcome.WIN);
