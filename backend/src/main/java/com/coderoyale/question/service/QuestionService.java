@@ -1,11 +1,13 @@
 package com.coderoyale.question.service;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 import com.coderoyale.common.web.ApiException;
 import com.coderoyale.question.domain.CodingQuestion;
+import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.MethodSignature.Parameter;
 import com.coderoyale.question.domain.QuestionStatus;
 import com.coderoyale.question.domain.TestCase;
@@ -59,6 +61,25 @@ public class QuestionService {
 				question.getTopic(), question.getStatement(), question.getStarterCode(),
 				question.getTimeLimit().toMillis(), examples,
 				this.tests.countByQuestionIdAndHiddenTrue(question.getId()));
+	}
+
+	/** The questions that a battle can use. */
+	@Transactional(readOnly = true)
+	public List<Long> findPublishedIds(Difficulty difficulty) {
+		return this.questions.findIds(QuestionStatus.PUBLISHED, difficulty);
+	}
+
+	/**
+	 * Makes sure that a question stays as it is while a battle with it is saved. Afterwards,
+	 * {@link QuestionUsage} protects it.
+	 * @return how long a battle with this question lasts
+	 */
+	@Transactional
+	public Duration keepForBattle(Long id) {
+		return this.questions.findForUse(id, QuestionStatus.PUBLISHED)
+			.map(CodingQuestion::getBattleTime)
+			.orElseThrow(() -> new ApiException(HttpStatus.CONFLICT,
+					"The chosen question was just removed. Please press Ready again."));
 	}
 
 	static ApiException notFound() {

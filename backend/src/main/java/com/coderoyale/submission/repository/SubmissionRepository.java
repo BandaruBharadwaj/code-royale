@@ -1,5 +1,6 @@
 package com.coderoyale.submission.repository;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +24,22 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
 
 	boolean existsByQuestionId(Long questionId);
 
+	@Query("""
+			select submission.questionId as questionId, max(submission.receivedAt) as lastTime
+			from Submission submission
+			where submission.userId in :userIds and submission.questionId in :questionIds
+			group by submission.questionId""")
+	List<LastSubmission> findLastSubmissions(Collection<Long> userIds, Collection<Long> questionIds);
+
 	@Query("select submission.id from Submission submission where submission.status in :statuses order by submission.receivedAt")
 	List<UUID> findIdsByStatusIn(Collection<SubmissionStatus> statuses);
+
+	interface LastSubmission {
+
+		Long getQuestionId();
+
+		Instant getLastTime();
+
+	}
 
 }

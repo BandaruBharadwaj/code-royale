@@ -35,14 +35,14 @@ public class QuestionAdminService {
 
 	private final QuestionChecker checker;
 
-	private final QuestionUsage usage;
+	private final List<QuestionUsage> usages;
 
 	QuestionAdminService(CodingQuestionRepository questions, TestCaseRepository tests, QuestionChecker checker,
-			QuestionUsage usage) {
+			List<QuestionUsage> usages) {
 		this.questions = questions;
 		this.tests = tests;
 		this.checker = checker;
-		this.usage = usage;
+		this.usages = usages;
 	}
 
 	@Transactional(readOnly = true)
@@ -80,9 +80,9 @@ public class QuestionAdminService {
 			throw new ApiException(HttpStatus.CONFLICT,
 					"Players may be solving this question right now. Archive it before you change it.");
 		}
-		if (this.usage.isUsed(id)) {
+		if (this.usages.stream().anyMatch((usage) -> usage.isUsed(id))) {
 			throw new ApiException(HttpStatus.CONFLICT,
-					"Players have already sent solutions for this question, so it can no longer change. Create a new one.");
+					"Players have already worked on this question, so it can no longer change. Create a new one.");
 		}
 		question.change(draft.slug(), draft.title(), draft.statement(), draft.difficulty(), draft.topic(),
 				signature(draft), draft.referenceSolution(), Duration.ofMinutes(draft.battleMinutes()),

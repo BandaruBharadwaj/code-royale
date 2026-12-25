@@ -1,18 +1,23 @@
 package com.coderoyale.user.service;
 
 import java.time.Clock;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.coderoyale.common.web.ApiException;
 import com.coderoyale.user.domain.Role;
 import com.coderoyale.user.domain.RoleName;
 import com.coderoyale.user.domain.User;
 import com.coderoyale.user.domain.UserProfile;
+import com.coderoyale.user.domain.UserStatistics;
 import com.coderoyale.user.domain.UserStatus;
 import com.coderoyale.user.repository.RoleRepository;
 import com.coderoyale.user.repository.UserProfileRepository;
 import com.coderoyale.user.repository.UserRepository;
+import com.coderoyale.user.repository.UserStatisticsRepository;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -29,13 +34,17 @@ public class UserService {
 
 	private final UserProfileRepository profiles;
 
+	private final UserStatisticsRepository statistics;
+
 	private final RoleRepository roles;
 
 	private final Clock clock;
 
-	UserService(UserRepository users, UserProfileRepository profiles, RoleRepository roles, Clock clock) {
+	UserService(UserRepository users, UserProfileRepository profiles, UserStatisticsRepository statistics,
+			RoleRepository roles, Clock clock) {
 		this.users = users;
 		this.profiles = profiles;
+		this.statistics = statistics;
 		this.roles = roles;
 		this.clock = clock;
 	}
@@ -53,6 +62,7 @@ public class UserService {
 		}
 		String avatar = STARTER_AVATARS.get(Math.floorMod(username.hashCode(), STARTER_AVATARS.size()));
 		this.profiles.save(new UserProfile(user, username, avatar));
+		this.statistics.save(new UserStatistics(user));
 		return user.getId();
 	}
 
@@ -113,6 +123,28 @@ public class UserService {
 			.filter((profile) -> isActive(profile.getUser()))
 			.map(PublicProfile::of)
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "There is no player with this name."));
+	}
+
+	/** Access tokens stay valid for a few minutes after an account is blocked, so battles ask again. */
+	@Transactional(readOnly = true)
+	public PlayerCard getActivePlayer(Long userId) {
+		UserProfile profile = findProfile(userId);
+		if (!isActive(profile.getUser())) {
+			throw new ApiException(HttpStatus.FORBIDDEN, "This account is blocked.");
+		}
+		return PlayerCard.of(profile, this.statistics.findById(userId).orElseThrow().getRating());
+	}
+
+	/** The players by their ids. */
+	@Transactional(readOnly = true)
+	public Map<Long, PlayerCard> getPlayers(Collection<Long> userIds) {
+		Map<Long, Integer> ratings = this.statistics.findAllById(userIds)
+			.stream()
+			.collect(Collectors.toMap(UserStatistics::getUserId, UserStatistics::getRating));
+		return this.profiles.findAllWithUser(userIds)
+			.stream()
+			.map((profile) -> PlayerCard.of(profile, ratings.get(profile.getUserId())))
+			.collect(Collectors.toMap(PlayerCard::userId, (player) -> player));
 	}
 
 	private UserProfile findProfile(Long userId) {
