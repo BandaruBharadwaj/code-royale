@@ -1,0 +1,15 @@
+.current-battle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--you);
+  background: var(--bg-1);
+}
+
+.current-battle span {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

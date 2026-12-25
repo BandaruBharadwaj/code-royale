@@ -20,5 +20,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
     restoreMocks: true,
+    // Each file loads a whole imitation of a browser. Too many at once do not start in time on a slow computer
+    maxWorkers: 4,
   },
 })

@@ -61,8 +61,8 @@ export default function LandingPage() {
             <p className="hero__note">
               The arena is being built.{' '}
               {isMember
-                ? 'Battles are not open yet.'
-                : 'You can already sign up, but battles are not open yet.'}
+                ? 'You can already meet an opponent, but the battle itself is not open yet.'
+                : 'You can already sign up, practise and meet an opponent. The battle itself is not open yet.'}
             </p>
           </div>
           <ExampleBattle />

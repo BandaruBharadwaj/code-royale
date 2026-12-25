@@ -1,0 +1,30 @@
+.invitation {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.invitation h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  overflow-wrap: anywhere;
+}
+
+.invitation > p {
+  max-width: 34rem;
+  margin: 0;
+}
+
+.invitation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.invitation__actions .button--quiet {
+  padding: 0.8125rem 1.5rem;
+  font-size: 1rem;
+}

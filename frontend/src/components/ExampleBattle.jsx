@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { battleAt, END_SECOND, FINAL_SCORE, formatClock, TESTS } from './exampleBattle.js'
+import { battleAt, END_SECOND, FINAL_SCORE, TESTS } from './exampleBattle.js'
+import { formatClock } from './time.js'
 import './ExampleBattle.css'
 
 const PLAY_SECONDS = 14

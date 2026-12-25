@@ -1,0 +1,65 @@
+.meeting {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+/* Long names must not make the page wider than the screen */
+.meeting > * {
+  min-width: 0;
+}
+
+.meeting h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.meeting__facts,
+.meeting__text {
+  margin: 0;
+}
+
+.meeting__text {
+  max-width: 38rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.meeting__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  min-height: 3rem;
+}
+
+.meeting__actions p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.meeting__actions .button--quiet {
+  padding: 0.8125rem 1.5rem;
+  font-size: 1rem;
+}
+
+.versus__clock--start {
+  animation: land 300ms ease-out;
+  font-size: clamp(4rem, 12vw, 7rem);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .versus__clock--start {
+    animation: none;
+  }
+}

@@ -1,0 +1,67 @@
+.start-battle {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+
+.start-battle fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.start-battle legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* The radio buttons look like one switch, but work like normal ones */
+.start-battle label {
+  position: relative;
+  padding: 0.625rem 1.125rem;
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+
+.start-battle label + label {
+  margin-left: -1px;
+}
+
+.start-battle label:hover {
+  background: var(--bg-2);
+}
+
+.start-battle label:has(:checked) {
+  z-index: 1;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 2px var(--you);
+}
+
+.start-battle label:has(:focus-visible) {
+  z-index: 2;
+  outline: 2px solid var(--you);
+  outline-offset: 3px;
+}
+
+.start-battle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-battle__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.start-battle__actions .button--quiet {
+  padding: 0.8125rem 1.5rem;
+  font-size: 1rem;
+}

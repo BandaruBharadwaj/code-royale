@@ -1,0 +1,72 @@
+.find {
+  display: grid;
+  gap: 1.75rem;
+  justify-items: start;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.find h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.find p {
+  margin: 0;
+}
+
+.find__search {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  gap: 0.75rem;
+  width: min(100%, 34rem);
+  padding: 1.75rem;
+  background: var(--bg-1);
+  clip-path: var(--cut-shape);
+}
+
+.find__clock {
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* A light that runs from your side to the opponent's side */
+.find__scan {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 3px;
+  animation: scan 1.8s ease-in-out infinite alternate;
+  background: linear-gradient(90deg, var(--you), var(--rival));
+}
+
+.find__long {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+.find__stop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  color: var(--muted);
+}
+
+@keyframes scan {
+  to {
+    transform: translateX(150%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .find__scan {
+    width: 100%;
+    animation: none;
+  }
+}

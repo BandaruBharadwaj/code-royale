@@ -1,0 +1,38 @@
+.invite {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) auto;
+  gap: 0.5rem 1rem;
+  align-items: start;
+  justify-content: start;
+}
+
+.invite input {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+}
+
+/* In line with the text field, below its label */
+.invite .button {
+  margin-top: 1.9375rem;
+}
+
+/* Only for screen readers, because the button shows the same */
+.invite__status {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invite .button {
+    justify-self: start;
+    margin-top: 0;
+  }
+}

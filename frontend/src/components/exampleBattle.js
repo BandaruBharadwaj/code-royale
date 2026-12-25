@@ -32,9 +32,3 @@ export function battleAt(second) {
     finished: now === END_SECOND,
   }
 }
-
-export function formatClock(totalSeconds) {
-  const seconds = Math.ceil(totalSeconds)
-  const minutes = Math.floor(seconds / 60)
-  return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
-}

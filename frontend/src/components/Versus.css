@@ -1,0 +1,134 @@
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, auto) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.versus__card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  min-width: 0;
+  padding: 1.5rem;
+  border-top: 3px solid var(--side);
+  background: var(--bg-1);
+  clip-path: var(--cut-shape);
+}
+
+.versus__card--you {
+  --side: var(--you);
+
+  animation: from-left 500ms ease-out;
+}
+
+.versus__card--rival {
+  --side: var(--rival);
+
+  flex-direction: row-reverse;
+  animation: from-right 500ms ease-out;
+  text-align: right;
+}
+
+.versus__card--empty {
+  --side: var(--line);
+
+  justify-content: center;
+  color: var(--muted);
+}
+
+.versus__who {
+  min-width: 0;
+}
+
+.versus p {
+  margin: 0;
+}
+
+.versus__name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.versus__rating {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.versus .versus__state {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.versus__state[data-ready='true'] {
+  color: var(--win);
+}
+
+.versus__state[data-ready='true']::before {
+  content: '✓ ' / '';
+}
+
+.versus__middle {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.versus__clock {
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--you) 55%, transparent);
+}
+
+.versus__hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-4rem);
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(4rem);
+  }
+}
+
+@media (max-width: 48rem) {
+  .versus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .versus__card {
+    padding: 1rem;
+  }
+
+  .versus__card--empty {
+    min-height: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .versus__card {
+    animation-name: appear;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}

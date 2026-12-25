@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import Avatar from '../components/Avatar.jsx'
+import StartBattle from '../components/StartBattle.jsx'
 import { useSession } from '../session/session.js'
 import './ArenaPage.css'
 
@@ -11,13 +12,11 @@ export default function ArenaPage() {
     <main className="arena wrap">
       <section>
         <h1>Ready, {user.displayName}?</h1>
+        <StartBattle />
         <p className="arena__note">
-          Battles against your friends open soon. Until then, get to know the questions in the
-          practice arena.
+          You can already meet your opponent. The battle itself opens soon. Until then, get to
+          know the questions in the <Link to="/practice">practice arena</Link>.
         </p>
-        <Link className="button" to="/practice">
-          Start practising
-        </Link>
       </section>
       <section className="player-card" aria-label="Your player card">
         <Avatar avatarKey={user.avatarKey} size="large" />
