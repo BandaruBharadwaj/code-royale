@@ -1,0 +1,4 @@
+# Added on top of the normal settings, for tests only
+code-royale:
+  auth:
+    jwt-secret: only-for-tests-only-for-tests-only-for-tests

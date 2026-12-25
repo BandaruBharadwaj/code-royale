@@ -44,6 +44,8 @@ class DatabaseRulesTest {
 				(-1, 'asha@example.com', 'Asha', 'hash', 'ACTIVE', now()),
 				(-2, 'ben@example.com', 'Ben', 'hash', 'ACTIVE', now()),
 				(-3, 'chen@example.com', 'Chen', 'hash', 'ACTIVE', now())""", """
+			insert into refresh_tokens (user_id, token_hash, created_at, expires_at)
+			values (-1, 'token-1', now(), now() + interval '1 day')""", """
 			insert into coding_questions (id, slug, title, statement, difficulty, topic, method_signature, starter_code,
 				battle_seconds, time_limit_ms, status) overriding system value
 			values (-1, 'add', 'Add', 'Add two numbers', 'EASY', 'maths', '{}', 'code', 1200, 2000, 'PUBLISHED')""", """
@@ -82,6 +84,7 @@ class DatabaseRulesTest {
 		String battle2 = "'00000000-0000-0000-0000-0000000000b2'";
 		String submission = "'00000000-0000-0000-0000-0000000000c1'";
 		String newUser = "insert into users (email, username, password_hash, status, created_at) values ";
+		String newSignIn = "insert into refresh_tokens (user_id, token_hash, created_at, expires_at) values ";
 		String newTest = "insert into test_cases (question_id, position, is_hidden, input, expected_output) values ";
 		String newResult = "insert into battle_results (battle_id, winner_user_id, outcome, end_reason, decided_at) values ";
 		String newSubmission = "insert into submissions (id, user_id, question_id, participant_id, idempotency_key, "
@@ -96,6 +99,10 @@ class DatabaseRulesTest {
 				arguments("username with a space", "users_username_format",
 						newUser + "('dev@example.com', 'De v', 'hash', 'ACTIVE', now())"),
 				arguments("the same role twice", "roles_name_unique", "insert into roles (name) values ('ADMIN')"),
+				arguments("the same sign-in twice", "refresh_tokens_hash_unique", newSignIn + "(-2, 'token-1', now(), "
+						+ "now() + interval '1 day')"),
+				arguments("sign-in that is over at once", "refresh_tokens_expires_later",
+						newSignIn + "(-2, 'token-2', now(), now())"),
 				// Questions
 				arguments("same question address twice", "coding_questions_slug_unique", """
 						insert into coding_questions (slug, title, statement, difficulty, topic, method_signature,
