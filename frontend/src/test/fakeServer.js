@@ -12,6 +12,8 @@ export const ASHA = {
   memberSince: '2026-12-01T10:00:00Z',
 }
 
+export const BOSS = { ...ASHA, username: 'Boss', displayName: 'Boss', roles: ['ADMIN', 'PLAYER'] }
+
 export const session = (user = ASHA, accessToken = 'token-1') => [200, { accessToken, expiresInSeconds: 900, user }]
 
 export const problem = (status, detail, errors) => [status, { status, detail, errors }]
