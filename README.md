@@ -4,9 +4,9 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 6, running code.** You can sign up, pick one of 12 Java questions, write a
-> solution, run it and submit it. A sandbox runs the code, and the server checks it with public and
-> hidden tests. Battles against other players follow in Phases 7 to 9.
+> **Current state: Phase 7, finding an opponent.** You can practise with 12 Java questions, challenge a
+> friend with a link, or look for a random opponent. Both players get ready and see the countdown.
+> **There it ends for now:** the battle itself follows in Phase 8, scores and winners in Phase 9.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
@@ -27,8 +27,8 @@ backend does not start without it.
 
 **Every time:** open Docker Desktop, then two terminals in the project folder.
 
-**Terminal 1, the backend.** It also starts PostgreSQL and Judge0, the sandbox that runs the code
-of players, and creates missing tables:
+**Terminal 1, the backend.** It also starts the databases PostgreSQL and Redis, and Judge0, the
+sandbox that runs the code of players. It creates missing tables:
 
 ```powershell
 .\scripts\backend.cmd
@@ -50,6 +50,19 @@ Then open http://localhost:5173. The top right corner should say **Server online
 In a question, **Run** tries your code with the public tests and shows what it returned and printed.
 **Submit**, or `Ctrl+Enter`, checks it with all tests.
 
+### Try it with two players
+
+You need two accounts at the same time, so open the website in your normal window and in a private
+window (or in a second browser), and sign in with a different account in each.
+
+- **Challenge a friend:** click it in the arena, copy the link and open it in the other window. Accept
+  the challenge there, then press **I am ready** in both.
+- **Find a match:** choose the same difficulty in both windows and click it in both. You have 15 seconds
+  to press **I am ready**.
+
+The link starts with `localhost`, so it only works on your own computer. Friends on other computers can
+play after the release in Phase 13.
+
 After getting a new version of the project, stop both and start them again. The scripts then add
 new libraries, tables and questions by themselves.
 
@@ -63,7 +76,7 @@ Use Chrome, Edge or Firefox. Safari does not keep the sign-in cookie without HTT
 
 ## Test it
 
-Docker Desktop must be open. The backend tests create their own empty database and remove it
+Docker Desktop must be open. The backend tests create their own empty databases and remove them
 afterwards, so your data is safe. The tests with hostile programs need the sandbox and are skipped
 while it is not running.
 
@@ -77,14 +90,15 @@ while it is not running.
 
 ## Databases
 
-The backend script starts PostgreSQL by itself. Redis follows in Phase 7. Your data stays when
-you stop it with this command:
+The backend script starts both by itself. **PostgreSQL** keeps everything that must last. **Redis** only
+holds the line of players who look for a random opponent. If Redis stops, players can still challenge
+friends. Your data stays when you stop the databases with this command:
 
 ```powershell
 docker compose -f infra/compose.yaml down
 ```
 
-To look inside the database, start the backend and run this. `\dt` lists the tables and `\q` quits:
+To look inside PostgreSQL, start the backend and run this. `\dt` lists the tables and `\q` quits:
 
 ```powershell
 docker compose -f infra/compose.yaml exec postgres psql -U coderoyale
@@ -110,7 +124,7 @@ It should answer `INSERT 0 1`. The menu then shows **Admin**, where you manage t
 Click **Admin**, then **New question**. The page checks that every test fits the method. A saved
 question is a draft that players cannot see. **Check our solution** runs your solution with all
 tests. When it passes, you can click **Publish**. To change a published question, archive it first.
-Once a player has sent code for a question, it can no longer change.
+Once a player has sent code for a question or had it in a battle, it can no longer change.
 
 The first 12 questions come from
 [backend/src/main/resources/questions](backend/src/main/resources/questions). The backend copies

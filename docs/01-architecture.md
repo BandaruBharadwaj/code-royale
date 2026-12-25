@@ -24,7 +24,7 @@ flowchart TD
 
     subgraph Services["Services the modules use"]
         PG[("PostgreSQL<br/>permanent data")]
-        RD[("Redis<br/>queue, rate limits")]
+        RD[("Redis<br/>waiting line for matches")]
     end
 
     J0["Judge0 sandbox<br/>runs student code"]
@@ -62,8 +62,8 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `question` | Questions, test cases, starter code | 5 |
 | `evaluation` | Judge0 client, waiting line, comparing answers, checking our own solutions | 6 |
 | `submission` | Run and Submit, saving submissions, rate limits, results | 6 |
-| `matchmaking` | Random queue, friend challenges | 7 |
-| `battle` | Battle state, timers, live events | 8 |
+| `matchmaking` | Line for random matches, limits for friend challenges | 7 |
+| `battle` | Lobby, ready check, timers, choosing the question. From Phase 8 on also live events | 7 |
 | `scoring` | Score formula, winner decision | 9 |
 | `gamification` | XP, coins, ranks, achievements, streaks | 10 |
 | `leaderboard` | Rankings and seasons | 10 |
@@ -77,7 +77,8 @@ An automated test (`ModuleBoundariesTest`) fails the build if this rule is broke
 
 **Events between modules:** when a battle finishes, `battle` publishes a
 `BattleCompleted` event. `gamification` and `leaderboard` listen to it. The battle code
-does not need to know that XP exists.
+does not need to know that XP exists. The first event of this kind is `ReadyCheckFailedEvent`: `battle`
+reports who was ready, and `matchmaking` puts them back into the line.
 
 ## Key decisions
 
@@ -92,9 +93,11 @@ does not need to know that XP exists.
 | 7 | **`CodeExecutor` interface** in front of Judge0 | Most tests use a simple local one for our own code, and Judge0 can be replaced without touching battle code. |
 | 8 | **Short access token + refresh cookie** | A 15-minute JWT is held in memory. The refresh token sits in an `HttpOnly` cookie that JavaScript cannot read, and is stored hashed. |
 | 9 | **The refresh token stays the same until it ends** | Replacing it on every use would detect some thefts, but two open tabs that renew at the same moment would log the player out. It ends after 14 days or at logout. |
-| 10 | **Limits and the waiting line are kept in memory** | Enough for one server. They start at zero after a restart, and move to Redis if there are ever several servers. |
+| 10 | **Limits and the waiting line of the sandbox are kept in memory** | Enough for one server. They start at zero after a restart, and move to Redis if there are ever several servers. |
 | 11 | **Run and Submit differ in what the program gets** | Run sends only the public tests, so everything the program prints can be shown. Submit sends the hidden inputs too, so nothing it prints or returns is shown or saved, only passed or failed. |
 | 12 | **A question needs a passed check of our solution before publishing** | It proves that the right answers are right, and measures a fair time on the same sandbox. |
+| 13 | **"Nobody is in two battles" is guarded twice** | Redis takes both players out of the line in one step. If Redis or our code were ever wrong, a unique index in PostgreSQL refuses the second battle. |
+| 14 | **Before a battle, the website asks every second** | It is simple, and the same question shows that the page is still open. WebSocket follows with the battle room in Phase 8, where a second would be too slow. |
 
 ## How signing in works
 
@@ -109,6 +112,39 @@ does not need to know that XP exists.
 **What follows from this:** changed roles and blocked accounts take effect at the next renewal,
 so after at most 15 minutes. Anything that must work at once, such as removing a cheater from a
 running battle, has to check the database as well.
+
+## How two players find each other
+
+```mermaid
+sequenceDiagram
+    participant A as Asha
+    participant S as Backend
+    participant R as Redis
+    participant D as PostgreSQL
+    participant B as Ben
+
+    A->>S: Find a match
+    S->>R: Join the line
+    loop every second
+        A->>S: How is it going?
+        S->>R: Look for an opponent
+    end
+    B->>S: Find a match
+    S->>R: Join and look for an opponent
+    R-->>S: Asha. Both are out of the line now
+    S->>D: Create the battle with both players
+    S-->>B: You are in a battle
+    A->>S: How is it going?
+    S-->>A: You are in a battle
+```
+
+- **One script does everything in the line**
+  ([waiting-line.lua](../backend/src/main/resources/redis/waiting-line.lua)). Redis runs a script from
+  start to end without doing anything else in between. So two searches at the same moment can never
+  take the same player.
+- **Without Redis** only random matches stop. Friends meet through PostgreSQL alone.
+- **All end times are in PostgreSQL.** `BattleTimer` looks every second which lobby, ready check or
+  countdown is over. A restart of the backend forgets nothing.
 
 ## How a submission is evaluated
 

@@ -1,6 +1,6 @@
 # Project status
 
-**Current phase:** 6, running and judging code. Finished, waiting for approval.
+**Current phase:** 7, friend lobby and random matches. Finished, waiting for approval.
 **Last updated:** 25 December 2026
 
 | Phase | Status |
@@ -10,14 +10,75 @@
 | 3. PostgreSQL, entities, migrations | Approved on 25 December 2026 |
 | 4. Authentication and profiles | Approved on 25 December 2026 |
 | 5. Question bank and editor | Approved on 25 December 2026 |
-| 6. Judge0 evaluation | **Done, waiting for approval** |
-| 7. Matchmaking and lobby | Not started |
+| 6. Judge0 evaluation | Approved on 25 December 2026 |
+| 7. Matchmaking and lobby | **Done, waiting for approval** |
 | 8. Live 1v1 battles | Not started |
 | 9. Scoring and results (**MVP complete**) | Not started |
 | 10. XP, ranks, achievements, leaderboards | Not started |
 | 11. Learning missions and other modes | Not started |
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
+
+## Phase 7
+
+| Part | State |
+|---|---|
+| **Challenge a friend:** a lobby with a link. Friends without an account sign up on the way | Done, tested |
+| **Find a match:** a line for random opponents with a similar rating, in Redis | Done, tested |
+| Ready check and countdown, the same for both players | Done, tested |
+| The server chooses a question that neither player knows, and keeps it secret | Done, tested |
+| Nobody is ever in two battles, checked twice: by Redis and by PostgreSQL | Done, tested |
+| Website pages for searching and for the lobby, also after a reload | Done, tested |
+
+**The battle room is not part of this phase.** After the countdown, the website says so and the battle is
+closed. Everybody's rating is 1000 until Phase 9 calculates it.
+
+### Tested
+
+- **Many players at the same moment**, the goal of this phase:
+  - 60 players join at once, again and again: always 30 battles, and nobody is in two.
+  - 11 friends open one link at once: exactly one gets in. One player joins 10 lobbies at once: only one
+    lets them in.
+  - 1,500 random clicks by 20 players at once, while time runs out for some of them: no contradiction in
+    the database, and no error of the server.
+  - Against the running server: 100 players at once became 50 battles.
+- Backend: 538 automated tests. Website: 97 automated tests and the code check (oxlint).
+- **Do the tests notice mistakes?** 38 faults were built into copies of the backend and 24 into copies of
+  the website. The tests first missed 2 of them. Those tests were improved, and now all 62 are found.
+- **Failures:** with Redis stopped, random matches explain the problem and friends can still play. After
+  Redis came back, even empty, the search worked again without a restart of the backend.
+- **Updating from Phase 6:** a database made by the Phase 6 version kept its accounts.
+- In a real browser with two players: the whole way from the link to the countdown with a friend who first
+  had to sign up, a random match, an opponent who does not react, a reload while searching, and
+  windows 375, 900 and 1366 pixels wide.
+
+### Found and fixed while testing
+
+- Every search failed on the real server, although all tests passed. The tests use their own clock, and
+  the real one had an error. The real clock now has a test too.
+- The number 1 was accepted as the difficulty "MEDIUM". Numbers are now refused.
+- One sandbox test failed whenever this computer was overloaded: a program that fills the memory needs 0.4
+  seconds normally, but then more than the allowed second. The test now gives it 5 seconds.
+
+### Known limits
+
+- **Speed:** the website asks the server once a second. On this computer, an answer takes about 10
+  milliseconds. When 100 players click **Find a match** in the same moment, it takes about 2 seconds.
+- **Someone who declines again and again** has no disadvantage yet.
+- A player who closes the browser while searching can still be found for up to 10 seconds. The opponent
+  then waits 15 seconds and goes back to the line without losing time.
+- If Redis hangs instead of stopping, opening a lobby takes 2 seconds longer.
+
+### To handle later
+
+- **Phase 8:** start the battle where `BattleService.closeIfDue` closes it now. Send changes through
+  WebSocket instead of asking every second. Finishing a battle must call `release` for both players,
+  otherwise they can never play again. Add the page `/battle/:id` and change the text at the end of
+  `Meeting.jsx`, on the arena and on the start page.
+- **Phase 9:** calculate the rating in `user_statistics`. Matching uses it already.
+- **Phase 13:** measure the speed on the real server, also while it is busy. On an overloaded computer, a
+  program can need more than twice its normal time, and a good solution could then hit the time limit.
+  Consider a pause after declining several matches.
 
 ## Phase 6
 
@@ -71,8 +132,7 @@
 
 ### To handle later
 
-- **Phase 8:** a question must not change while a battle uses it, even before the first submission.
-  Add battles to `QuestionUsage`. If the sandbox fails during a battle, try again before the battle
+- **Phase 8:** if the sandbox fails during a battle, try again before the battle
   becomes `VOID`. Battles need their own limits: 10 seconds between submissions, 20 per battle.
 - **Phase 9:** `reference_time_ms` is measured for all questions. Both times include about 0.1 seconds
   for the start of Java, so tune the efficiency bands with real numbers.

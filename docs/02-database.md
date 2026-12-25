@@ -8,6 +8,7 @@ The design is shown as two diagrams because one would be unreadable.
 ## Diagram A: accounts, questions and battles
 
 These tables exist since Phase 3. `REFRESH_TOKENS` followed in Phase 4 together with the login.
+`expires_at` and `active` followed in Phase 7.
 
 ```mermaid
 erDiagram
@@ -89,6 +90,7 @@ erDiagram
         bigint question_id FK
         varchar invite_code UK
         timestamptz created_at
+        timestamptz expires_at
         timestamptz starts_at
         timestamptz deadline_at
         timestamptz completed_at
@@ -98,6 +100,7 @@ erDiagram
         uuid battle_id FK
         bigint user_id FK
         varchar state
+        boolean active
         int final_score
         int correctness_points
         int efficiency_points
@@ -143,7 +146,8 @@ means: a user plays in many battles, once in each.
 
 ## Diagram B: progress, rewards and learning
 
-These tables follow with the phase that needs them.
+These tables follow with the phase that needs them. `USER_STATISTICS` exists since Phase 7, but so far
+only with `user_id` and `rating`.
 
 ```mermaid
 erDiagram
@@ -242,6 +246,8 @@ hold even then, because PostgreSQL refuses the second row.
 | One result per battle | `UNIQUE (battle_id)` on `battle_results` | A battle being decided twice |
 | One reward per source | `UNIQUE (user_id, source_type, source_id)` on `xp_transactions` and `coin_transactions` | Duplicate XP and coins |
 | A player joins a battle once | `UNIQUE (battle_id, user_id)` on `battle_participants` | Playing against yourself |
+| A player is in one battle at a time | `UNIQUE (user_id)` on `battle_participants`, only for rows with `active` | A double match |
+| Waiting has an end | `expires_at` is required for lobbies and ready checks | A lobby that stays open for ever |
 | One row per retry | `UNIQUE (user_id, idempotency_key)` on `submissions` | Double-clicks counting twice |
 | One verdict per test | `UNIQUE (submission_id, test_case_id)` on `submission_results` | Inflated pass counts |
 | An achievement unlocks once | Primary key on `user_achievements` | Repeated badge rewards |
@@ -261,7 +267,10 @@ The rewards rules arrive with their tables in Phase 9 and 10. All others are in 
 
 - **`battles.difficulty`:** the question is chosen only when both players are known, so that
   neither has seen it. Until then the battle has to remember the chosen difficulty.
-- **`battles.created_at`:** a lobby expires after 10 minutes, counted from this time.
+- **`battles.expires_at`:** when a lobby or a ready check is over.
+- **`battle_participants.active`** is true until the battle is over. It repeats what the status of the
+  battle says, because a unique index can only look at its own table. Only `BattleService` changes both.
+- **`user_statistics.rating`** starts at 1000 and must stay between 0 and 10,000.
 - **Links between modules are plain ids.** `Battle` holds a `questionId`, not a `CodingQuestion`,
   so the modules stay separate. PostgreSQL still checks that the question exists.
 - **`users`, not `user`:** `user` is a reserved word in PostgreSQL.

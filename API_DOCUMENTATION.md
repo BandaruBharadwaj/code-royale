@@ -1,6 +1,6 @@
 # API documentation
 
-> **Accounts, questions, running code and submitting it work. The rest is planned.**
+> **Accounts, questions, running code and finding an opponent work. The rest is planned.**
 > Each phase changes its endpoints from "Planned" to "Working" after they are tested. While
 > the backend runs, http://localhost:8080/swagger-ui.html shows the working endpoints. To try
 > the protected ones there, log in, copy `accessToken` and paste it under **Authorize**.
@@ -42,7 +42,7 @@ address answers 401.
 | 404 | Not found, or not visible to you |
 | 409 | Conflicts with the current state, for example the battle has ended |
 | 429 | Too many requests. `Retry-After` says how many seconds to wait |
-| 503 | The sandbox does not answer, or its waiting line is full. Try again later |
+| 503 | The sandbox or the line for random matches is not available. Try again later |
 
 ## Endpoints
 
@@ -264,18 +264,103 @@ There is no way to get the output of a submission, because it could contain hidd
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| POST | `/matchmaking/queue` | Join the random queue | Planned |
-| DELETE | `/matchmaking/queue` | Leave the queue | Planned |
-| POST | `/battles/challenges` | Create a friend challenge | Planned |
-| POST | `/battles/challenges/{code}/join` | Join by invite code | Planned |
-| POST | `/battles/{id}/ready` | Confirm ready | Planned |
-| GET | `/battles/{id}` | Full state, also used after reconnecting | Planned |
+| POST | `/matchmaking/queue` | Look for a random opponent | **Working** |
+| GET | `/matchmaking/queue` | How the search is going. Ask every second | **Working** |
+| DELETE | `/matchmaking/queue` | Stop searching | **Working** |
+| POST | `/battles/challenges` | Open a lobby for a friend | **Working** |
+| GET | `/battles/challenges/{code}` | Who invites you, before you join | **Working** |
+| POST | `/battles/challenges/{code}/join` | Join by invite code | **Working** |
+| GET | `/battles/current` | The lobby or battle you are in, or 204 | **Working** |
+| GET | `/battles/{id}` | One of your battles, up to the countdown | **Working** |
+| POST | `/battles/{id}/ready` | Confirm ready | **Working** |
+| POST | `/battles/{id}/leave` | Close a lobby or decline a match | **Working** |
 | POST | `/battles/{id}/run` | Run public tests only | Planned |
 | POST | `/battles/{id}/submissions` | Submit code | Planned |
 | POST | `/battles/{id}/surrender` | Give up | Planned |
 | GET | `/battles/{id}/result` | Score breakdown | Planned |
 
 There is deliberately no endpoint for sending a score or finishing a battle.
+
+#### Example: look for a random opponent
+
+```http
+POST /api/v1/matchmaking/queue
+
+{ "difficulty": "MEDIUM" }
+```
+
+```json
+{
+  "state": "WAITING",
+  "difficulty": "MEDIUM",
+  "since": "2026-12-25T16:04:31.120Z",
+  "ratingFrom": 900,
+  "ratingTo": 1100,
+  "serverTime": "2026-12-25T16:04:31.124Z",
+  "battleId": null
+}
+```
+
+Ask `GET /matchmaking/queue` every second. **Whoever does not ask for 10 seconds loses the place in the
+line.** When the `state` is `IN_BATTLE`, `battleId` leads to the battle. `NOT_WAITING` means that you are
+not in the line. While the server is creating a battle, the values between `state` and `serverTime` can
+be empty for a moment.
+
+#### Example: challenge a friend
+
+`POST /battles/challenges` with the same body answers 201 with the new lobby. All other endpoints of
+battles answer in the same form:
+
+```json
+{
+  "id": "5d1f4f0e-8c0b-4b38-9c39-0f1f3a7f6f11",
+  "matchType": "FRIEND",
+  "status": "READY_CHECK",
+  "difficulty": "MEDIUM",
+  "inviteCode": "KP3CHYQCA9",
+  "expiresAt": "2026-12-25T16:09:31.120Z",
+  "startsAt": null,
+  "serverTime": "2026-12-25T16:04:31.124Z",
+  "you": {
+    "username": "Asha",
+    "displayName": "Asha R.",
+    "avatarKey": "gem",
+    "rating": 1000,
+    "state": "READY"
+  },
+  "opponent": {
+    "username": "Ben",
+    "displayName": "Ben",
+    "avatarKey": "bolt",
+    "rating": 1000,
+    "state": "JOINED"
+  }
+}
+```
+
+| Status | Meaning |
+|---|---|
+| `LOBBY` | Waiting for the friend until `expiresAt`. `opponent` is empty |
+| `READY_CHECK` | Both must press Ready before `expiresAt` |
+| `COUNTDOWN` | Both are ready. The battle starts at `startsAt` |
+| `CANCELLED` | Somebody left or the time was over. The `state` of the players shows who: `JOINED`, `READY` or `LEFT` |
+
+Until Phase 8 adds the battle itself, every countdown ends with `CANCELLED`. The answer never contains
+the question.
+
+| Rule | Value |
+|---|---|
+| Rating of a random opponent | At most 100 more or less, 50 more after every 5 seconds, at most 500 |
+| Time to press Ready | 15 seconds for a random match, 5 minutes for friends |
+| A lobby stays open | 10 minutes |
+| If a random match fails | Whoever was ready goes back to the line with the time already waited |
+| Leaving | Possible until the countdown starts, then 409 |
+| At the same time | One lobby or battle per player. Otherwise 409 |
+| Limits per minute | 20 searches, 10 lobbies, 20 wrong invite codes. Otherwise 429 |
+| Battles of other players | 404, like unknown ones |
+| Closed or unknown invite codes | 404. Somebody else was faster: 409 |
+| Blocked accounts | 403 |
+| Redis does not answer | 503 for random matches. Lobbies still work |
 
 #### Example: submit code in a battle
 
@@ -360,7 +445,7 @@ every change. `verify` answers like `run`, together with `cpuMillis` and `memory
 | Address already taken | 409, with `slug` in `errors` |
 | Publishing without a passed check | 409. Call `verify` first |
 | Changing a published question | 409. Archive it first |
-| Changing a question that a player has already sent code for | 409. Create a new one |
+| Changing a question that players have already sent code for or had in a battle | 409. Create a new one |
 
 ## Live events (Phase 8)
 

@@ -7,9 +7,9 @@ stateDiagram-v2
     [*] --> LOBBY: friend challenge created
     [*] --> READY_CHECK: random match found
     LOBBY --> READY_CHECK: friend joins
-    LOBBY --> CANCELLED: declined or 10 min pass
+    LOBBY --> CANCELLED: closed or 10 min pass
     READY_CHECK --> COUNTDOWN: both press Ready
-    READY_CHECK --> CANCELLED: 15 s pass
+    READY_CHECK --> CANCELLED: somebody leaves or time is over
     COUNTDOWN --> IN_PROGRESS: server clock reaches starts_at
     IN_PROGRESS --> EVALUATING: deadline, surrender or clinched
     EVALUATING --> COMPLETED: all received code is judged
@@ -26,14 +26,18 @@ judged before anyone is declared the winner.
 
 ## Finding an opponent
 
-### Challenge a friend (built first)
+The states up to `COUNTDOWN` work since Phase 7. Until Phase 8, the battle becomes `CANCELLED` at
+`starts_at`.
+
+### Challenge a friend
 
 1. Player A picks a difficulty and gets a link with an invite code.
 2. Player B opens the link, signs in and joins.
-3. Both press Ready.
+3. Both press Ready within 5 minutes. That is longer than for a random match, because the friend may
+   still be in the chat where the link was sent.
 
-This comes first because it needs no queue, and you can test it alone with two browser
-windows.
+You can test this alone with two browser windows. The invite code has 10 characters, so nobody finds the
+lobby of a stranger by guessing.
 
 ### Random match
 
@@ -49,15 +53,22 @@ flowchart TD
     G --> H["Create battle,<br/>start 15 s ready check"]
 ```
 
-- The range starts at ±100 rating and stops at ±500.
+- The range starts at ±100 rating and stops at ±500. Of two players, the range of the one who has waited
+  longer counts. Whoever waits longest is served first.
 - "One atomic step" means a player can never be matched into two battles at once.
-- A player who closes the tab stops sending a heartbeat and leaves the queue.
-- If one player misses the ready check, the other goes back to the front of the queue.
+- The page asks every second how the search is going. A player who closes it no longer asks, and after
+  10 seconds the place is lost.
+- If one player misses the ready check or declines, the other goes back to the queue, and the time already
+  waited still counts.
 
 ### Choosing the question
 
 A random published question of the chosen difficulty that neither player has seen. If none
-is left, the one seen longest ago is used.
+is left, the one seen longest ago is used. "Seen" means that a player has sent code for it or had it in a
+battle. Opening it in the practice arena does not count.
+
+The question is chosen when both are ready. From then on, no admin can change it. Players learn it only
+when the battle starts.
 
 ## A complete battle
 

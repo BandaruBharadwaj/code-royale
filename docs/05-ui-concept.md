@@ -145,7 +145,7 @@ what was earned, and offers the topic to study.
 
 | Moment | Effect |
 |---|---|
-| Match found | The two player cards slide in and lock together |
+| Match found | The two player cards slide in. The title of the browser tab changes too, for players who are looking at another tab |
 | Countdown | 3, 2, 1, then the question panel opens |
 | Tests judged | Test tiles turn over one after another |
 | Victory | Scores count up, then a short light sweep |
