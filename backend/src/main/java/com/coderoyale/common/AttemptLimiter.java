@@ -1,4 +1,4 @@
-package com.coderoyale.auth.service;
+package com.coderoyale.common;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -13,11 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
- * Slows down password guessing. The counters are in memory, which is enough for one server.
- * They start again at zero when it restarts.
+ * Slows down whoever tries something too often, for example passwords. The counters are in
+ * memory, which is enough for one server. They start again at zero when it restarts.
  */
 @Component
-class AttemptLimiter {
+public class AttemptLimiter {
 
 	private static final Duration CLEAN_UP_EVERY = Duration.ofMinutes(1);
 
@@ -35,7 +35,7 @@ class AttemptLimiter {
 	 * Counts an attempt before it is made, so many attempts at the same moment cannot slip
 	 * through together.
 	 */
-	void count(String key, int limit, Duration period) {
+	public void count(String key, int limit, Duration period) {
 		Instant now = this.clock.instant();
 		removeExpired(now);
 		Attempts counted = this.attempts.compute(key, (ignored, before) -> (before == null || before.isOverAt(now))
@@ -50,12 +50,12 @@ class AttemptLimiter {
 	}
 
 	/** Takes one attempt back, because it was a successful one. */
-	void takeBack(String key) {
+	public void takeBack(String key) {
 		this.attempts.computeIfPresent(key,
 				(ignored, before) -> (before.number() <= 1) ? null : new Attempts(before.number() - 1, before.end()));
 	}
 
-	void reset(String key) {
+	public void reset(String key) {
 		this.attempts.remove(key);
 	}
 

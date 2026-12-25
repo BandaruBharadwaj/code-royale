@@ -3,6 +3,8 @@ package com.coderoyale.submission.domain;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.coderoyale.evaluation.domain.Evaluation;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -44,6 +46,8 @@ public class Submission {
 
 	private Integer memoryKb;
 
+	private String compilerMessage;
+
 	private Instant receivedAt;
 
 	protected Submission() {
@@ -64,6 +68,28 @@ public class Submission {
 		this.sourceCode = sourceCode;
 		this.receivedAt = receivedAt;
 		this.status = SubmissionStatus.QUEUED;
+	}
+
+	public void start() {
+		this.status = SubmissionStatus.RUNNING;
+	}
+
+	public void finish(Evaluation evaluation) {
+		this.status = SubmissionStatus.of(evaluation.verdict());
+		this.compilerMessage = evaluation.compilerMessage();
+		this.testsPassed = evaluation.passedTests();
+		this.testsTotal = evaluation.tests().size();
+		this.runtimeMs = evaluation.cpuMillis();
+		this.memoryKb = evaluation.memoryKb();
+	}
+
+	/** The sandbox failed. */
+	public void giveUp() {
+		this.status = SubmissionStatus.SYSTEM_ERROR;
+	}
+
+	public boolean isFinished() {
+		return this.status != SubmissionStatus.QUEUED && this.status != SubmissionStatus.RUNNING;
 	}
 
 	public UUID getId() {
@@ -88,6 +114,26 @@ public class Submission {
 
 	public SubmissionStatus getStatus() {
 		return this.status;
+	}
+
+	public String getCompilerMessage() {
+		return this.compilerMessage;
+	}
+
+	public Integer getTestsPassed() {
+		return this.testsPassed;
+	}
+
+	public Integer getTestsTotal() {
+		return this.testsTotal;
+	}
+
+	public Integer getRuntimeMs() {
+		return this.runtimeMs;
+	}
+
+	public Integer getMemoryKb() {
+		return this.memoryKb;
 	}
 
 	public Instant getReceivedAt() {

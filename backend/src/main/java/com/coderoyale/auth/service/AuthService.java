@@ -14,6 +14,7 @@ import java.util.Optional;
 
 import com.coderoyale.auth.domain.RefreshToken;
 import com.coderoyale.auth.repository.RefreshTokenRepository;
+import com.coderoyale.common.AttemptLimiter;
 import com.coderoyale.common.web.ApiException;
 import com.coderoyale.user.service.Credentials;
 import com.coderoyale.user.service.MyProfile;
