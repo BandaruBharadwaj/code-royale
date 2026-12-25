@@ -1,0 +1,263 @@
+# 2. Database design
+
+PostgreSQL, with every change made through a **Flyway** migration. A migration is a
+numbered SQL file that Flyway runs once, so every computer ends up with the same tables.
+
+The design is shown as two diagrams because one would be unreadable.
+
+## Diagram A: accounts, questions and battles
+
+```mermaid
+erDiagram
+    USERS ||--o{ USER_ROLES : has
+    ROLES ||--o{ USER_ROLES : "given to"
+    USERS ||--|| USER_PROFILES : has
+    USERS ||--o{ REFRESH_TOKENS : owns
+    CODING_QUESTIONS ||--|{ TEST_CASES : "checked by"
+    CODING_QUESTIONS ||--o{ BATTLES : "used in"
+    BATTLES ||--|{ BATTLE_PARTICIPANTS : includes
+    USERS ||--o{ BATTLE_PARTICIPANTS : "plays as"
+    BATTLES ||--o| BATTLE_RESULTS : "ends with"
+    USERS ||--o{ SUBMISSIONS : sends
+    CODING_QUESTIONS ||--o{ SUBMISSIONS : answers
+    BATTLE_PARTICIPANTS |o--o{ SUBMISSIONS : "in battle"
+    SUBMISSIONS ||--o{ SUBMISSION_RESULTS : "judged as"
+    TEST_CASES ||--o{ SUBMISSION_RESULTS : produces
+
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar username UK
+        varchar password_hash
+        varchar status
+        timestamptz created_at
+    }
+    ROLES {
+        bigint id PK
+        varchar name UK
+    }
+    USER_ROLES {
+        bigint user_id PK, FK
+        bigint role_id PK, FK
+    }
+    USER_PROFILES {
+        bigint user_id PK, FK
+        varchar display_name
+        varchar avatar_key
+        varchar bio
+    }
+    REFRESH_TOKENS {
+        bigint id PK
+        bigint user_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    CODING_QUESTIONS {
+        bigint id PK
+        varchar slug UK
+        varchar title
+        text statement
+        varchar difficulty
+        varchar topic
+        jsonb method_signature
+        text starter_code
+        int battle_seconds
+        int time_limit_ms
+        int reference_time_ms
+        varchar status
+    }
+    TEST_CASES {
+        bigint id PK
+        bigint question_id FK
+        int position
+        boolean is_hidden
+        jsonb input
+        jsonb expected_output
+    }
+    BATTLES {
+        uuid id PK
+        varchar mode
+        varchar match_type
+        varchar status
+        bigint question_id FK
+        varchar invite_code UK
+        timestamptz starts_at
+        timestamptz deadline_at
+        timestamptz completed_at
+    }
+    BATTLE_PARTICIPANTS {
+        bigint id PK
+        uuid battle_id FK
+        bigint user_id FK
+        varchar state
+        int final_score
+        int correctness_points
+        int efficiency_points
+        int time_points
+        int rating_before
+        int rating_after
+    }
+    BATTLE_RESULTS {
+        bigint id PK
+        uuid battle_id FK, UK
+        bigint winner_user_id FK
+        varchar outcome
+        varchar end_reason
+        timestamptz decided_at
+    }
+    SUBMISSIONS {
+        uuid id PK
+        bigint user_id FK
+        bigint question_id FK
+        bigint participant_id FK
+        varchar idempotency_key
+        varchar code_hash
+        text source_code
+        varchar status
+        int tests_passed
+        int tests_total
+        int runtime_ms
+        int memory_kb
+        timestamptz received_at
+    }
+    SUBMISSION_RESULTS {
+        bigint id PK
+        uuid submission_id FK
+        bigint test_case_id FK
+        varchar verdict
+        int runtime_ms
+    }
+```
+
+The line from `USERS` to `BATTLE_PARTICIPANTS` may run behind the `BATTLES` table. It
+means: a user plays in many battles, once in each.
+
+## Diagram B: progress, rewards and learning
+
+```mermaid
+erDiagram
+    USERS ||--|| USER_STATISTICS : has
+    USERS ||--o{ XP_TRANSACTIONS : earns
+    USERS ||--o{ COIN_TRANSACTIONS : "earns and spends"
+    USERS ||--o{ USER_ACHIEVEMENTS : unlocks
+    ACHIEVEMENTS ||--o{ USER_ACHIEVEMENTS : "unlocked as"
+    LEARNING_WORLDS ||--|{ LEARNING_MISSIONS : contains
+    LEARNING_MISSIONS ||--o{ MISSION_PROGRESS : "tracked by"
+    USERS ||--o{ MISSION_PROGRESS : makes
+    LEARNING_MISSIONS }o--o| CODING_QUESTIONS : "may use"
+    USERS ||--o{ NOTIFICATIONS : receives
+
+    USER_STATISTICS {
+        bigint user_id PK, FK
+        int xp_total
+        int coin_balance
+        int rating
+        int wins
+        int losses
+        int draws
+        int current_streak_days
+        int best_streak_days
+        date last_active_date
+    }
+    XP_TRANSACTIONS {
+        bigint id PK
+        bigint user_id FK
+        int amount
+        varchar source_type
+        varchar source_id
+        timestamptz created_at
+    }
+    COIN_TRANSACTIONS {
+        bigint id PK
+        bigint user_id FK
+        int amount
+        varchar source_type
+        varchar source_id
+        timestamptz created_at
+    }
+    ACHIEVEMENTS {
+        bigint id PK
+        varchar code UK
+        varchar name
+        jsonb rule
+        int xp_reward
+    }
+    USER_ACHIEVEMENTS {
+        bigint user_id PK, FK
+        bigint achievement_id PK, FK
+        timestamptz unlocked_at
+    }
+    LEARNING_WORLDS {
+        bigint id PK
+        varchar slug UK
+        varchar title
+        varchar path
+        int position
+    }
+    LEARNING_MISSIONS {
+        bigint id PK
+        bigint world_id FK
+        bigint question_id FK
+        varchar type
+        varchar title
+        jsonb content
+        int position
+        int xp_reward
+    }
+    MISSION_PROGRESS {
+        bigint user_id PK, FK
+        bigint mission_id PK, FK
+        varchar status
+        int attempts
+        timestamptz completed_at
+    }
+    NOTIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        varchar type
+        jsonb payload
+        timestamptz read_at
+        timestamptz created_at
+    }
+```
+
+## Rules the database enforces itself
+
+Code can have bugs, and two requests can arrive in the same millisecond. These rules
+hold even then, because PostgreSQL refuses the second row.
+
+| Rule | Constraint | Prevents |
+|---|---|---|
+| One result per battle | `UNIQUE (battle_id)` on `battle_results` | A battle being decided twice |
+| One reward per source | `UNIQUE (user_id, source_type, source_id)` on `xp_transactions` and `coin_transactions` | Duplicate XP and coins |
+| A player joins a battle once | `UNIQUE (battle_id, user_id)` on `battle_participants` | Playing against yourself |
+| One row per retry | `UNIQUE (user_id, idempotency_key)` on `submissions` | Double-clicks counting twice |
+| One verdict per test | `UNIQUE (submission_id, test_case_id)` on `submission_results` | Inflated pass counts |
+| An achievement unlocks once | Primary key on `user_achievements` | Repeated badge rewards |
+
+## Design notes
+
+- **`users`, not `user`:** `user` is a reserved word in PostgreSQL.
+- **UUIDs for battles and submissions:** their ids appear in URLs, and a UUID cannot be
+  guessed by adding one.
+- **XP is a ledger:** every change is a new row in `xp_transactions`.
+  `user_statistics.xp_total` is a saved total that can always be recalculated from it.
+- **`received_at` is set by the server** when the request arrives.
+- **`winner_user_id` may be empty**, which means a draw.
+- **Hidden tests:** the API has separate DTOs for public tests. A hidden test's input and
+  expected output have no field in any player-facing response.
+- **Roles:** `PLAYER` and `ADMIN` to begin with.
+
+## Added later, when their phase needs them
+
+| Tables | Phase |
+|---|---|
+| `seasons`, `season_rankings` | 10 |
+| `avatar_items`, `user_avatar_items` | 10 |
+| `tournaments`, `tournament_rounds`, `tournament_entries` | 11 |
+| `battle_rounds` (several questions per battle, for Battle Royale) | 11 |
+| `hints` | 12 |
+
+Each phase creates only the tables it uses, so there are no empty tables that later turn
+out to be wrong.
