@@ -12,6 +12,10 @@ export default defineConfig({
       '/api': process.env.BACKEND_URL ?? 'http://127.0.0.1:8080',
     },
   },
+  build: {
+    // Only the code editor is that large, and it is loaded on the pages that need it
+    chunkSizeWarningLimit: 3500,
+  },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
