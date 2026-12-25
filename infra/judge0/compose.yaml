@@ -1,0 +1,90 @@
+# Judge0, the sandbox that runs student code. For development only.
+#   docker compose -f infra/judge0/compose.yaml --env-file infra/.env up -d --build
+#
+# Judge0 needs "privileged" containers to build its sandbox. So it gets its own network and
+# databases, listens on this computer only, and accepts only requests with our token.
+name: code-royale-judge0
+
+x-judge0: &judge0
+  build: .
+  image: code-royale/judge0:1.13.1-java21
+  privileged: true
+  restart: unless-stopped
+  environment: &judge0-settings
+    REDIS_HOST: redis
+    REDIS_PASSWORD: ${JUDGE0_REDIS_PASSWORD:?Set it in infra/.env}
+    POSTGRES_HOST: db
+    POSTGRES_DB: judge0
+    POSTGRES_USER: judge0
+    POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD:?Set it in infra/.env}
+    AUTHN_TOKEN: ${JUDGE0_TOKEN:?Set it in infra/.env}
+
+    # WSL 2 has no cgroup v1. With both settings on, the sandbox does not use it.
+    ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "true"
+    ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT: "true"
+    # "false" here would refuse every submission, because both settings above are on
+    ALLOW_ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT: "true"
+    ALLOW_ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT: "true"
+    # Address space in KB, not real memory. See java21.rb for the real limit.
+    MEMORY_LIMIT: "2048000"
+    MAX_MEMORY_LIMIT: "2048000"
+
+    # Everything we do not need stays off
+    ENABLE_NETWORK: "false"
+    ALLOW_ENABLE_NETWORK: "false"
+    ENABLE_CALLBACKS: "false"
+    ENABLE_ADDITIONAL_FILES: "false"
+    ENABLE_COMPILER_OPTIONS: "false"
+    ENABLE_COMMAND_LINE_ARGUMENTS: "false"
+    ENABLE_WAIT_RESULT: "false"
+    COUNT: "2"
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  server:
+    <<: *judge0
+    ports:
+      - "127.0.0.1:2358:2358"
+    mem_limit: 1g
+
+  workers:
+    <<: *judge0
+    command: ["./scripts/workers"]
+    # A last line of defence if student code escapes its own limits
+    mem_limit: 2g
+    cpus: 4
+    pids_limit: 512
+
+  db:
+    image: postgres:16.2
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_POSTGRES_PASSWORD}
+    volumes:
+      - judge0-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U judge0 -d judge0"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.2.4
+    command: ["redis-server", "--appendonly", "no", "--requirepass", "${JUDGE0_REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${JUDGE0_REDIS_PASSWORD}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  judge0-data:
