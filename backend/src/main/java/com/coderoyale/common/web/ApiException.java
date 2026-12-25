@@ -20,6 +20,12 @@ public class ApiException extends ErrorResponseException {
 		return exception;
 	}
 
+	public static ApiException forFields(Map<String, String> errors) {
+		ApiException exception = new ApiException(HttpStatus.BAD_REQUEST, "Please check the marked fields.");
+		exception.getBody().setProperty("errors", errors);
+		return exception;
+	}
+
 	public ApiException withHeader(String name, String value) {
 		getHeaders().add(name, value);
 		return this;

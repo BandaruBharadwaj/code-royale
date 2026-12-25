@@ -1,0 +1,25 @@
+package com.coderoyale.question.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.coderoyale.question.domain.CodingQuestion;
+import com.coderoyale.question.domain.QuestionStatus;
+
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+
+public interface CodingQuestionRepository extends JpaRepository<CodingQuestion, Long> {
+
+	Optional<CodingQuestion> findBySlugAndStatus(String slug, QuestionStatus status);
+
+	List<CodingQuestion> findAllByStatus(QuestionStatus status);
+
+	/** Makes other changes of the same question wait, so that nobody edits it while it is published. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select question from CodingQuestion question where question.id = :id")
+	Optional<CodingQuestion> findForChange(Long id);
+
+}

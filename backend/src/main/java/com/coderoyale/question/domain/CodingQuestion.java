@@ -30,12 +30,16 @@ public class CodingQuestion {
 	@Enumerated(EnumType.STRING)
 	private Difficulty difficulty;
 
-	private String topic;
+	@Enumerated(EnumType.STRING)
+	private Topic topic;
 
 	@JdbcTypeCode(SqlTypes.JSON)
 	private MethodSignature methodSignature;
 
 	private String starterCode;
+
+	/** Our own solution. Never send it to a player. */
+	private String referenceSolution;
 
 	private int battleSeconds;
 
@@ -50,18 +54,38 @@ public class CodingQuestion {
 	}
 
 	/** Creates a draft. Players do not see it until it is published. */
-	public CodingQuestion(String slug, String title, String statement, Difficulty difficulty, String topic,
-			MethodSignature methodSignature, String starterCode, Duration battleTime, Duration timeLimit) {
+	public CodingQuestion(String slug, String title, String statement, Difficulty difficulty, Topic topic,
+			MethodSignature methodSignature, String referenceSolution, Duration battleTime, Duration timeLimit) {
+		change(slug, title, statement, difficulty, topic, methodSignature, referenceSolution, battleTime, timeLimit);
+		this.status = QuestionStatus.DRAFT;
+	}
+
+	public final void change(String slug, String title, String statement, Difficulty difficulty, Topic topic,
+			MethodSignature methodSignature, String referenceSolution, Duration battleTime, Duration timeLimit) {
+		if (this.status == QuestionStatus.PUBLISHED) {
+			throw new IllegalStateException("Players may be solving this question right now");
+		}
 		this.slug = slug;
 		this.title = title;
 		this.statement = statement;
 		this.difficulty = difficulty;
 		this.topic = topic;
 		this.methodSignature = methodSignature;
-		this.starterCode = starterCode;
+		this.starterCode = methodSignature.toStarterCode();
+		this.referenceSolution = referenceSolution;
 		this.battleSeconds = Math.toIntExact(battleTime.toSeconds());
 		this.timeLimitMs = Math.toIntExact(timeLimit.toMillis());
-		this.status = QuestionStatus.DRAFT;
+		// Measured with the old version, so it no longer counts
+		this.referenceTimeMs = null;
+	}
+
+	public void publish() {
+		this.status = QuestionStatus.PUBLISHED;
+	}
+
+	/** Takes it away from players without deleting what they did with it. */
+	public void archive() {
+		this.status = QuestionStatus.ARCHIVED;
 	}
 
 	public Long getId() {
@@ -84,7 +108,7 @@ public class CodingQuestion {
 		return this.difficulty;
 	}
 
-	public String getTopic() {
+	public Topic getTopic() {
 		return this.topic;
 	}
 
@@ -94,6 +118,10 @@ public class CodingQuestion {
 
 	public String getStarterCode() {
 		return this.starterCode;
+	}
+
+	public String getReferenceSolution() {
+		return this.referenceSolution;
 	}
 
 	public Duration getBattleTime() {
