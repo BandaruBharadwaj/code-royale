@@ -12,6 +12,22 @@ spring:
       data-source-properties:
         # Otherwise "already exists" errors write email addresses into the log
         logServerErrorDetail: false
+  jackson:
+    datatype:
+      enum:
+        # Otherwise the difficulty 1 would mean "MEDIUM"
+        fail-on-numbers-for-enums: true
+  data:
+    redis:
+      # The waiting line for random matches
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      # Players should not wait long for an answer that never comes
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
   jpa:
     hibernate:
       # Flyway creates the tables. Hibernate only checks that the Java classes match them.
@@ -28,6 +44,9 @@ server:
   address: ${SERVER_ADDRESS:127.0.0.1}
 
 code-royale:
+  battles:
+    # How often the server looks for lobbies and ready checks that are over
+    check-every: 1s
   auth:
     # Signs the access tokens. Whoever knows it can sign in as anyone.
     jwt-secret: ${JWT_SECRET:}

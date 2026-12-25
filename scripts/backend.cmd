@@ -1,8 +1,8 @@
 @echo off
 rem Starts the backend with Java 21, whatever JAVA_HOME says.
-rem   scripts\backend.cmd          start the server, its database and the sandbox
+rem   scripts\backend.cmd          start the server, its databases and the sandbox
 rem   scripts\backend.cmd test     run the tests (any Maven goal works)
-rem Docker Desktop must be open: the server and the tests use PostgreSQL in Docker.
+rem Docker Desktop must be open: the server and the tests use PostgreSQL and Redis in Docker.
 setlocal
 set "JDK21="
 for /d %%J in ("%ProgramFiles%\Eclipse Adoptium\jdk-21*" "%ProgramFiles%\Java\jdk-21*") do set "JDK21=%%~J"
@@ -23,7 +23,7 @@ if not exist "..\infra\.env" (
   echo infra\.env is missing. Copy infra\.env.example to infra\.env and set your own passwords.
   exit /b 1
 )
-docker compose -f ..\infra\compose.yaml up -d --wait postgres
+docker compose -f ..\infra\compose.yaml up -d --wait postgres redis
 if errorlevel 1 exit /b 1
 rem The sandbox starts next to the server. Without it, everything works except running code.
 docker compose -f ..\infra\judge0\compose.yaml --env-file ..\infra\.env up -d
