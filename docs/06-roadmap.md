@@ -57,8 +57,8 @@ Checked on this computer on 25 December 2026.
 | Node.js 22.23.5, npm 10.9.9 | Installed | Frontend. New enough for Vite 8 and React Router 8 |
 | VS Code | Installed | Editing |
 | Git, GitHub CLI | Installed in Phase 1 | Version control |
-| WSL 2 | Being installed in Phase 2 | Docker Desktop needs it. Requires admin rights and a restart |
-| Docker Desktop | Installed in Phase 2, not started yet | PostgreSQL, Redis, Judge0 |
+| WSL 2 (3.0.5) | Installed in Phase 2 | Docker Desktop needs it |
+| Docker Desktop (engine 29.10.2) | Installed in Phase 2 | PostgreSQL, Redis, Judge0 |
 | Maven | Not needed | The Maven Wrapper in the project downloads the right version |
 
 The computer has 15.7 GB of memory and 132 GB of free disk space, which is enough.
@@ -75,8 +75,9 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 
 | Risk | Impact | Plan |
 |---|---|---|
-| **Judge0 does not run on WSL 2 with its default settings.** Its sandbox needs an older Linux feature (cgroup v1) that WSL 2 no longer has (Judge0 issue 603) | High | Try the two settings that switch this feature off, in Phase 2. Alternatives in order: hosted Judge0, Judge0 on a small Linux server, another sandbox behind the same `CodeExecutor` interface |
-| The self-hosted Judge0 contains only Java 13 | Medium | Build our own image from it with a newer JDK added |
+| **Judge0 does not run on WSL 2 with its default settings.** Its sandbox needs an older Linux feature (cgroup v1) that WSL 2 no longer has (Judge0 issue 603) | Solved in Phase 2 | Two settings switch this feature off, and the trial passed. If it ever fails again, in order: hosted Judge0, Judge0 on a small Linux server, another sandbox behind the same `CodeExecutor` interface |
+| The self-hosted Judge0 contains only Java 13 | Solved in Phase 2 | Our own image adds JDK 21 |
+| Docker fills the memory of a 16 GB computer | Medium | Stop Judge0 when it is not needed |
 | Judge0's last release is from April 2024 | Medium | Keep it off the public internet, reachable only by the backend. Review alternatives in Phase 13 |
 | Timing and double-finish bugs in live battles | High | One place changes battle state, with row locks, database constraints and tests that run many requests at once |
 | CPU time varies between runs | Medium | Score bands instead of milliseconds |

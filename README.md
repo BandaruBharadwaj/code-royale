@@ -48,8 +48,44 @@ either one with `Ctrl+C`.
 
 ## Databases (needed from Phase 3)
 
-PostgreSQL and Redis will run in Docker. The setup is in [infra/compose.yaml](infra/compose.yaml),
-but it has **not been tested yet**. The two apps do not use it so far.
+PostgreSQL and Redis run in Docker. The two apps do not use them yet.
+
+1. Install and open [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
+2. Copy `infra/.env.example` to `infra/.env` and replace every `change-me` with your own long,
+   random value. Do this once. Git ignores this file.
+3. Start both:
+
+```powershell
+docker compose -f infra/compose.yaml up -d --wait
+```
+
+Stop them with this command. The PostgreSQL data is kept:
+
+```powershell
+docker compose -f infra/compose.yaml down
+```
+
+## Judge0, the sandbox for student code (needed from Phase 6)
+
+It uses the same `infra/.env`. The first start downloads about 3.4 GB and needs about 15 GB of
+disk space.
+
+```powershell
+docker compose -f infra/judge0/compose.yaml --env-file infra/.env up -d --build
+```
+
+Then send 11 test programs through it. The script waits until Judge0 is ready, and the last
+line should say `all passed`:
+
+```powershell
+node --env-file=infra/.env infra/judge0/trial.mjs
+```
+
+Stop it to free memory:
+
+```powershell
+docker compose -f infra/judge0/compose.yaml --env-file infra/.env stop
+```
 
 ## Folders
 
@@ -57,7 +93,7 @@ but it has **not been tested yet**. The two apps do not use it so far.
 |---|---|
 | `backend/` | Spring Boot application, Java 21 |
 | `frontend/` | React website |
-| `infra/` | Docker setup for the databases |
+| `infra/` | Docker setup for the databases and Judge0 |
 | `scripts/` | Start and test commands for Windows |
 | `docs/` | Design documents |
 
