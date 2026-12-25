@@ -1,0 +1,157 @@
+package com.coderoyale.database;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+
+import com.coderoyale.battle.domain.Battle;
+import com.coderoyale.battle.domain.BattleOutcome;
+import com.coderoyale.battle.domain.BattleParticipant;
+import com.coderoyale.battle.domain.BattleResult;
+import com.coderoyale.battle.domain.BattleStatus;
+import com.coderoyale.battle.domain.EndReason;
+import com.coderoyale.battle.domain.ParticipantState;
+import com.coderoyale.question.domain.CodingQuestion;
+import com.coderoyale.question.domain.Difficulty;
+import com.coderoyale.question.domain.MethodSignature;
+import com.coderoyale.question.domain.MethodSignature.Parameter;
+import com.coderoyale.question.domain.QuestionStatus;
+import com.coderoyale.question.domain.TestCase;
+import com.coderoyale.submission.domain.Submission;
+import com.coderoyale.submission.domain.SubmissionResult;
+import com.coderoyale.submission.domain.SubmissionStatus;
+import com.coderoyale.submission.domain.TestVerdict;
+import com.coderoyale.user.domain.Role;
+import com.coderoyale.user.domain.RoleName;
+import com.coderoyale.user.domain.User;
+import com.coderoyale.user.domain.UserProfile;
+import com.coderoyale.user.domain.UserStatus;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+
+/** Saves each kind of object, reads it back and compares. */
+@DatabaseTest
+class EntityMappingTest {
+
+	private static final Instant NOW = Instant.parse("2026-12-25T10:15:30.123456Z");
+
+	private static final MethodSignature ADD = new MethodSignature("add", "int",
+			List.of(new Parameter("a", "int"), new Parameter("b", "int")));
+
+	@Autowired
+	private TestEntityManager database;
+
+	@Test
+	void account() {
+		User asha = saveUser("Asha");
+		this.database.persist(new UserProfile(asha, "Asha R.", "fox"));
+		forgetEverything();
+
+		User found = this.database.find(User.class, asha.getId());
+		assertThat(found.getEmail()).isEqualTo("asha@example.com");
+		assertThat(found.getUsername()).isEqualTo("Asha");
+		assertThat(found.getPasswordHash()).isEqualTo("hash");
+		assertThat(found.getStatus()).isEqualTo(UserStatus.ACTIVE);
+		assertThat(found.getCreatedAt()).isEqualTo(NOW);
+		assertThat(found.getRoles()).extracting(Role::getName).containsExactly(RoleName.PLAYER);
+		UserProfile profile = this.database.find(UserProfile.class, asha.getId());
+		assertThat(profile.getDisplayName()).isEqualTo("Asha R.");
+		assertThat(profile.getAvatarKey()).isEqualTo("fox");
+		assertThat(profile.getBio()).isNull();
+	}
+
+	@Test
+	void questionWithHiddenTest() {
+		CodingQuestion question = saveQuestion();
+		TestCase test = this.database.persist(new TestCase(question, 1, true, "[2, 3]", "5"));
+		forgetEverything();
+
+		CodingQuestion found = this.database.find(CodingQuestion.class, question.getId());
+		assertThat(found.getStatus()).isEqualTo(QuestionStatus.DRAFT);
+		assertThat(found.getDifficulty()).isEqualTo(Difficulty.EASY);
+		assertThat(found.getMethodSignature()).isEqualTo(ADD);
+		assertThat(found.getBattleTime()).isEqualTo(Duration.ofMinutes(20));
+		assertThat(found.getTimeLimit()).isEqualTo(Duration.ofSeconds(2));
+		TestCase foundTest = this.database.find(TestCase.class, test.getId());
+		assertThat(foundTest.isHidden()).isTrue();
+		assertThat(foundTest.getInput()).isEqualTo("[2, 3]");
+		assertThat(foundTest.getExpectedOutput()).isEqualTo("5");
+	}
+
+	@Test
+	void battleWithResult() {
+		User asha = saveUser("Asha");
+		Battle battle = this.database.persist(Battle.againstFriend(Difficulty.HARD, "INVITE", NOW));
+		BattleParticipant player = this.database.persist(new BattleParticipant(battle, asha.getId()));
+		this.database.flush();
+		BattleResult result = this.database
+			.persist(BattleResult.wonBy(asha.getId(), battle, EndReason.SURRENDER, NOW.plusSeconds(60)));
+		forgetEverything();
+
+		Battle found = this.database.find(Battle.class, battle.getId());
+		assertThat(found.getStatus()).isEqualTo(BattleStatus.LOBBY);
+		assertThat(found.getDifficulty()).isEqualTo(Difficulty.HARD);
+		assertThat(found.getInviteCode()).isEqualTo("INVITE");
+		assertThat(found.getCreatedAt()).isEqualTo(NOW);
+		assertThat(found.getQuestionId()).isNull();
+		BattleParticipant foundPlayer = this.database.find(BattleParticipant.class, player.getId());
+		assertThat(foundPlayer.getBattle().getId()).isEqualTo(battle.getId());
+		assertThat(foundPlayer.getUserId()).isEqualTo(asha.getId());
+		assertThat(foundPlayer.getState()).isEqualTo(ParticipantState.JOINED);
+		assertThat(foundPlayer.getFinalScore()).isNull();
+		BattleResult foundResult = this.database.find(BattleResult.class, result.getId());
+		assertThat(foundResult.getOutcome()).isEqualTo(BattleOutcome.WIN);
+		assertThat(foundResult.getWinnerUserId()).isEqualTo(asha.getId());
+		assertThat(foundResult.getEndReason()).isEqualTo(EndReason.SURRENDER);
+		assertThat(foundResult.getDecidedAt()).isEqualTo(NOW.plusSeconds(60));
+	}
+
+	@Test
+	void practiceSubmissionWithVerdict() {
+		User asha = saveUser("Asha");
+		CodingQuestion question = saveQuestion();
+		TestCase test = this.database.persist(new TestCase(question, 1, false, "[2, 3]", "5"));
+		Submission submission = this.database.persist(new Submission(asha.getId(), question.getId(), null, "click-1",
+				"code-hash", "class Solution { /* é ₹ 你好 */ }", NOW));
+		SubmissionResult result = this.database
+			.persist(new SubmissionResult(submission, test.getId(), TestVerdict.PASSED, 12));
+		forgetEverything();
+
+		Submission found = this.database.find(Submission.class, submission.getId());
+		assertThat(found.getUserId()).isEqualTo(asha.getId());
+		assertThat(found.getQuestionId()).isEqualTo(question.getId());
+		assertThat(found.getParticipantId()).isNull();
+		assertThat(found.getSourceCode()).isEqualTo("class Solution { /* é ₹ 你好 */ }");
+		assertThat(found.getStatus()).isEqualTo(SubmissionStatus.QUEUED);
+		assertThat(found.getReceivedAt()).isEqualTo(NOW);
+		SubmissionResult foundResult = this.database.find(SubmissionResult.class, result.getId());
+		assertThat(foundResult.getTestCaseId()).isEqualTo(test.getId());
+		assertThat(foundResult.getVerdict()).isEqualTo(TestVerdict.PASSED);
+		assertThat(foundResult.getRuntimeMs()).isEqualTo(12);
+	}
+
+	private User saveUser(String username) {
+		Role player = this.database.getEntityManager()
+			.createQuery("select role from Role role where role.name = :name", Role.class)
+			.setParameter("name", RoleName.PLAYER)
+			.getSingleResult();
+		return this.database
+			.persist(new User(username.toLowerCase() + "@example.com", username, "hash", player, NOW));
+	}
+
+	private CodingQuestion saveQuestion() {
+		return this.database.persist(new CodingQuestion("add", "Add", "Add two numbers", Difficulty.EASY, "maths", ADD,
+				"class Solution { }", Duration.ofMinutes(20), Duration.ofSeconds(2)));
+	}
+
+	/** Makes the next read come from the database and not from memory. */
+	private void forgetEverything() {
+		this.database.flush();
+		this.database.clear();
+	}
+
+}
