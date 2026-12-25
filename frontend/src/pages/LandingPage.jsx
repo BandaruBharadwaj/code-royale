@@ -1,6 +1,9 @@
+import { Link } from 'react-router'
+
 import Brand from '../components/Brand.jsx'
 import ExampleBattle from '../components/ExampleBattle.jsx'
 import ServerStatus from '../components/ServerStatus.jsx'
+import { useSession } from '../session/session.js'
 import './LandingPage.css'
 
 const STEPS = [
@@ -23,11 +26,20 @@ const STEPS = [
 ]
 
 export default function LandingPage() {
+  const isMember = useSession().status === 'member'
+
   return (
     <div className="landing">
       <header className="landing__top wrap">
         <Brand />
-        <ServerStatus />
+        <div className="landing__account">
+          <ServerStatus />
+          {!isMember && (
+            <Link className="button button--quiet" to="/login">
+              Log in
+            </Link>
+          )}
+        </div>
       </header>
 
       <main>
@@ -38,10 +50,20 @@ export default function LandingPage() {
               Code Royale is live 1v1 Java battles for students. Beat your rival, climb the ranks,
               and get ready for real interviews on the way.
             </p>
-            <a className="button" href="#how">
-              See how a battle works
-            </a>
-            <p className="hero__note">The arena is being built. Battles are not open yet.</p>
+            <div className="hero__actions">
+              <Link className="button" to={isMember ? '/arena' : '/register'}>
+                {isMember ? 'Go to the arena' : 'Create your account'}
+              </Link>
+              <a className="hero__more" href="#how">
+                See how a battle works
+              </a>
+            </div>
+            <p className="hero__note">
+              The arena is being built.{' '}
+              {isMember
+                ? 'Battles are not open yet.'
+                : 'You can already sign up, but battles are not open yet.'}
+            </p>
           </div>
           <ExampleBattle />
         </section>

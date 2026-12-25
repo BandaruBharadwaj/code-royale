@@ -5,6 +5,23 @@
   padding-block: 1.25rem;
 }
 
+.landing__account,
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+.landing__account {
+  justify-content: flex-end;
+}
+
+.hero__more {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
