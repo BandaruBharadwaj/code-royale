@@ -1,0 +1,17 @@
+.waiting {
+  padding-block: 1.25rem 4rem;
+}
+
+.waiting h1 {
+  margin: 4rem 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.waiting p {
+  margin: 0 0 2rem;
+  color: var(--muted);
+}
+
+.waiting > p {
+  margin-top: 4rem;
+}

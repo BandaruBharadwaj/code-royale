@@ -9,7 +9,7 @@ export default defineConfig({
     // The browser only ever talks to the website's own address. Vite passes /api on to
     // Spring Boot, so no cross-origin (CORS) setup is needed.
     proxy: {
-      '/api': 'http://127.0.0.1:8080',
+      '/api': process.env.BACKEND_URL ?? 'http://127.0.0.1:8080',
     },
   },
   test: {

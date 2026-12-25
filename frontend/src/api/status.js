@@ -1,8 +1,8 @@
-import { api } from './client.js'
+import { publicApi } from './client.js'
 
 export async function isServerUp(signal) {
   try {
-    const { data } = await api.get('/status', { signal })
+    const { data } = await publicApi.get('/status', { signal })
     return data?.status === 'UP'
   } catch {
     return false

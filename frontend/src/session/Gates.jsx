@@ -1,0 +1,52 @@
+import { Navigate, Outlet, useLocation } from 'react-router'
+
+import Brand from '../components/Brand.jsx'
+import { useSession } from './session.js'
+import './Gates.css'
+
+/**
+ * Pages for players. Guests sign in first and then arrive where they wanted to go. After
+ * logging out they start fresh, because the next person may be someone else.
+ */
+export function MembersOnly() {
+  const { status, loggedOut } = useSession()
+  const location = useLocation()
+
+  if (status === 'member') return <Outlet />
+  if (status === 'guest') {
+    const state = loggedOut ? null : { from: location.pathname }
+    return <Navigate to="/login" replace state={state} />
+  }
+  return <Waiting />
+}
+
+/** Sign-in pages. Someone who is signed in already goes straight on. */
+export function GuestsOnly() {
+  const { status } = useSession()
+  const location = useLocation()
+
+  if (status === 'guest') return <Outlet />
+  if (status === 'member') return <Navigate to={location.state?.from ?? '/arena'} replace />
+  return <Waiting />
+}
+
+function Waiting() {
+  const { status, retry } = useSession()
+
+  return (
+    <main className="waiting wrap">
+      <Brand />
+      {status === 'loading' ? (
+        <p role="status">Loading your profile…</p>
+      ) : (
+        <div role="alert">
+          <h1>The server does not answer</h1>
+          <p>Your account is safe. Check your connection, or try again in a moment.</p>
+          <button className="button" type="button" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+    </main>
+  )
+}
