@@ -1,29 +1,31 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
 
-import { api } from './api/client.js'
-import App from './App.jsx'
+import { fakeServer, problem, session } from './test/fakeServer.js'
+import { open } from './test/open.jsx'
 
-const open = (path) =>
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
+const UP = [200, { status: 'UP' }]
 
-beforeEach(() => {
-  vi.spyOn(api, 'get').mockResolvedValue({ data: { status: 'UP' } })
-})
-
-test('the start page shows the headline and the server status', async () => {
+test('the start page invites guests to sign up or log in', async () => {
+  fakeServer({ 'GET /status': UP, 'POST /auth/refresh': problem(401, 'Please sign in.') })
   open('/')
 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Same question')
   expect(await screen.findByText('Server online')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Create your account' })).toHaveAttribute('href', '/register')
+  expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
+})
+
+test('the start page leads members to the arena', async () => {
+  fakeServer({ 'GET /status': UP, 'POST /auth/refresh': session() })
+  open('/')
+
+  expect(await screen.findByRole('link', { name: 'Go to the arena' })).toHaveAttribute('href', '/arena')
+  expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
 })
 
 test('an unknown address leads back to the start page', () => {
+  fakeServer({ 'POST /auth/refresh': problem(401, 'Please sign in.') })
   open('/nothing-here')
 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('There is no page here')
