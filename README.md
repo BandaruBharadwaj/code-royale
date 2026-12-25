@@ -4,18 +4,22 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 2, project setup.** The backend and the website start and talk to
-> each other. There are no accounts, questions or battles yet. See
+> **Current state: Phase 3, database.** The backend creates its tables in PostgreSQL. You
+> cannot sign up or play yet: accounts follow in Phase 4. See
 > [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
 
-You need [Java 21](https://adoptium.net) and [Node.js](https://nodejs.org) 22.22 or newer.
-Maven is not needed: the project downloads the right version itself.
+You need [Java 21](https://adoptium.net), [Node.js](https://nodejs.org) 22.22 or newer and
+[Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/). Maven is not
+needed: the project downloads the right version itself.
 
-Open two terminals in the project folder.
+**Once:** copy `infra/.env.example` to `infra/.env` and replace every `change-me` with your own
+long, random value. Git ignores this file.
 
-**Terminal 1, the backend:**
+**Every time:** open Docker Desktop, then two terminals in the project folder.
+
+**Terminal 1, the backend.** It starts PostgreSQL too, and creates missing tables:
 
 ```powershell
 .\scripts\backend.cmd
@@ -38,6 +42,9 @@ either one with `Ctrl+C`.
 
 ## Test it
 
+Docker Desktop must be open. The backend tests create their own empty database and remove it
+afterwards, so your data is safe.
+
 ```powershell
 .\scripts\backend.cmd test
 ```
@@ -46,24 +53,24 @@ either one with `Ctrl+C`.
 .\scripts\frontend.cmd test
 ```
 
-## Databases (needed from Phase 3)
+## Databases
 
-PostgreSQL and Redis run in Docker. The two apps do not use them yet.
-
-1. Install and open [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
-2. Copy `infra/.env.example` to `infra/.env` and replace every `change-me` with your own long,
-   random value. Do this once. Git ignores this file.
-3. Start both:
-
-```powershell
-docker compose -f infra/compose.yaml up -d --wait
-```
-
-Stop them with this command. The PostgreSQL data is kept:
+The backend script starts PostgreSQL by itself. Redis follows in Phase 7. Your data stays when
+you stop them with this command:
 
 ```powershell
 docker compose -f infra/compose.yaml down
 ```
+
+To look inside the database, start the backend and run this. `\dt` lists the tables and `\q` quits:
+
+```powershell
+docker compose -f infra/compose.yaml exec postgres psql -U coderoyale
+```
+
+The tables come from the numbered files in
+[backend/src/main/resources/db/migration](backend/src/main/resources/db/migration). Flyway runs
+each file once. **Never change a file that has already run.** Add a new one instead.
 
 ## Judge0, the sandbox for student code (needed from Phase 6)
 

@@ -7,6 +7,9 @@ The design is shown as two diagrams because one would be unreadable.
 
 ## Diagram A: accounts, questions and battles
 
+These tables exist since Phase 3, except `REFRESH_TOKENS`, which Phase 4 adds together with the
+login.
+
 ```mermaid
 erDiagram
     USERS ||--o{ USER_ROLES : has
@@ -80,8 +83,10 @@ erDiagram
         varchar mode
         varchar match_type
         varchar status
+        varchar difficulty
         bigint question_id FK
         varchar invite_code UK
+        timestamptz created_at
         timestamptz starts_at
         timestamptz deadline_at
         timestamptz completed_at
@@ -134,6 +139,8 @@ The line from `USERS` to `BATTLE_PARTICIPANTS` may run behind the `BATTLES` tabl
 means: a user plays in many battles, once in each.
 
 ## Diagram B: progress, rewards and learning
+
+These tables follow with the phase that needs them.
 
 ```mermaid
 erDiagram
@@ -235,9 +242,24 @@ hold even then, because PostgreSQL refuses the second row.
 | One row per retry | `UNIQUE (user_id, idempotency_key)` on `submissions` | Double-clicks counting twice |
 | One verdict per test | `UNIQUE (submission_id, test_case_id)` on `submission_results` | Inflated pass counts |
 | An achievement unlocks once | Primary key on `user_achievements` | Repeated badge rewards |
+| A winner has played | `(battle_id, winner_user_id)` must exist in `battle_participants` | A stranger winning a battle |
+| You submit for yourself | `(participant_id, user_id)` must exist in `battle_participants` | Sending code in the opponent's name |
+| Bonus only for correct code | Time and efficiency points must be 0 below 800 correctness points | A fast wrong answer beating a correct one |
+| The score adds up | `final_score` equals the sum of its parts | A manipulated total |
+| `ACCEPTED` means all tests | `tests_passed = tests_total`, and at least one test | A partly correct solution counted as correct |
+| A running battle is complete | Question, start and deadline are required after the ready check | A battle without an end |
+| Names are unique in any spelling | Unique on `lower(email)` and `lower(username)` | "Asha" and "asha" as two players |
+
+The rewards rules arrive with their tables in Phase 9 and 10. All others are in place, and
+`DatabaseRulesTest` tries to break each one.
 
 ## Design notes
 
+- **`battles.difficulty`:** the question is chosen only when both players are known, so that
+  neither has seen it. Until then the battle has to remember the chosen difficulty.
+- **`battles.created_at`:** a lobby expires after 10 minutes, counted from this time.
+- **Links between modules are plain ids.** `Battle` holds a `questionId`, not a `CodingQuestion`,
+  so the modules stay separate. PostgreSQL still checks that the question exists.
 - **`users`, not `user`:** `user` is a reserved word in PostgreSQL.
 - **UUIDs for battles and submissions:** their ids appear in URLs, and a UUID cannot be
   guessed by adding one.
@@ -259,5 +281,5 @@ hold even then, because PostgreSQL refuses the second row.
 | `battle_rounds` (several questions per battle, for Battle Royale) | 11 |
 | `hints` | 12 |
 
-Each phase creates only the tables it uses, so there are no empty tables that later turn
-out to be wrong.
+Phase 3 created the core that every battle needs. From here on, each phase creates only the
+tables it uses, so there are no empty tables that later turn out to be wrong.

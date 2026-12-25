@@ -44,7 +44,8 @@
 }
 ```
 
-Outside `/api/v1` there is also `GET /actuator/health` for monitoring.
+Outside `/api/v1` there is also `GET /actuator/health` for monitoring. It answers 200 with
+`UP`, or 503 with `DOWN` when the database cannot be reached. Phase 3 added no endpoints.
 
 ### Accounts (Phase 4)
 

@@ -57,8 +57,8 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 
 | Module | Owns | Phase |
 |---|---|---|
-| `auth` | Login, registration, JWT, refresh tokens, roles | 4 |
-| `user` | Profiles, avatars, statistics | 4 |
+| `auth` | Login, registration, JWT, refresh tokens | 4 |
+| `user` | Accounts, roles, profiles, avatars, statistics | 4 |
 | `question` | Questions, test cases, starter code | 5 |
 | `evaluation` | Judge0 client, output comparison | 6 |
 | `submission` | Saving submissions, rate limits, results | 6 |
@@ -84,7 +84,7 @@ does not need to know that XP exists.
 | # | Decision | Why |
 |---|---|---|
 | 1 | **Spring Boot 4.2.x**, not 3.x | 3.5 was the last 3.x version and its free support ended on 30 June 2026. 4.2 is supported until December 2027. |
-| 2 | **Backend on Java 21, student code on Java 17** | Judge0's public server offers JDK 17: records, `var`, streams, text blocks and switch expressions. The version we host ourselves contains only JDK 13, so our image adds a newer one. The trial ran with JDK 21, so **21 is now proposed for student code too** and waits for approval. |
+| 2 | **Java 21 for the backend and for student code** | One version everywhere, with records, streams, text blocks and pattern matching. The Judge0 we host ourselves contains only JDK 13, so our image adds JDK 21. |
 | 3 | **Students write a `Solution` method**, not a full program | No time is lost on `Scanner` and `main`. Our own runner code calls the method. |
 | 4 | **One sandbox run per submission**, covering all its tests | Judge0 recompiles on every run. Ten tests in ten runs would mean ten compilations. |
 | 5 | **STOMP over WebSocket** | STOMP adds named channels and per-user messages, and Spring Security can check each subscription. |

@@ -80,6 +80,7 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 | Docker fills the memory of a 16 GB computer | Medium | Stop Judge0 when it is not needed |
 | Judge0's last release is from April 2024 | Medium | Keep it off the public internet, reachable only by the backend. Review alternatives in Phase 13 |
 | Timing and double-finish bugs in live battles | High | One place changes battle state, with row locks, database constraints and tests that run many requests at once |
+| The backend needs 30 s to notice a lost database | Low | Shorten the connection timeout before live battles in Phase 8 |
 | CPU time varies between runs | Medium | Score bands instead of milliseconds |
 | Empty matchmaking queue at launch | High | Friend challenge first, and practice while waiting |
 | Good questions take a lot of work | High | Start with 10. Each needs a reference solution and known wrong solutions that must fail |

@@ -1,13 +1,13 @@
 # Project status
 
-**Current phase:** 2, project setup. Finished, waiting for approval.
+**Current phase:** 3, database. Finished, waiting for approval.
 **Last updated:** 25 December 2026
 
 | Phase | Status |
 |---|---|
 | 1. Requirements, architecture, database, UI concept, roadmap | Approved on 25 December 2026 |
-| 2. Project setup and Judge0 trial | **Done, waiting for approval** |
-| 3. PostgreSQL, entities, migrations | Not started |
+| 2. Project setup and Judge0 trial | Approved on 25 December 2026 |
+| 3. PostgreSQL, entities, migrations | **Done, waiting for approval** |
 | 4. Authentication and profiles | Not started |
 | 5. Question bank and editor | Not started |
 | 6. Judge0 evaluation | Not started |
@@ -19,25 +19,33 @@
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
 
-## Phase 2
+## Phase 3
 
 | Part | State |
 |---|---|
-| Spring Boot backend with status endpoint, health check and Swagger | Done, tested |
-| React website with start page, not-found page and server status | Done, tested |
-| Website and backend working together | Done, tested in a browser |
-| PostgreSQL and Redis in Docker | Done, tested |
-| Judge0 in Docker, running Java 21 | Done, tested |
+| Backend connected to PostgreSQL, started by one script | Done, tested |
+| 4 migrations that create 11 tables and the roles PLAYER and ADMIN | Done, tested |
+| 11 matching Java entities | Done, tested |
+| Rules inside the database, for example one result per battle | Done, tested |
 
 ### Tested
 
-- Backend: 9 automated tests.
-- Website: 15 automated tests, code check (oxlint) and production build.
-- By hand: online and offline status, the example battle, unknown addresses, and screen
-  widths from 320 to 1920 pixels.
-- PostgreSQL 18.7 and Redis 8.12: reading and writing, refusing a wrong password, and
-  PostgreSQL keeping its data after a stop and start. Both are reachable from this computer only.
-- Judge0: 11 Java programs with `infra/judge0/trial.mjs`, plus a request without our token.
+- Backend: 66 automated tests, against a new and empty PostgreSQL 18 each time.
+  - 35 attempts to store bad data, such as a second result or a winner who did not play.
+    PostgreSQL refuses every one.
+  - 8 requests that decide the same battle at the same moment. Exactly one succeeds.
+  - Every kind of object is saved, read back and compared.
+  - Java and the database know the same status values.
+- Website: unchanged. 15 automated tests and the code check (oxlint) pass.
+- By hand: first start on an empty database, a second start without repeating the migrations,
+  the messages when Docker or `infra/.env` is missing, and losing and regaining the database
+  while the server runs.
+
+### Not part of this phase
+
+There are no new API endpoints. Nothing writes to the tables yet except the migrations.
+
+## Phase 2: what Judge0 did with 11 test programs
 
 | Program | Result |
 |---|---|
@@ -61,11 +69,7 @@
 - The Phase 1 design, including the scoring formula, the clinch rule, and friend challenges
   before random matchmaking.
 - The project lives in `C:\Users\banda\dev\code-royale`, outside OneDrive.
-
-## Waiting for a decision
-
-- **Student code on Java 21 instead of Java 17.** The trial shows that 21 works. Backend and
-  students would then use the same version.
+- Student code runs on Java 21, the same version as the backend.
 
 ## Found out about Judge0
 
