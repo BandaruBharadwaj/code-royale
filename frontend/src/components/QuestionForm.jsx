@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
-import { archiveQuestion, changeQuestion, createQuestion, publishQuestion } from '../api/adminQuestions.js'
+import {
+  archiveQuestion,
+  changeQuestion,
+  checkSolution,
+  createQuestion,
+  publishQuestion,
+} from '../api/adminQuestions.js'
 import { describeError } from '../api/errors.js'
 import CodeEditor from './CodeEditor.jsx'
+import CompilerMessage from './CompilerMessage.jsx'
+import { OutcomeRows } from './ExampleTest.jsx'
 import Field from './Field.jsx'
 import { DIFFICULTIES, STATUSES, TOPICS, VALUE_TYPES } from './questionLabels.js'
 import Statement from './Statement.jsx'
 import { useForm } from './useForm.js'
+import Verdict from './Verdict.jsx'
+import { VERDICTS } from './verdicts.js'
 import './QuestionForm.css'
 
 const EMPTY = {
@@ -36,6 +46,9 @@ export default function QuestionForm({ question: loaded = null }) {
   const [isChanged, setIsChanged] = useState(false)
   const [notice, setNotice] = useState(useLocation().state?.notice ?? null)
   const [statusError, setStatusError] = useState(null)
+  // What our solution did when it last ran, and whether it is running right now
+  const [check, setCheck] = useState(null)
+  const [isChecking, setIsChecking] = useState(false)
   const isPublished = question?.status === 'PUBLISHED'
 
   const { errors, sending, onSubmit } = useForm(async () => {
@@ -47,6 +60,7 @@ export default function QuestionForm({ question: loaded = null }) {
       timeLimitMs: Number(draft.timeLimitMs),
     }
     if (question) {
+      setCheck(null)
       setQuestion(await changeQuestion(question.id, content))
       setIsChanged(false)
       setNotice('Saved')
@@ -89,6 +103,22 @@ export default function QuestionForm({ question: loaded = null }) {
     }
   }
 
+  async function runCheck() {
+    if (isChecking) return
+    setNotice(null)
+    setStatusError(null)
+    setCheck(null)
+    setIsChecking(true)
+    try {
+      const result = await checkSolution(question.id)
+      setCheck(result)
+      if (result.verdict === 'ACCEPTED') setQuestion({ ...question, referenceTimeMs: result.cpuMillis })
+    } catch (error) {
+      setStatusError(describeError(error).message)
+    }
+    setIsChecking(false)
+  }
+
   return (
     <main className="question-form wrap">
       <Link to="/admin">Question bank</Link>
@@ -114,15 +144,22 @@ export default function QuestionForm({ question: loaded = null }) {
               <button
                 className="button button--quiet"
                 type="button"
-                disabled={isChanged}
+                disabled={isChanged || sending}
+                aria-disabled={isChecking}
+                onClick={runCheck}
+              >
+                {isChecking ? 'Checking…' : 'Check our solution'}
+              </button>
+              <button
+                className="button button--quiet"
+                type="button"
+                disabled={isChanged || isChecking || sending || question.referenceTimeMs === null}
                 onClick={() => changeStatus(publishQuestion, 'Published. Players can see it now.')}
               >
                 Publish
               </button>
               <p>
-                {isChanged
-                  ? 'Save your changes before you publish.'
-                  : 'This version cannot run your solution yet, so check the tests yourself before you publish.'}
+                {describeNextStep(isChanged, question)}
               </p>
             </>
           )}
@@ -133,6 +170,7 @@ export default function QuestionForm({ question: loaded = null }) {
           {statusError}
         </p>
       )}
+      {check && check.verdict !== 'ACCEPTED' && <FailedCheck check={check} tests={question.content.tests} />}
       <form onSubmit={onSubmit} noValidate aria-label="Question">
         <fieldset disabled={isPublished}>
           <legend>What players read</legend>
@@ -259,6 +297,48 @@ export default function QuestionForm({ question: loaded = null }) {
         </div>
       </form>
     </main>
+  )
+}
+
+function describeNextStep(isChanged, { referenceTimeMs }) {
+  if (isChanged) return 'Save your changes first.'
+  if (referenceTimeMs === null) return 'Before you can publish, our solution has to pass every test.'
+  return `Our solution passed every test in ${(referenceTimeMs / 1000).toFixed(2)} seconds.`
+}
+
+/** The server shortens what a program returns, too. */
+const shorten = (text) => (text.length > 1000 ? `${text.slice(0, 1000)}…` : text)
+
+/** Only for admins, because it shows hidden tests. */
+function FailedCheck({ check, tests }) {
+  return (
+    <section className="question-form__check-result" role="alert" aria-label="Our solution failed">
+      <h2>{VERDICTS[check.verdict]}</h2>
+      <p className="question-form__note">Either our solution or the right answer of a test is wrong.</p>
+      {check.compilerMessage ? (
+        <CompilerMessage>{check.compilerMessage}</CompilerMessage>
+      ) : (
+        <ul>
+          {check.tests.map(
+            (outcome, index) =>
+              outcome.verdict !== 'PASSED' && (
+                <li key={index}>
+                  <h3>
+                    Test {index + 1} <Verdict of={outcome.verdict} />
+                  </h3>
+                  <dl className="example-test">
+                    <div>
+                      <dt>expected</dt>
+                      <dd>{shorten(tests[index].expected)}</dd>
+                    </div>
+                    <OutcomeRows outcome={outcome} />
+                  </dl>
+                </li>
+              ),
+          )}
+        </ul>
+      )}
+    </section>
   )
 }
 

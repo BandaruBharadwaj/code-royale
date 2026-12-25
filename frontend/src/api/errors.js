@@ -2,7 +2,8 @@
 export function describeError(error) {
   const problem = error.response?.data
   if (problem?.errors) return { fields: problem.errors, message: null }
-  if (error.response?.status < 500 && problem?.detail) {
+  // 503 comes with an explanation, for example that the sandbox is not available
+  if ((error.response?.status < 500 || error.response?.status === 503) && problem?.detail) {
     return { fields: {}, message: problem.detail }
   }
   if (error.response && error.response.status !== 502 && error.response.status !== 504) {

@@ -23,3 +23,13 @@
 .example-test__answer dd {
   font-weight: 700;
 }
+
+.example-test__error dd {
+  color: var(--danger-text);
+}
+
+.example-test__printed dd {
+  max-height: 12rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}

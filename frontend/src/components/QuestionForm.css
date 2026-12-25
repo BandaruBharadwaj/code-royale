@@ -34,6 +34,32 @@
   font-size: 0.875rem;
 }
 
+.question-form__check-result {
+  padding: 1rem 1.25rem;
+  background: var(--bg-1);
+}
+
+.question-form__check-result ul {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-form__check-result h2 {
+  margin-bottom: 0.25rem;
+}
+
+.question-form__check-result h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.question-form__check-result .compiler-message {
+  margin-top: 1rem;
+}
+
 .question-form form {
   display: grid;
   gap: 2.5rem;

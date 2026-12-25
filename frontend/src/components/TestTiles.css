@@ -1,0 +1,39 @@
+.test-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-tiles li {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--danger);
+  animation: test-tiles-turn 260ms ease-out calc(var(--turn) * 60ms) backwards;
+  background: var(--bg-2);
+  font-size: 0.875rem;
+}
+
+.test-tiles .test-tiles__passed {
+  border-left-color: var(--win);
+}
+
+.test-tiles small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@keyframes test-tiles-turn {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-tiles li {
+    animation: none;
+  }
+}

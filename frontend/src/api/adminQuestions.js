@@ -1,4 +1,4 @@
-import { api } from './client.js'
+import { api, SANDBOX_TIMEOUT } from './client.js'
 
 export async function listAllQuestions(signal) {
   return (await api.get('/admin/questions', { signal })).data
@@ -14,6 +14,11 @@ export async function createQuestion(content) {
 
 export async function changeQuestion(id, content) {
   return (await api.put(`/admin/questions/${id}`, content)).data
+}
+
+/** Runs our solution on all tests. */
+export async function checkSolution(id) {
+  return (await api.post(`/admin/questions/${id}/verify`, null, { timeout: SANDBOX_TIMEOUT })).data
 }
 
 export async function publishQuestion(id) {

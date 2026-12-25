@@ -2,6 +2,9 @@ import axios from 'axios'
 
 const settings = { baseURL: '/api/v1', timeout: 10_000 }
 
+/** Code can wait in a line before it runs, so requests that wait for it need more time. */
+export const SANDBOX_TIMEOUT = 60_000
+
 /** For requests that need no sign-in, including signing in itself. */
 export const publicApi = axios.create(settings)
 
