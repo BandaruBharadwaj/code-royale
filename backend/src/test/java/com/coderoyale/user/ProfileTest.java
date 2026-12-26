@@ -130,7 +130,8 @@ class ProfileTest {
 			.bodyJson()
 			.extractingPath("$")
 			.asMap()
-			.containsOnlyKeys("username", "displayName", "avatarKey", "bio", "memberSince")
+			.containsOnlyKeys("username", "displayName", "avatarKey", "bio", "memberSince", "rating", "wins", "losses",
+					"draws", "xp")
 			.containsEntry("username", "Asha")
 			.containsEntry("bio", "Hello");
 	}

@@ -15,6 +15,7 @@ import com.coderoyale.battle.domain.EndReason;
 import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.evaluation.domain.TestVerdict;
+import com.coderoyale.gamification.domain.XpSource;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.QuestionStatus;
 import com.coderoyale.question.domain.Topic;
@@ -68,7 +69,9 @@ class DatabaseRulesTest {
 			insert into submission_results (submission_id, test_case_id, verdict)
 			values ('00000000-0000-0000-0000-0000000000c1', -1, 'PASSED')""", """
 			insert into battle_results (battle_id, winner_user_id, outcome, end_reason, decided_at)
-			values ('00000000-0000-0000-0000-0000000000b1', -1, 'WIN', 'DEADLINE', now())""");
+			values ('00000000-0000-0000-0000-0000000000b1', -1, 'WIN', 'DEADLINE', now())""", """
+			insert into xp_transactions (user_id, amount, source_type, source_id, created_at)
+			values (-1, 100, 'BATTLE', 'battle-1', now())""");
 
 	@Autowired
 	private JdbcClient jdbc;
@@ -92,6 +95,7 @@ class DatabaseRulesTest {
 		String newResult = "insert into battle_results (battle_id, winner_user_id, outcome, end_reason, decided_at) values ";
 		String newSubmission = "insert into submissions (id, user_id, question_id, participant_id, idempotency_key, "
 				+ "code_hash, source_code, status, received_at) values (gen_random_uuid(), ";
+		String newXp = "insert into xp_transactions (user_id, amount, source_type, source_id, created_at) values ";
 		String score = "update battle_participants set (correctness_points, efficiency_points, time_points, final_score) = ";
 		return Stream.of(
 				// Accounts
@@ -146,6 +150,17 @@ class DatabaseRulesTest {
 				arguments("total that does not add up", "battle_participants_score_sum", score + "(800, 80, 60, 1000)"),
 				arguments("time bonus for a wrong solution", "battle_participants_bonus_needs_all_tests",
 						score + "(799, 0, 1, 800)"),
+				arguments("rating without its beginning", "battle_participants_rating_complete",
+						"update battle_participants set rating_after = 1016"),
+				arguments("negative rating after a battle", "battle_participants_rating_range",
+						"update battle_participants set (rating_before, rating_after) = (10, -1)"),
+				// Rewards
+				arguments("negative number of wins", "user_statistics_counts_not_negative",
+						"update user_statistics set wins = -1"),
+				arguments("the same reward twice", "xp_transactions_once_per_source",
+						newXp + "(-1, 100, 'BATTLE', 'battle-1', now())"),
+				arguments("reward without XP", "xp_transactions_amount_positive",
+						newXp + "(-1, 0, 'BATTLE', 'battle-2', now())"),
 				// Results
 				arguments("deciding a battle twice", "battle_results_one_per_battle",
 						newResult + "(" + battle1 + ", -2, 'WIN', 'DEADLINE', now())"),
@@ -157,6 +172,10 @@ class DatabaseRulesTest {
 						newResult + "(" + battle2 + ", null, 'WIN', 'DEADLINE', now())"),
 				arguments("battle that ends after its deadline", "battles_ended_while_it_ran",
 						"update battles set ended_at = deadline_at + interval '1 second' where id = " + battle1),
+				arguments("solution that needs no time", "battles_reference_time_positive",
+						"update battles set reference_time_ms = 0"),
+				arguments("lead that is safe after the end", "battles_clinched_while_it_ran",
+						"update battles set clinched_at = deadline_at + interval '1 second' where id = " + battle1),
 				arguments("battle that is over without an end", "battles_over_has_end",
 						"update battles set status = 'VOID', ended_at = null where id = " + battle1),
 				// Submissions
@@ -226,6 +245,7 @@ class DatabaseRulesTest {
 				arguments("battles_status_known", BattleStatus.values()),
 				arguments("battles_difficulty_known", Difficulty.values()),
 				arguments("battle_participants_state_known", ParticipantState.values()),
+				arguments("xp_transactions_source_type_known", XpSource.values()),
 				arguments("battle_results_outcome_known", BattleOutcome.values()),
 				arguments("battle_results_end_reason_known", EndReason.values()),
 				arguments("submissions_status_known", SubmissionStatus.values()),

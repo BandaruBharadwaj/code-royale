@@ -71,6 +71,10 @@ public class Player extends Browser {
 		return post(BATTLES + id + "/surrender", null);
 	}
 
+	public MvcTestResult rematch(Object id) {
+		return post(BATTLES + id + "/rematch", null);
+	}
+
 	public MvcTestResult tryToSearch(String difficulty) {
 		return post(QUEUE, Map.of("difficulty", difficulty));
 	}

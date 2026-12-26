@@ -103,6 +103,8 @@ class LiveTest {
 
 		this.asha.surrender(lobby.get("id"));
 		assertThat(read(waitFor(bens, "COMPLETED"), "opponent.state")).isEqualTo("SURRENDERED");
+		assertThat(read(waitFor(bens, "COMPLETED"), "result.outcome")).isEqualTo("WIN");
+		assertThat(read(waitFor(ashas, "COMPLETED"), "result.outcome")).isEqualTo("LOSS");
 		assertThat(waitFor(bens, "COMPLETED")).containsOnlyKeys(json(this.ben.battle(lobby.get("id"))).keySet());
 	}
 

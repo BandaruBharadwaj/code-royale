@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import com.coderoyale.ApplicationTest;
 import com.coderoyale.Browser;
 import com.coderoyale.TestSandbox;
+import com.coderoyale.evaluation.service.SandboxReadyEvent;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.awaitility.Awaitility;
@@ -28,6 +29,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -57,6 +59,9 @@ class QuestionApiTest {
 	private TestSandbox sandbox;
 
 	@Autowired
+	private ApplicationEventPublisher events;
+
+	@Autowired
 	@Qualifier("requestMappingHandlerMapping")
 	private RequestMappingHandlerMapping endpoints;
 
@@ -75,13 +80,6 @@ class QuestionApiTest {
 				insert into user_roles select users.id, roles.id from users, roles
 				where users.username = 'Boss' and roles.name = 'ADMIN'""").update();
 		this.admin.refresh();
-		// The sandbox measures the first questions after the start
-		Awaitility.await()
-			.atMost(Duration.ofSeconds(60))
-			.until(() -> this.jdbc.sql("select count(*) from coding_questions where reference_time_ms is null")
-				.query(Long.class)
-				.single() == 0);
-		this.sandbox.reset();
 	}
 
 	@AfterEach
@@ -256,6 +254,43 @@ class QuestionApiTest {
 		assertThat(JsonPath.<String>read(Browser.text(result), "$.tests[1].answer")).isEqualTo("1");
 		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/publish", null))
 			.hasStatus(HttpStatus.CONFLICT);
+	}
+
+	/** The computer is sometimes busy, so a single time could be far from what is usual. */
+	@Test
+	void middleOfFiveMeasurementsCounts() {
+		Long id = create(draft("test-new"));
+		this.sandbox.setTimes("weightedSum", 1_600, 210, 190, 900, 230);
+
+		String result = Browser.text(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/verify", null));
+
+		assertThat(JsonPath.<Integer>read(result, "$.cpuMillis")).isEqualTo(230);
+		assertThat(this.admin.get(ADMIN + "/" + id)).bodyJson().extractingPath("$.referenceTimeMs").isEqualTo(230);
+	}
+
+	@Test
+	void unfinishedMeasurementDoesNotCount() {
+		Long id = create(draft("test-new"));
+		this.sandbox.failAfter(4);
+
+		assertThat(this.admin.send(HttpMethod.POST, ADMIN + "/" + id + "/verify", null))
+			.hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+		assertThat(this.admin.get(ADMIN + "/" + id)).bodyJson().extractingPath("$.referenceTimeMs").isNull();
+	}
+
+	@Test
+	void serverMeasuresQuestionsWithoutATimeAfterTheStart() {
+		Long id = create(draft("test-new"));
+		this.jdbc.sql("update coding_questions set status = 'PUBLISHED' where id = ?").param(id).update();
+		this.sandbox.setTimes("weightedSum", 1_600, 210, 190, 900, 230);
+
+		this.events.publishEvent(new SandboxReadyEvent());
+
+		Awaitility.await()
+			.atMost(Duration.ofSeconds(20))
+			.untilAsserted(() -> assertThat(this.admin.get(ADMIN + "/" + id)).bodyJson()
+				.extractingPath("$.referenceTimeMs")
+				.isEqualTo(230));
 	}
 
 	/** Otherwise players could get a version that nobody has checked. */

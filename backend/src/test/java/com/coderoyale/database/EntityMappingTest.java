@@ -113,7 +113,7 @@ class EntityMappingTest {
 		assertThat(foundPlayer.getUserId()).isEqualTo(asha.getId());
 		assertThat(foundPlayer.getState()).isEqualTo(ParticipantState.JOINED);
 		assertThat(foundPlayer.isActive()).isTrue();
-		assertThat(foundPlayer.getFinalScore()).isNull();
+		assertThat(foundPlayer.getScore()).isNull();
 		BattleResult foundResult = this.database.find(BattleResult.class, result.getId());
 		assertThat(foundResult.getOutcome()).isEqualTo(BattleOutcome.WIN);
 		assertThat(foundResult.getWinnerUserId()).isEqualTo(asha.getId());
@@ -126,7 +126,7 @@ class EntityMappingTest {
 		Long question = saveQuestion().getId();
 		Battle battle = Battle.againstRandomPlayer(Difficulty.EASY, NOW, NOW.plusSeconds(15));
 		battle.startCountdown(question, NOW.plusSeconds(5), NOW.plusSeconds(605));
-		battle.start();
+		battle.start(230);
 		battle.stop(NOW.plusSeconds(300));
 		battle.complete(NOW.plusSeconds(302));
 		this.database.persist(battle);

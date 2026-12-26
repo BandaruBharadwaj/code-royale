@@ -14,24 +14,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.function.Predicate;
 
-import com.coderoyale.ApplicationTest;
 import com.coderoyale.Browser;
 import com.coderoyale.Player;
-import com.coderoyale.TestClock;
-import com.coderoyale.TestSandbox;
-import com.coderoyale.battle.service.BattleTimer;
 import com.coderoyale.evaluation.service.SandboxReadyEvent;
 import com.coderoyale.submission.EchoQuestion;
 
 import org.awaitility.Awaitility;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,80 +32,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /** Asha and Ben play a battle, from the start to the end. */
-@ApplicationTest
-class BattleRoomTest {
-
-	private static final Duration COUNTDOWN = Duration.ofSeconds(5);
-
-	private static final Duration PAUSE = Duration.ofSeconds(10);
-
-	@Autowired
-	private MockMvcTester mvc;
-
-	@Autowired
-	private JdbcClient jdbc;
-
-	@Autowired
-	private TestClock clock;
-
-	@Autowired
-	private TestSandbox sandbox;
-
-	@Autowired
-	private BattleTimer timer;
+class BattleRoomTest extends BattleTest {
 
 	@Autowired
 	private ApplicationEventPublisher events;
-
-	private Player asha;
-
-	private Player ben;
-
-	private Object id;
-
-	@BeforeEach
-	void startCountdown() {
-		EchoQuestion.create(this.jdbc);
-		this.asha = new Player(this.mvc, "Asha");
-		this.ben = new Player(this.mvc, "Ben");
-		this.id = countdown(this.asha, this.ben);
-	}
-
-	/** Ten minutes with the question that these tests know. */
-	private Object countdown(Player first, Player second) {
-		Map<String, Object> lobby = first.challenge("EASY");
-		second.join(lobby.get("inviteCode"));
-		first.ready(lobby.get("id"));
-		second.ready(lobby.get("id"));
-		this.jdbc.sql("""
-				update battles set deadline_at = starts_at + interval '10 minutes',
-					question_id = (select id from coding_questions where slug = 'test-echo')
-				where id = ?::uuid""").param(lobby.get("id")).update();
-		return lobby.get("id");
-	}
-
-	@AfterEach
-	void cleanUp() {
-		this.sandbox.reset();
-		try {
-			Awaitility.await()
-				.atMost(Duration.ofSeconds(10))
-				.until(() -> count("select count(*) from submissions where status in ('QUEUED', 'RUNNING')") == 0);
-		}
-		finally {
-			// Always, so that one failure does not make all other tests fail too
-			this.jdbc.sql("delete from submissions").update();
-			this.jdbc.sql("delete from battles").update();
-			this.jdbc.sql("delete from users").update();
-			EchoQuestion.remove(this.jdbc);
-			this.clock.reset();
-		}
-	}
 
 	// ---- The start
 
@@ -305,6 +230,8 @@ class BattleRoomTest {
 			.extractingPath("$.detail")
 			.isEqualTo("You have used all 20 submissions of this battle.");
 		assertThat(this.ben.submit(this.id, WRONG)).hasStatus(HttpStatus.ACCEPTED);
+		waitFor(this.ben, (battle) -> isChecked(battle, "you"));
+		assertThat(status()).as("Ben can still win").isEqualTo("IN_PROGRESS");
 	}
 
 	@Test
@@ -424,29 +351,20 @@ class BattleRoomTest {
 	}
 
 	@Test
-	void battleEndsWhenBothHaveSolvedIt() {
+	void whoeverHasSolvedItIsFinished() {
 		start();
-		this.asha.submit(this.id, RIGHT);
+		this.sandbox.setTimes("slow", 300, 300, 300);
+		this.asha.submit(this.id, RIGHT + "// slow");
 		waitFor(this.asha, (battle) -> isChecked(battle, "you"));
-		assertThat(status()).as("Ben can still solve it").isEqualTo("IN_PROGRESS");
-
-		this.ben.submit(this.id, RIGHT);
-
-		Map<String, Object> over = waitFor(this.ben, (battle) -> battle.get("status").equals("COMPLETED"));
-		assertThat(time(over, "endedAt")).isBefore(time(over, "deadlineAt"));
-		assertPlayersAreFree();
-	}
-
-	@Test
-	void twoSolutionsOfOnePlayerAreNotEnough() {
-		start();
-		this.asha.submit(this.id, RIGHT);
-		waitFor(this.asha, (battle) -> isChecked(battle, "you"));
+		assertThat(status()).as("Ben can still win").isEqualTo("IN_PROGRESS");
 		this.clock.advance(PAUSE);
-		this.asha.submit(this.id, RIGHT + " ");
-		waitFor(this.asha, (battle) -> attempts(battle, "you").size() == 2 && isChecked(battle, "you"));
 
-		assertThat(status()).isEqualTo("IN_PROGRESS");
+		assertThat(this.asha.submit(this.id, RIGHT + "// fast")).hasStatus(HttpStatus.CONFLICT)
+			.bodyJson()
+			.extractingPath("$.detail")
+			.isEqualTo("You have solved this question, so you are finished.");
+		assertThat(this.asha.run(this.id, RIGHT)).as("trying is still allowed").hasStatusOk();
+		assertThat(this.ben.submit(this.id, RIGHT)).hasStatus(HttpStatus.ACCEPTED);
 	}
 
 	@Test
@@ -503,6 +421,30 @@ class BattleRoomTest {
 		assertPlayersAreFree();
 		this.sandbox.setBroken(false);
 		Awaitility.await().during(Duration.ofSeconds(1)).until(() -> status().equals("VOID"));
+	}
+
+	/** The sandbox was still busy with the code when the battle gave up. */
+	@ParameterizedTest
+	@ValueSource(booleans = { true, false })
+	void lateVerdictsChangeNothingAnyMore(boolean broken) {
+		start();
+		this.sandbox.close();
+		this.asha.submit(this.id, RIGHT);
+		Awaitility.await().until(() -> !this.sandbox.getPrograms().isEmpty());
+		this.clock.advance(Duration.ofMinutes(13));
+		this.timer.check();
+		assertThat(status()).isEqualTo("VOID");
+
+		this.sandbox.setBroken(broken);
+		this.sandbox.open();
+
+		Awaitility.await()
+			.during(Duration.ofSeconds(1))
+			.until(() -> json(this.ben.battle(this.id)), (battle) -> {
+				Map<String, Object> attempt = attempts(battle, "opponent").getFirst();
+				return battle.get("status").equals("VOID") && attempt.get("checked").equals(true)
+						&& attempt.get("testsPassed") == null;
+			});
 	}
 
 	@Test
@@ -685,34 +627,6 @@ class BattleRoomTest {
 
 	// ---- Helpers
 
-	private void start() {
-		this.clock.advance(COUNTDOWN);
-		this.timer.check();
-		assertThat(status()).isEqualTo("IN_PROGRESS");
-		this.sandbox.getPrograms().clear();
-	}
-
-	private String status() {
-		return this.jdbc.sql("select status from battles where id = ?::uuid")
-			.param(this.id)
-			.query(String.class)
-			.single();
-	}
-
-	private int revision() {
-		return (int) json(this.asha.battle(this.id)).get("revision");
-	}
-
-	private long count(String sql) {
-		return this.jdbc.sql(sql).query(Long.class).single();
-	}
-
-	private Map<String, Object> waitFor(Player player, Predicate<Map<String, Object>> condition) {
-		return Awaitility.await()
-			.atMost(Duration.ofSeconds(20))
-			.until(() -> json(player.battle(this.id)), condition);
-	}
-
 	/** Every failed try also runs our own solution, to see whether the sandbox works at all. */
 	private void waitForFailures(int number) {
 		Awaitility.await().atMost(Duration.ofSeconds(20)).until(() -> this.sandbox.getPrograms().size() >= 2 * number);
@@ -722,36 +636,6 @@ class BattleRoomTest {
 		assertThat(this.asha.current()).hasStatus(HttpStatus.NO_CONTENT);
 		assertThat(this.asha.tryToChallenge("EASY")).hasStatus(HttpStatus.CREATED);
 		assertThat(this.ben.tryToChallenge("EASY")).hasStatus(HttpStatus.CREATED);
-	}
-
-	/** Whether the last code of this player has a verdict. */
-	private static boolean isChecked(Map<String, Object> battle, String player) {
-		List<Map<String, Object>> attempts = attempts(battle, player);
-		return !attempts.isEmpty() && attempts.getLast().get("checked").equals(true);
-	}
-
-	@SuppressWarnings("unchecked")
-	private static List<Map<String, Object>> attempts(Map<String, Object> battle, String player) {
-		return (List<Map<String, Object>>) read(battle, player + ".attempts");
-	}
-
-	private static Instant time(Map<String, Object> battle, String name) {
-		return Instant.parse((String) battle.get(name));
-	}
-
-	private static <T> List<T> atTheSameMoment(List<Callable<T>> actions) throws Exception {
-		CyclicBarrier sameMoment = new CyclicBarrier(actions.size());
-		List<T> answers = new ArrayList<>();
-		try (ExecutorService threads = Executors.newFixedThreadPool(actions.size())) {
-			List<Future<T>> running = actions.stream().map((action) -> threads.submit(() -> {
-				sameMoment.await();
-				return action.call();
-			})).toList();
-			for (Future<T> answer : running) {
-				answers.add(answer.get());
-			}
-		}
-		return answers;
 	}
 
 }

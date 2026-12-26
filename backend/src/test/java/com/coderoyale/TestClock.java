@@ -17,6 +17,8 @@ public class TestClock extends Clock {
 
 	private volatile Duration perLook = Duration.ZERO;
 
+	private volatile Instant stoppedAt;
+
 	public synchronized void advance(Duration duration) {
 		this.ahead = this.ahead.plus(duration);
 	}
@@ -26,7 +28,13 @@ public class TestClock extends Clock {
 		this.perLook = duration;
 	}
 
+	/** From now on, only advance() moves the time, so that a test can expect exact points. */
+	public void stop() {
+		this.stoppedAt = Instant.now();
+	}
+
 	public void reset() {
+		this.stoppedAt = null;
 		this.ahead = Duration.ZERO;
 		this.perLook = Duration.ZERO;
 	}
@@ -36,7 +44,8 @@ public class TestClock extends Clock {
 		if (!this.perLook.isZero()) {
 			advance(this.perLook);
 		}
-		return Instant.now().plus(this.ahead).truncatedTo(ChronoUnit.MICROS);
+		Instant now = (this.stoppedAt != null) ? this.stoppedAt : Instant.now();
+		return now.plus(this.ahead).truncatedTo(ChronoUnit.MICROS);
 	}
 
 	@Override

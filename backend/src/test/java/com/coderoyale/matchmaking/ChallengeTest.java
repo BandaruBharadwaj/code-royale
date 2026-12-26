@@ -115,7 +115,8 @@ class ChallengeTest {
 		Map<String, Object> battle = json(this.ben.join(this.asha.challenge("EASY").get("inviteCode")));
 
 		assertThat(battle).containsOnlyKeys("id", "revision", "matchType", "status", "difficulty", "inviteCode",
-				"expiresAt", "startsAt", "deadlineAt", "endedAt", "serverTime", "question", "you", "opponent", "work");
+				"expiresAt", "startsAt", "deadlineAt", "clinchedAt", "endedAt", "serverTime", "question", "you",
+				"opponent", "work", "result", "rematchOffered");
 		for (String player : List.of("you", "opponent")) {
 			assertThat(battle).extractingByKey(player)
 				.asInstanceOf(InstanceOfAssertFactories.map(String.class, Object.class))
