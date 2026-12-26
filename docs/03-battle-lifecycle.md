@@ -154,7 +154,7 @@ at the same moment, there is still only one lobby.
 | Channel | Carries | Who may subscribe |
 |---|---|---|
 | `/user/queue/battles` | Your battle, exactly as you may see it, after every change | The signed-in player only |
-| `/user/queue/notifications` | Achievements, challenges (Phase 10) | The signed-in player only |
+| `/user/queue/notifications` | Your list of notifications, after every change | The signed-in player only |
 
 **There is only one kind of message: the whole battle.** Our first plan had seven kinds, such as "started"
 or "opponent submitted". A browser that misses one of them would show something wrong. Now every message

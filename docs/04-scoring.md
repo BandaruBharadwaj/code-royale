@@ -113,8 +113,8 @@ moment longer.
 |---|---|---|
 | Shows | Learning and effort | Current battle strength |
 | Goes down? | Never | Yes, after losses |
-| Earned by | Battles, practice, missions, streaks | 1v1 battles only |
-| Used for | Rank title, level, unlocks | Matchmaking, seasonal leaderboard |
+| Earned by | Battles, practice, daily streak, achievements | 1v1 battles only |
+| Used for | Level, rank, coins, ranking of the month | Matchmaking, ranking by rating |
 
 A weaker player who practises daily can still reach Legend.
 
@@ -128,13 +128,11 @@ One battle changes it by at most 32 points, and one player gains what the other 
 | 1200 | 1000 | +8 | −8 | −24 |
 
 **Only the first 3 battles within 24 hours against the same person count.** All others are
-for fun: they change neither rating nor XP nor the number of wins. Otherwise two friends
-could trade wins all day.
+for fun: they change neither the rating nor the number of wins, and winning them brings no XP.
+Otherwise two friends could trade wins all day. Only the daily bonus and achievements for
+solving questions are still possible, because the player has really solved something.
 
-### Starting reward table
-
-The rewards for battles work since Phase 9. Practice and the ranks follow in Phase 10,
-which may also balance the numbers.
+### What brings XP
 
 | Event | XP |
 |---|---|
@@ -143,9 +141,24 @@ which may also balance the numbers.
 | Loss, but solved correctly | 60 × difficulty |
 | Loss, some tests passed | 25 × difficulty |
 | Draw or loss without a single passed test | 0 |
-| First solve of a practice question | 40 × difficulty |
+| First solution of a question in practice | 40 × difficulty |
+| First solution of the day, in practice or in a battle | 10 × days in a row, at most 50 |
+| Achievement | See below, each one once |
 
 Results are rounded down, so a loss with some tests in a Medium battle is worth 37 XP.
+
+**Every reward is given once.** Each one is a line in a ledger with its source: this battle, this
+question, this day or this achievement. The database refuses a second line for the same source. The
+line is saved together with the verdict or the result it belongs to, so there is never one without
+the other.
+
+A question that was solved in a battle before still brings its XP for practice, because the player
+has to write it again without the clock.
+
+### Levels and ranks
+
+Level 2 begins at 100 XP, and every level needs 100 XP more than the one before: 100, 300, 600,
+1,000, 1,500 and so on. There is no highest level. Levels come often, ranks are rare:
 
 | Rank | Total XP |
 |---|---|
@@ -155,6 +168,70 @@ Results are rounded down, so a loss with some tests in a Medium battle is worth 
 | Code Master | 15,000 |
 | Legend | 40,000 |
 
+XP never go down, so nobody ever loses a level or a rank.
+
+### The daily streak
+
+A day counts when the player sends code that passes all tests, in practice or in a battle. What
+matters is when the code arrived, not when the sandbox had time to check it. Solving an old
+question again counts too, as long as the code is not exactly the same as before.
+
+- Days begin at midnight UTC for everybody, which is 5:30 in the morning in India. One rule for all
+  is easier to trust than the clock of each browser, which a player could change. The website shows
+  the time on the player's own clock.
+- The streak ends when a whole day passes without a solution. The best one is kept.
+
+### Coins and avatars
+
+Every 10 XP bring one coin. Buying something never costs XP. Coins cannot be bought with money and
+only change how a player looks, never the chances in a battle.
+
+| Avatar | Coins |
+|---|---|
+| Bolt, Crown, Shield, Flame, Star, Gem | Free |
+| Ghost | 25 |
+| Rocket | 50 |
+| Planet | 75 |
+| Robot | 100 |
+| Castle | 150 |
+| Dragon | 250 |
+
+### Achievements
+
+| Achievement | Goal | XP |
+|---|---|---|
+| First light | Solve your first question | 25 |
+| Warmed up | Solve 5 different questions | 50 |
+| Problem solver | Solve 10 different questions | 150 |
+| All-rounder | Solve questions from 5 different topics | 100 |
+| No fear | Solve a hard question | 100 |
+| Never give up | Solve a question after 5 or more wrong submissions for it | 75 |
+| Good habit | Solve a question on 3 days in a row | 50 |
+| One full week | Solve a question on 7 days in a row | 150 |
+| Unstoppable | Solve a question on 30 days in a row | 500 |
+| Into the arena | Finish your first battle | 25 |
+| First victory | Win a battle | 50 |
+| Contender | Win 10 battles | 200 |
+| Champion | Win 50 battles | 500 |
+| Flawless | Win a battle by solving the question at the first try | 100 |
+| Giant slayer | Beat somebody whose rating is at least 100 points higher | 150 |
+| Rising star | Reach a rating of 1200 | 200 |
+
+Half of them need no victory, because learning counts as much as winning. The server checks them
+whenever a question is solved or a battle ends. Battles for fun do not count as battles or wins.
+
+### Leaderboards
+
+| Ranking | Points | Who is in it |
+|---|---|---|
+| This month | XP earned in the month (UTC). Everybody starts again at 0 | Whoever has earned XP |
+| Rating | The arena rating | Whoever has finished a battle that counted |
+| All time | All XP | Whoever has XP |
+
+The best 50 are shown, and always your own place. Equal points share a place. Earlier months can still
+be opened. The ranking of a month is calculated from the ledger each time, so it cannot disagree
+with the XP.
+
 ## Protection against cheating
 
 | Trick | Defence |
@@ -163,6 +240,9 @@ Results are rounded down, so a loss with some tests in a Medium battle is worth 
 | Replaying the finish request | There is none. The server finishes battles itself |
 | Sending more code after solving it, to improve the time | Whoever has solved the question is finished |
 | Claiming a reward twice | Unique constraint on the reward ledger |
+| Spending the same coins twice | The player's row is locked while buying, and a constraint forbids spending more than was earned |
+| Moving the own clock to keep a streak | Only the clock of the server counts |
+| Solving the same question again and again | It brings XP once. Later it only counts for the day |
 | Two friends trading wins | Rewards only for the first 3 battles within 24 hours against the same person |
 | Hard-coding public answers | Hidden tests carry 80% of the correctness points |
 | Printing hidden inputs | After **Submit**, nothing that the program printed or returned is shown |

@@ -155,7 +155,18 @@ earned.
   battle always shows its current state.
 - If the opponent wants to play again, the button **Rematch** changes to **Accept the rematch**.
 - A battle that did not count says why, instead of showing a rating that has not changed.
-- Unlocked achievements (Phase 10) and the topic to study (Phase 11) will follow here.
+- Below the XP, a list explains where they come from: battle, daily bonus, achievements, a new level or rank. It is
+  left out if the battle is the only source.
+- The topic to study (Phase 11) will follow here.
+
+## Rewards
+
+- **The bell** in the header counts unread notifications. A click shows them and marks them as read.
+- **New rewards and rematch offers appear at the lower left** for 9 seconds, or longer under the mouse. There they never
+  cover the editor or the buttons. On phones they appear at the top.
+- **During a battle there are no messages at all.** The result page shows everything afterwards.
+- XP, coins, ranks and achievements are gold. Your own line in a ranking is blue, like everything that is you.
+- Ranks are stripes on a shield: one for a Rookie Coder, five for a Legend.
 
 ## Motion
 
@@ -165,7 +176,8 @@ earned.
 | Countdown | 3, 2, 1, then the question panel opens |
 | Tests judged | Test tiles turn over one after another |
 | Result | The bars of both players grow outwards to their length |
-| Rank reached | Full-screen badge that can be skipped |
+| Rank reached | Full-screen badge that can be skipped. After a battle it waits for the result page |
+| Leaderboard | The lines appear one after another |
 
 Everything ends within a second or can be skipped. If the device asks for reduced motion,
 effects become simple fades.

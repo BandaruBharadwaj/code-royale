@@ -1,6 +1,6 @@
 # Project status
 
-**Current phase:** 9, scoring and results. Finished, waiting for approval. This completes the MVP.
+**Current phase:** 10, XP, ranks, achievements and leaderboards. Finished, waiting for approval.
 **Last updated:** 26 December 2026
 
 | Phase | Status |
@@ -13,11 +13,80 @@
 | 6. Judge0 evaluation | Approved on 25 December 2026 |
 | 7. Matchmaking and lobby | Approved on 26 December 2026 |
 | 8. Live 1v1 battles | Approved on 26 December 2026 |
-| 9. Scoring and results (**MVP complete**) | **Done, waiting for approval** |
-| 10. XP, ranks, achievements, leaderboards | Not started |
+| 9. Scoring and results (**MVP complete**) | Approved on 26 December 2026 |
+| 10. XP, ranks, achievements, leaderboards | **Done, waiting for approval** |
 | 11. Learning missions and other modes | Not started |
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
+
+## Phase 10
+
+| Part | State |
+|---|---|
+| **XP for practice**, once for every question, also for those that were solved before this phase | Done, tested |
+| **Levels and five ranks**, from Rookie Coder to Legend | Done, tested |
+| **Daily streak** with a bonus that grows up to the fifth day | Done, tested |
+| **16 achievements**, for learning as well as for winning | Done, tested |
+| **Coins and six more avatars** that can be bought with them | Done, tested |
+| **Three leaderboards:** this month and earlier months, rating, all time | Done, tested |
+| **Notifications** for rewards and rematches, live in every tab and saved for later | Done, tested |
+
+**Repeating an event never pays twice.** That was the goal of this phase. The rules are in
+[docs/04-scoring.md](docs/04-scoring.md).
+
+### Tested
+
+- **Real practice and real battles** against the real server and the real sandbox: a script solved 12
+  questions and played 4 battles. It has its own copy of all reward rules, written from the document and not
+  from the code. After every step it compared XP, level, rank, streak, coins, achievements and notifications.
+  All 128 comparisons were right.
+- **Against the running server as a dishonest player:** 56 checks. Many solutions, purchases and rematches
+  in the same moment, forged XP and coins, 12 invented requests for rewards, somebody else's notifications, and
+  impossible months. Nobody got anything twice, and nobody got anything they had not earned.
+- **In a real browser:** three practice questions, a new rank, a battle against a scripted opponent, their
+  offer for a rematch, the leaderboards of the month and by rating, and an avatar that was bought and worn.
+  Windows 320, 375, 768, 1000 and 1366 pixels wide.
+- **How fast are the leaderboards?** With 20,000 players and 800,000 rewards in the database, 220,000 of them
+  in this month, the slowest ranking needs 0.11 seconds and the others 0.03. They are calculated anew for
+  every visitor, so they are never out of date.
+- **Updating:** the new version updated a copy of the real development database, which was still in the state
+  of Phase 7. The practice, the battles and the attacks above then ran on this copy. An automated test
+  updates a database from Phase 9 with solved practice questions and checks that their XP are right.
+- Backend: 915 automated tests. Website: 186 automated tests and the code check (oxlint).
+- **Do the tests notice mistakes?** 45 faults were built into copies of the backend and 27 into copies of
+  the website. The tests found all but one: nothing checked that the second player of a battle can also
+  earn "Giant slayer". Now a test does.
+
+### Found and fixed while testing
+
+- **On phones, the list of notifications was cut off** on the left side, and the menu at the top needed three
+  lines without showing your name completely. Both are now made for small windows.
+- After saving the profile, reloading the page opened the form again.
+- After buying an avatar, keyboard users lost their place on the page.
+- Whoever had to sign in first lost the choice in the address, for example the ranking by rating.
+- The offer of a rematch had the gold edge that belongs to rewards.
+- The start page still announced the leaderboards.
+- When the computer was very busy, a few backend tests failed sometimes, for example the one with 20 players who
+  click on everything at once. The server gives up after 5 seconds without a free connection to the database. A
+  recording of all connections showed that they were slow and never blocked each other. So the tests are now
+  more patient, and their simple sandbox counts computing time like the real one. The server did not change.
+
+### Known limits
+
+- **Days and months end at midnight in UTC** for everybody. In India that is 5:30 in the morning. The website
+  shows the time on your own clock.
+- **A streak cannot be repaired.** One missed day ends it.
+- Somebody with several accounts can still collect XP by losing against themselves. Three battles a day count
+  for each pair.
+- Notifications are deleted after 30 days, and the list shows the newest 30.
+- One player can have 10 live connections. In an 11th tab, everything works, but news appear only after
+  a reload.
+
+### To handle later
+
+- **Phase 11:** missions bring XP through `RewardService` with a source of their own, so that the database
+  refuses the same mission twice.
+- **Phase 13:** measure the leaderboards again on the real server.
 
 ## Phase 9
 
@@ -76,14 +145,10 @@
 - **After the update, all questions are measured again** when the backend starts. That takes a few minutes.
   Until then, correct code gets all points for efficiency.
 - Somebody with several accounts can still win against themselves. Three battles a day count for each pair.
-- An offer for a rematch is only visible on the result page. Notifications follow in Phase 10.
 - Battles from Phase 8 have no result. The page says so.
 
 ### To handle later
 
-- **Phase 10:** ranks, levels, achievements, leaderboards and notifications. XP for solving a practice
-  question for the first time. Every reward goes through `BattleXp` or a neighbour of it, and the database
-  refuses the same reward twice.
 - **Phase 13:** look for pairs of accounts that only play against each other.
 
 ## Phase 8

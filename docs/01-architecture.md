@@ -58,7 +58,7 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | Module | Owns | Phase |
 |---|---|---|
 | `auth` | Login, registration, JWT, refresh tokens | 4 |
-| `user` | Accounts, roles, profiles, avatars, statistics | 4 |
+| `user` | Accounts, roles, profiles, statistics, levels, ranks, coins and avatars | 4, 10 |
 | `question` | Questions, test cases, starter code | 5 |
 | `evaluation` | Judge0 client, waiting line, comparing answers, checking our own solutions | 6 |
 | `submission` | Run and Submit, saving submissions, rate limits, results | 6 |
@@ -66,11 +66,11 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `battle` | Lobby, ready check, timers, choosing the question, the battle itself | 7, 8 |
 | `live` | WebSocket connections: who may connect, listen and for how long | 8 |
 | `scoring` | Score formula, early end, Elo rating. Only calculates and knows no database | 9 |
-| `gamification` | XP for battles. Ranks, coins, achievements and streaks follow | 9, 10 |
-| `leaderboard` | Rankings and seasons | 10 |
+| `gamification` | Who gets which reward: XP, daily bonus, achievements | 9, 10 |
+| `leaderboard` | Rankings of the month, by rating and of all time. Has no tables of its own | 10 |
 | `learning` | Worlds, missions, quizzes | 11 |
 | `hints` | Hints and explanations | 12 |
-| `notification` | In-app notifications | 10 |
+| `notification` | The list behind the bell, and sending it to open pages | 10 |
 | `admin` | Moderation of players. Questions are managed inside `question` | Later |
 
 **Boundary rule:** a module may call another module's *service*, never its *repository*.
@@ -78,9 +78,11 @@ An automated test (`ModuleBoundariesTest`) fails the build if this rule is broke
 
 **Events between modules:** a module can announce that something has happened without knowing who is
 interested. The first event of this kind is `ReadyCheckFailedEvent`: `battle` reports who was ready, and
-`matchmaking` puts them back into the line. Achievements and leaderboards will listen in the same way.
-Rating and XP of a battle are different: the result page shows them at once, and they must be saved together
-with the winner. So `BattleReferee` calls `user` and `gamification` directly.
+`matchmaking` puts them back into the line. In the same way, `submission` reports with `PracticeSolvedEvent` that
+a question is solved, and `gamification` gives the rewards. It listens inside the same transaction, so the
+verdict and its rewards are saved together or not at all.
+Rating and rewards of a battle are different: the result page shows them at once, and the achievements need
+the new rating. So `BattleReferee` calls `user` and `gamification` directly.
 
 ## Key decisions
 
@@ -106,6 +108,11 @@ with the winner. So `BattleReferee` calls `user` and `gamification` directly.
 | 18 | **The winner, the ratings and the XP are saved in one transaction** | Either all of it is saved or nothing. Unique constraints in the database refuse a second result and a second reward, even if our code were wrong. |
 | 19 | **The end of a battle is calculated, not searched** | After every verdict, the server knows the exact moment from which nobody can catch up. So both players can see it on the clock. |
 | 20 | **The result is part of the battle**, without an address of its own | It arrives over the live connection like every other change, and the page needs no extra request. |
+| 21 | **One ledger for all rewards** | Battles, practice, daily bonus and achievements are lines in `xp_transactions`. One unique constraint protects all of them against being given twice, and the line of an achievement also says that it is unlocked. |
+| 22 | **Coins are calculated: XP ÷ 10 minus what was spent** | A second ledger could disagree with the first one. This way, no coin can appear or get lost. |
+| 23 | **The ranking of a month is calculated from the ledger** | No monthly job that could fail, no copies that could be wrong, and old months stay as they were. |
+| 24 | **Achievements are written in Java, not in a table** | Each one is a rule, and rules need tests. A new one needs one line of code and no migration. |
+| 25 | **The website never asks for a reward** | There is no such request, so nobody can repeat or forge one. |
 
 ## How signing in works
 

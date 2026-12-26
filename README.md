@@ -4,11 +4,12 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 9, scores and winner.** You can practise with 12 Java questions, challenge a friend
+> **Current state: Phase 10, ranks and rewards.** You can practise with 12 Java questions, challenge a friend
 > with a link or look for a random opponent, and play a whole battle: same question, same clock, and you see
-> live how many tests your opponent has passed. At the end, the server decides who has won, shows where the
-> points come from, and changes rating and XP. **Still missing:** ranks, achievements and leaderboards follow
-> in Phase 10.
+> live how many tests your opponent has passed. At the end, the server decides who has won and shows where the
+> points come from. Practice and battles bring XP, five ranks, 16 achievements, a daily streak and coins for
+> new avatars, and three leaderboards compare all players. **Still missing:** learning missions follow in
+> Phase 11, hints and explanations in Phase 12.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
@@ -69,8 +70,15 @@ at any time: the clock goes on, and your code is kept in the browser.
 The battle ends when the time is over, when somebody surrenders, or as soon as nobody can catch up any more.
 Fast and correct code can end it at once. Then both windows show the result: the winner, the points for
 correctness, time and efficiency, and what changed in rating and XP. With **Rematch** in both windows, the same
-two players meet again. Only the first 3 battles within 24 hours against the same person change rating and XP.
-The points are explained in [Scoring](docs/04-scoring.md).
+two players meet again. Only the first 3 battles within 24 hours against the same person change rating and
+bring XP for the battle. The points are explained in [Scoring](docs/04-scoring.md).
+
+### Collect XP and climb
+
+The first solution of every practice question brings XP, and so does the first solution of each day. The
+bell at the top tells you what you got, also while you are on another page. **Level** at the top opens your
+achievements, **Leaderboard** shows the best of this month, by rating and of all time, and in your profile you
+can spend your coins on avatars. All rules are in [Scoring](docs/04-scoring.md).
 
 The link starts with `localhost`, so it only works on your own computer. Friends on other computers can
 play after the release in Phase 13.
@@ -90,7 +98,7 @@ Use Chrome, Edge or Firefox. Safari does not keep the sign-in cookie without HTT
 
 Docker Desktop must be open. The backend tests create their own empty databases and remove them
 afterwards, so your data is safe. The tests with hostile programs need the sandbox and are skipped
-while it is not running.
+while it is not running. They measure real time, so nothing else that is heavy should run next to them.
 
 ```powershell
 .\scripts\backend.cmd test

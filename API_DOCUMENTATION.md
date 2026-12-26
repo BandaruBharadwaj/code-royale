@@ -71,7 +71,7 @@ Outside `/api/v1` there is also `GET /actuator/health` for monitoring. It answer
 | POST | `/auth/login` | Get an access token and refresh cookie | **Working** |
 | POST | `/auth/refresh` | Get a new access token with the cookie | **Working** |
 | POST | `/auth/logout` | Cancel the refresh token of this browser | **Working** |
-| GET | `/users/me` | Own profile. Statistics follow in Phase 10 | **Working** |
+| GET | `/users/me` | Own profile | **Working** |
 | PATCH | `/users/me` | Change display name, bio, avatar | **Working** |
 | GET | `/players/{username}` | Public profile, without the email address | **Working** |
 
@@ -130,7 +130,7 @@ PATCH /api/v1/users/me
 |---|---|
 | `displayName` | 1 to 40 characters with at least one letter or digit |
 | `bio` | At most 300 characters, line breaks allowed |
-| `avatarKey` | `bolt`, `crown`, `shield`, `flame`, `star` or `gem` |
+| `avatarKey` | `bolt`, `crown`, `shield`, `flame`, `star`, `gem`, or one that you have bought, see [Avatars](#example-buy-an-avatar) |
 
 #### Example: read a public profile
 
@@ -147,9 +147,15 @@ PATCH /api/v1/users/me
   "wins": 3,
   "losses": 1,
   "draws": 0,
-  "xp": 475
+  "xp": 1475,
+  "level": 5,
+  "rank": "APPRENTICE",
+  "bestStreak": 4
 }
 ```
+
+`rank` is `ROOKIE_CODER`, `APPRENTICE`, `HACKER`, `CODE_MASTER` or `LEGEND`. `bestStreak` is the longest row of
+days with a solved question. See [Scoring](docs/04-scoring.md#levels-and-ranks).
 
 ### Questions and submissions (Phases 5 and 6)
 
@@ -472,7 +478,16 @@ When the battle is `COMPLETED`, its `result` shows who won and why:
     "total": 617, "correctness": 617, "time": 0, "efficiency": 0,
     "ratingBefore": 1102, "ratingAfter": 1085
   },
-  "xp": 150
+  "reward": {
+    "xp": 260,
+    "lines": [
+      { "source": "BATTLE", "name": null, "xp": 150 },
+      { "source": "DAILY", "name": null, "xp": 10 },
+      { "source": "ACHIEVEMENT", "name": "Flawless", "xp": 100 }
+    ],
+    "newLevel": 5,
+    "newRank": "APPRENTICE"
+  }
 }
 ```
 
@@ -480,8 +495,10 @@ When the battle is `COMPLETED`, its `result` shows who won and why:
 |---|---|
 | `outcome` | `WIN`, `DRAW` or `LOSS`, always from your side |
 | `endReason` | `CLINCHED` (nobody could catch up any more), `DEADLINE` or `SURRENDER` |
-| `ratingBefore`, `ratingAfter` | Both are empty if the battle did not count, because the same two players had already played 3 battles within 24 hours. Then `xp` is 0 too |
-| `xp` | What you have earned with this battle |
+| `ratingBefore`, `ratingAfter` | Both are empty if the battle did not count, because the same two players had already played 3 battles within 24 hours. Then there is no `BATTLE` line either |
+| `reward` | What you have earned with this battle. Only you see it |
+| `reward.lines` | Every part of it. `source` is `BATTLE`, `DAILY` (the first solution of the day) or `ACHIEVEMENT` |
+| `newLevel`, `newRank` | Empty if they are still the same |
 
 Battles from Phase 8 have no `result`, because there were no points yet.
 
@@ -497,13 +514,124 @@ battle is true.
 | Difficulty | The same as before |
 | Everything else | Like a friend challenge: 10 per minute, one battle at a time, open for 10 minutes |
 
-### Progress and learning (Phases 10 to 12)
+### Progress and rewards (Phase 10)
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
-| GET | `/leaderboards` | Global or seasonal ranking | Planned |
-| GET | `/achievements` | All achievements and own progress | Planned |
-| GET | `/notifications` | Own notifications | Planned |
+| GET | `/users/me/progress` | XP, level, rank, coins and daily streak | **Working** |
+| GET | `/users/me/avatars` | Coins, and all avatars with their prices | **Working** |
+| POST | `/users/me/avatars/{key}` | Buy an avatar | **Working** |
+| GET | `/practice/solved` | The slugs of the questions that you have solved in practice | **Working** |
+| GET | `/achievements` | All achievements and own progress | **Working** |
+| GET | `/players/{username}/achievements` | What a player has unlocked, the newest first | **Working** |
+| GET | `/leaderboards` | A ranking and your own place in it | **Working** |
+| GET | `/notifications` | Your 30 newest notifications | **Working** |
+| POST | `/notifications/read` | Mark notifications as read | **Working** |
+
+There is no request that asks for a reward. The server gives rewards by itself when a question is solved or a
+battle ends. The rules are in [Scoring](docs/04-scoring.md#what-brings-xp).
+
+#### Example: your progress
+
+```json
+{
+  "progress": {
+    "xp": 1240,
+    "level": 5, "levelStartsAt": 1000, "nextLevelAt": 1500,
+    "rank": "APPRENTICE", "nextRank": "HACKER", "nextRankAt": 5000
+  },
+  "coins": 74,
+  "streak": { "days": 4, "best": 9, "countedToday": false, "dayEndsAt": "2026-12-27T00:00:00Z" }
+}
+```
+
+`nextRank` and `nextRankAt` are empty for legends. While `countedToday` is false, the player has time until
+`dayEndsAt` to keep the streak.
+
+#### Example: buy an avatar
+
+`POST /users/me/avatars/ghost` needs no body. It answers like `GET /users/me/avatars`, with the new number of
+coins:
+
+```json
+{ "coins": 49, "avatars": [ { "key": "bolt", "price": 0, "owned": true }, { "key": "ghost", "price": 25, "owned": true } ] }
+```
+
+| Rule | Value |
+|---|---|
+| Not enough coins | 409. The message says how many are missing |
+| Unknown avatar | 404 |
+| Bought before, or free | 200, and it costs nothing |
+| To wear it | `PATCH /users/me` with its `avatarKey` |
+
+#### Example: achievements
+
+```json
+[
+  {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5, "progress": 3, "xp": 50,
+    "unlockedAt": null
+  }
+]
+```
+
+#### Example: a leaderboard
+
+`GET /leaderboards?board=MONTH&month=2026-12`
+
+```json
+{
+  "board": "MONTH",
+  "season": {
+    "month": "2026-12", "endsAt": "2027-01-01T00:00:00Z", "isOver": false,
+    "previous": "2026-11", "next": null
+  },
+  "players": [
+    { "place": 1, "username": "Chen", "displayName": "Chen", "avatarKey": "bolt", "level": 7, "rank": "APPRENTICE", "points": 1200 }
+  ],
+  "you": { "place": 53, "username": "Asha", "displayName": "Asha R.", "avatarKey": "gem", "level": 5, "rank": "APPRENTICE", "points": 310 }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `board` | `MONTH` (XP of one month, also without this parameter), `RATING` or `XP` (all time) |
+| `month` | Only for `MONTH`. Without it, the current one. A month without a ranking answers 404 |
+| `season` | Only for `MONTH`. `previous` and `next` are the months that can be opened |
+| `players` | The best 50. Equal points share a place |
+| `you` | Your own line, also when you are among the best. Empty if you have no points in this ranking |
+
+#### Example: notifications
+
+```json
+{
+  "unread": 1,
+  "items": [
+    {
+      "id": 812, "type": "REMATCH", "read": false, "createdAt": "2026-12-26T10:12:04.120Z",
+      "payload": { "battleId": "0f2c6a57-6a0e-4a53-9f0e-0d9d5a1f3c11", "name": "Ben" }
+    }
+  ],
+  "serverTime": "2026-12-26T10:12:05.007Z"
+}
+```
+
+| `type` | `payload` |
+|---|---|
+| `REWARD` | `reward`, in the same form as in the [result of a battle](#example-the-result). In practice, `battleId` is empty and the line `PRACTICE` has the name of the question |
+| `REMATCH` | The battle whose page has the button **Accept the rematch**, and the name of the opponent. It disappears when the offer is accepted or over |
+
+`POST /notifications/read` with `{ "upTo": 812 }` marks this one and all older ones as read, and answers with the
+new list. Newer ones stay unread, so nothing that arrives at the same moment is missed. Notifications are kept for
+30 days.
+
+### Learning and hints (Phases 11 and 12)
+
+| Method | Path | Purpose | Status |
+|---|---|---|---|
 | GET | `/learning/worlds` | Worlds with own progress | Planned |
 | POST | `/learning/missions/{id}/complete` | Send answers for checking | Planned |
 | POST | `/hints/explain` | Explain an own failed submission | Planned |
@@ -571,10 +699,14 @@ through the endpoints above.
 
 1. Open the connection. Only pages from the website's own address may do that.
 2. Send `CONNECT` with the header `Authorization: Bearer <access token>` within 10 seconds.
-3. Subscribe to `/user/queue/battles`. It is the only channel.
+3. Subscribe to one or both channels. There are no others:
 
-After every change, both players get a message. It contains the whole battle in the same form as
-`GET /battles/{id}`, exactly as that player may see it. After a lost connection, ask `GET /battles/{id}` once.
+| Channel | Message |
+|---|---|
+| `/user/queue/battles` | After every change, both players get the whole battle in the same form as `GET /battles/{id}`, exactly as that player may see it |
+| `/user/queue/notifications` | After every change, the player gets the whole list in the same form as `GET /notifications` |
+
+After a lost connection, ask both addresses once.
 
 | The server closes with | Meaning |
 |---|---|

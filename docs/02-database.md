@@ -151,16 +151,13 @@ means: a user plays in many battles, once in each.
 
 ## Diagram B: progress, rewards and learning
 
-These tables follow with the phase that needs them. `XP_TRANSACTIONS` exists since Phase 9. So does
-`USER_STATISTICS`, but still without coins and streaks.
+The three `LEARNING` tables follow in Phase 11. All others exist.
 
 ```mermaid
 erDiagram
     USERS ||--|| USER_STATISTICS : has
     USERS ||--o{ XP_TRANSACTIONS : earns
-    USERS ||--o{ COIN_TRANSACTIONS : "earns and spends"
-    USERS ||--o{ USER_ACHIEVEMENTS : unlocks
-    ACHIEVEMENTS ||--o{ USER_ACHIEVEMENTS : "unlocked as"
+    USERS ||--o{ BOUGHT_AVATARS : buys
     LEARNING_WORLDS ||--|{ LEARNING_MISSIONS : contains
     LEARNING_MISSIONS ||--o{ MISSION_PROGRESS : "tracked by"
     USERS ||--o{ MISSION_PROGRESS : makes
@@ -170,14 +167,14 @@ erDiagram
     USER_STATISTICS {
         bigint user_id PK, FK
         int xp_total
-        int coin_balance
+        int coins_spent
         int rating
         int wins
         int losses
         int draws
-        int current_streak_days
+        int streak_days
         int best_streak_days
-        date last_active_date
+        date last_solved_on
     }
     XP_TRANSACTIONS {
         bigint id PK
@@ -185,27 +182,15 @@ erDiagram
         int amount
         varchar source_type
         varchar source_id
+        varchar event_id
         timestamptz created_at
     }
-    COIN_TRANSACTIONS {
+    BOUGHT_AVATARS {
         bigint id PK
         bigint user_id FK
-        int amount
-        varchar source_type
-        varchar source_id
-        timestamptz created_at
-    }
-    ACHIEVEMENTS {
-        bigint id PK
-        varchar code UK
-        varchar name
-        jsonb rule
-        int xp_reward
-    }
-    USER_ACHIEVEMENTS {
-        bigint user_id PK, FK
-        bigint achievement_id PK, FK
-        timestamptz unlocked_at
+        varchar avatar_key
+        int price
+        timestamptz bought_at
     }
     LEARNING_WORLDS {
         bigint id PK
@@ -235,6 +220,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         varchar type
+        varchar source_id
         jsonb payload
         timestamptz read_at
         timestamptz created_at
@@ -249,7 +235,7 @@ hold even then, because PostgreSQL refuses the second row.
 | Rule | Constraint | Prevents |
 |---|---|---|
 | One result per battle | `UNIQUE (battle_id)` on `battle_results` | A battle being decided twice |
-| One reward per source | `UNIQUE (user_id, source_type, source_id)` on `xp_transactions`, later also on `coin_transactions` | Duplicate XP and coins |
+| One reward per source | `UNIQUE (user_id, source_type, source_id)` on `xp_transactions` | Duplicate XP, for battles, practice, days and achievements |
 | XP only goes up | `amount` is above 0 on `xp_transactions` | A reward that takes something away |
 | A rating change is complete | `rating_before` and `rating_after` are both filled or both empty | A battle that counts only halfway |
 | An early end lies inside the battle | `clinched_at` lies between start and deadline | A battle that is decided before it began |
@@ -258,7 +244,10 @@ hold even then, because PostgreSQL refuses the second row.
 | Waiting has an end | `expires_at` is required for lobbies and ready checks | A lobby that stays open for ever |
 | One row per retry | `UNIQUE (user_id, idempotency_key)` on `submissions` | Double-clicks counting twice |
 | One verdict per test | `UNIQUE (submission_id, test_case_id)` on `submission_results` | Inflated pass counts |
-| An achievement unlocks once | Primary key on `user_achievements` | Repeated badge rewards |
+| Nobody spends more than they have | `coins_spent` is at most `xp_total` ÷ 10 | Two purchases with the same coins |
+| An avatar is bought once | `UNIQUE (user_id, avatar_key)` on `bought_avatars` | Paying twice for the same thing |
+| A streak is possible | `streak_days` is never above `best_streak_days`, and needs a last day | Numbers that contradict each other |
+| One notification per event | `UNIQUE (user_id, type, source_id)` on `notifications` | The same news twice |
 | A winner has played | `(battle_id, winner_user_id)` must exist in `battle_participants` | A stranger winning a battle |
 | You submit for yourself | `(participant_id, user_id)` must exist in `battle_participants` | Sending code in the opponent's name |
 | Bonus only for correct code | Time and efficiency points must be 0 below 800 correctness points | A fast wrong answer beating a correct one |
@@ -269,8 +258,7 @@ hold even then, because PostgreSQL refuses the second row.
 | Hidden tests stay out of messages | `compiler_message` only together with `COMPILE_ERROR` | Saving what a program printed, which could be a hidden test |
 | Names are unique in any spelling | Unique on `lower(email)` and `lower(username)` | "Asha" and "asha" as two players |
 
-The rules for coins and achievements arrive with their tables in Phase 10. All others are in place, and
-`DatabaseRulesTest` tries to break each one.
+All of them are in place, and `DatabaseRulesTest` tries to break each one.
 
 ## Design notes
 
@@ -286,6 +274,13 @@ The rules for coins and achievements arrive with their tables in Phase 10. All o
   while that would only happen after the deadline. Every verdict calculates it again.
 - **`battles.reference_time_ms`** is a copy of the time of our solution when the battle began. So a new
   measurement never changes the points of a running battle.
+- **`xp_transactions.source_id`** is the id of a battle or question, a day such as `2026-12-26`, or the name of an
+  achievement. **`event_id`** is the battle or submission that brought the reward. One event can bring several
+  lines, and the result page shows them together.
+- **`user_statistics.xp_total`** is the sum of all lines. It is kept because rankings and every page need it. Both
+  change in the same transaction.
+- **The update to Phase 10** also gives XP for questions that were solved in practice before. The same code would
+  not be checked again, so those players could never get them.
 - **`battles.rematch_of`** is the battle after which the same two players meet again.
 - **`battle_participants.rating_before`** and `rating_after` are empty if the battle did not count, for example
   because the same two players had already played three battles within 24 hours.

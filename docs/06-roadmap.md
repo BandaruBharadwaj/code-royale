@@ -79,6 +79,7 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 | The self-hosted Judge0 contains only Java 13 | Solved in Phase 2 | Our own image adds JDK 21 |
 | Docker fills the memory of a 16 GB computer | Low | Judge0 used about 700 MB in Phase 6 and is limited to a few GB. Stop it when it is not needed |
 | Judge0's last release is from April 2024 | Medium | Keep it off the public internet, reachable only by the backend. Review alternatives in Phase 13 |
+| Many players make the leaderboards slow | Low | Calculated from the ledger with an index. The measured times are in `PROJECT_STATUS.md` |
 | **One player with many accounts keeps the sandbox busy** | Medium | Each account has one place in the line and 20 programs per minute. More needs proof that an email is real, see Phase 13 |
 | Hidden tests can be guessed bit by bit, because a program can decide to fail when an input starts with "a" | Low | Every platform of this kind has this gap. In battles, 20 submissions are the limit. Exchange questions now and then |
 | Timing and double-finish bugs in live battles | High | One place changes battle state, with row locks, database constraints and tests that run many requests at once |
