@@ -2,18 +2,25 @@ package com.coderoyale.battle.api;
 
 import java.util.UUID;
 
+import com.coderoyale.battle.service.BattleRoom;
 import com.coderoyale.battle.service.BattleService;
 import com.coderoyale.battle.service.BattleView;
+import com.coderoyale.submission.service.RunView;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -23,8 +30,11 @@ class BattleController {
 
 	private final BattleService battles;
 
-	BattleController(BattleService battles) {
+	private final BattleRoom room;
+
+	BattleController(BattleService battles, BattleRoom room) {
 		this.battles = battles;
+		this.room = room;
 	}
 
 	@GetMapping("/current")
@@ -36,9 +46,9 @@ class BattleController {
 	}
 
 	@GetMapping("/{id}")
-	@Operation(summary = "One of your battles")
+	@Operation(summary = "Everything you may know about one of your battles, at any time")
 	BattleView show(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
-		return this.battles.get(userId(token), id);
+		return this.room.get(userId(token), id);
 	}
 
 	@PostMapping("/{id}/ready")
@@ -51,6 +61,26 @@ class BattleController {
 	@Operation(summary = "Leave a lobby or decline a match. It is closed for both players")
 	BattleView leave(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
 		return this.battles.leave(userId(token), id);
+	}
+
+	@PostMapping("/{id}/run")
+	@Operation(summary = "Try code on the public tests. Your opponent does not notice")
+	RunView run(@PathVariable UUID id, @Valid @RequestBody CodeRequest request, @AuthenticationPrincipal Jwt token) {
+		return this.room.run(userId(token), id, request.sourceCode());
+	}
+
+	@PostMapping("/{id}/submissions")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	@Operation(summary = "Send code for judging with all tests. The verdict is in the battle as soon as it is known")
+	BattleView submit(@PathVariable UUID id, @RequestHeader("Idempotency-Key") UUID idempotencyKey,
+			@Valid @RequestBody CodeRequest request, @AuthenticationPrincipal Jwt token) {
+		return this.room.submit(userId(token), id, idempotencyKey.toString(), request.sourceCode());
+	}
+
+	@PostMapping("/{id}/surrender")
+	@Operation(summary = "Give up. The battle ends for both players")
+	BattleView surrender(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
+		return this.room.surrender(userId(token), id);
 	}
 
 	private static Long userId(Jwt token) {

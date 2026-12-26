@@ -20,6 +20,16 @@ public interface BattleParticipantRepository extends JpaRepository<BattlePartici
 	@Query("select player.battle from BattleParticipant player where player.userId = :userId and player.active")
 	Optional<Battle> findActiveBattle(Long userId);
 
+	@Query("select player.battle.id from BattleParticipant player where player.id = :id")
+	Optional<UUID> findBattleId(Long id);
+
+	/** Tells whether a player has this question in a battle that is running right now. */
+	@Query("""
+			select count(player) > 0 from BattleParticipant player
+			where player.userId = :userId and player.active and player.battle.questionId = :questionId
+				and player.battle.status = com.coderoyale.battle.domain.BattleStatus.IN_PROGRESS""")
+	boolean isPlaying(Long userId, Long questionId);
+
 	/** Questions that one of these players had in a battle, and when that was the last time. */
 	@Query("""
 			select battle.questionId as questionId, max(battle.startsAt) as lastTime

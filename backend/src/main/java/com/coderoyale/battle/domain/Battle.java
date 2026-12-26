@@ -47,7 +47,13 @@ public class Battle {
 
 	private Instant deadlineAt;
 
+	/** When playing stopped. After that, the last code may still be checked. */
+	private Instant endedAt;
+
 	private Instant completedAt;
+
+	/** Goes up with every change that players can see. */
+	private int revision;
 
 	protected Battle() {
 	}
@@ -92,6 +98,29 @@ public class Battle {
 	public void cancel() {
 		this.status = BattleStatus.CANCELLED;
 		this.expiresAt = null;
+		touch();
+	}
+
+	/** From now on, the players know the question. */
+	public void start() {
+		changeStatus(BattleStatus.COUNTDOWN, BattleStatus.IN_PROGRESS);
+	}
+
+	/** Nobody can send code any more. Code that arrived before still counts. */
+	public void stop(Instant endedAt) {
+		changeStatus(BattleStatus.IN_PROGRESS, BattleStatus.EVALUATING);
+		this.endedAt = endedAt;
+	}
+
+	/** All code is judged. */
+	public void complete(Instant completedAt) {
+		changeStatus(BattleStatus.EVALUATING, BattleStatus.COMPLETED);
+		this.completedAt = completedAt;
+	}
+
+	/** The sandbox failed for too long, so nobody can say who was better. */
+	public void declareVoid() {
+		changeStatus(BattleStatus.EVALUATING, BattleStatus.VOID);
 	}
 
 	private void changeStatus(BattleStatus from, BattleStatus to) {
@@ -99,6 +128,20 @@ public class Battle {
 			throw new IllegalStateException(this.status + " cannot become " + to);
 		}
 		this.status = to;
+		touch();
+	}
+
+	/** Has to be called for changes outside of this object, for example a new verdict. */
+	public void touch() {
+		this.revision++;
+	}
+
+	/** Before the start, nobody may learn anything about the question. */
+	public boolean hasStarted() {
+		return switch (this.status) {
+			case LOBBY, READY_CHECK, COUNTDOWN, CANCELLED -> false;
+			case IN_PROGRESS, EVALUATING, COMPLETED, VOID -> true;
+		};
 	}
 
 	/** A lobby or a ready check that nobody has finished in time. */
@@ -150,8 +193,16 @@ public class Battle {
 		return this.deadlineAt;
 	}
 
+	public Instant getEndedAt() {
+		return this.endedAt;
+	}
+
 	public Instant getCompletedAt() {
 		return this.completedAt;
+	}
+
+	public int getRevision() {
+		return this.revision;
 	}
 
 }

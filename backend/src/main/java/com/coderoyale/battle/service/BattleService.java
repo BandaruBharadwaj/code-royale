@@ -4,7 +4,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,12 +14,9 @@ import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.battle.repository.BattleParticipantRepository;
 import com.coderoyale.battle.repository.BattleRepository;
-import com.coderoyale.battle.service.BattleView.Player;
 import com.coderoyale.common.web.ApiException;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.service.QuestionService;
-import com.coderoyale.user.service.PlayerCard;
-import com.coderoyale.user.service.UserService;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,7 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Brings two players to the start of a battle. Every change first locks the battle in the
+ * Brings two players to the start of a battle. What happens then is in BattleRoom. Every change first locks the battle in the
  * database, so two clicks at the same moment are handled one after the other.
  */
 @Service
@@ -54,19 +50,19 @@ public class BattleService {
 
 	private final QuestionChooser chooser;
 
-	private final UserService users;
+	private final BattleViews views;
 
 	private final ApplicationEventPublisher events;
 
 	private final Clock clock;
 
 	BattleService(BattleRepository battles, BattleParticipantRepository participants, QuestionService questions,
-			QuestionChooser chooser, UserService users, ApplicationEventPublisher events, Clock clock) {
+			QuestionChooser chooser, BattleViews views, ApplicationEventPublisher events, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
 		this.questions = questions;
 		this.chooser = chooser;
-		this.users = users;
+		this.views = views;
 		this.events = events;
 		this.clock = clock;
 	}
@@ -78,7 +74,7 @@ public class BattleService {
 		Instant now = this.clock.instant();
 		Battle battle = this.battles
 			.save(Battle.againstFriend(difficulty, InviteCodes.create(), now, now.plus(LOBBY)));
-		return view(battle, List.of(join(battle, userId)), userId);
+		return this.views.of(battle, List.of(join(battle, userId)), userId);
 	}
 
 	/** Joining again changes nothing and shows the battle. */
@@ -93,8 +89,9 @@ public class BattleService {
 			BattleParticipant friend = join(battle, userId);
 			battle.startReadyCheck(this.clock.instant().plus(READY_CHECK_WITH_FRIEND));
 			players = List.of(players.getFirst(), friend);
+			changed(battle);
 		}
-		return view(battle, players, userId);
+		return this.views.of(battle, players, userId);
 	}
 
 	/** What somebody sees who has the link and has not joined yet. */
@@ -108,10 +105,8 @@ public class BattleService {
 		if (!joined) {
 			requireOpen(battle);
 		}
-		BattleParticipant challenger = players.getFirst();
-		PlayerCard card = this.users.getPlayers(List.of(challenger.getUserId())).get(challenger.getUserId());
 		return new Challenge(joined ? battle.getId() : null, battle.getDifficulty(), battle.getExpiresAt(),
-				this.clock.instant(), Player.of(card, challenger.getState()));
+				this.clock.instant(), this.views.ofPlayer(players.getFirst()));
 	}
 
 	private void requireOpen(Battle battle) {
@@ -163,33 +158,28 @@ public class BattleService {
 	@Transactional(readOnly = true)
 	public Optional<BattleView> findCurrent(Long userId) {
 		return this.participants.findActiveBattle(userId)
-			.map((battle) -> view(battle, this.participants.findByBattleIdOrderById(battle.getId()), userId));
-	}
-
-	/** Battles of other players look like unknown ones. */
-	@Transactional(readOnly = true)
-	public BattleView get(Long userId, UUID id) {
-		Battle battle = this.battles.findById(id).orElseThrow(BattleService::notFound);
-		return view(battle, this.participants.findByBattleIdOrderById(id), userId);
+			.map((battle) -> this.views.of(battle, this.participants.findByBattleIdOrderById(battle.getId()), userId));
 	}
 
 	/** The second player who is ready starts the countdown. */
 	@Transactional
 	public BattleView ready(Long userId, UUID id) {
-		Battle battle = this.battles.findForChange(id).orElseThrow(BattleService::notFound);
+		Battle battle = this.battles.findForChange(id).orElseThrow(BattleViews::notFound);
 		List<BattleParticipant> players = this.participants.findByBattleIdOrderById(id);
-		BattleParticipant me = find(players, userId);
+		BattleParticipant me = BattleViews.find(players, userId);
 		if (battle.getStatus() == BattleStatus.COUNTDOWN) {
-			return view(battle, players, userId);
+			return this.views.of(battle, players, userId);
 		}
 		if (battle.getStatus() != BattleStatus.READY_CHECK || battle.isExpiredAt(this.clock.instant())) {
 			throw new ApiException(HttpStatus.CONFLICT, "This battle is not waiting for you.");
 		}
 		me.pressReady();
+		battle.touch();
 		if (players.stream().allMatch((player) -> player.getState() == ParticipantState.READY)) {
 			startCountdown(battle, players);
 		}
-		return view(battle, players, userId);
+		changed(battle);
+		return this.views.of(battle, players, userId);
 	}
 
 	private void startCountdown(Battle battle, List<BattleParticipant> players) {
@@ -203,53 +193,51 @@ public class BattleService {
 	/** Leaving a lobby or a ready check closes it for both. */
 	@Transactional
 	public BattleView leave(Long userId, UUID id) {
-		Battle battle = this.battles.findForChange(id).orElseThrow(BattleService::notFound);
+		Battle battle = this.battles.findForChange(id).orElseThrow(BattleViews::notFound);
 		List<BattleParticipant> players = this.participants.findByBattleIdOrderById(id);
-		BattleParticipant me = find(players, userId);
+		BattleParticipant me = BattleViews.find(players, userId);
 		if (battle.getStatus() == BattleStatus.CANCELLED) {
-			return view(battle, players, userId);
+			return this.views.of(battle, players, userId);
 		}
 		if (battle.getStatus() != BattleStatus.LOBBY && battle.getStatus() != BattleStatus.READY_CHECK) {
 			throw new ApiException(HttpStatus.CONFLICT, "This battle has already started.");
 		}
 		me.leave();
 		cancel(battle, players, players.stream().filter((player) -> player != me).toList());
-		return view(battle, players, userId);
+		return this.views.of(battle, players, userId);
 	}
 
 	@Transactional(readOnly = true)
-	List<UUID> findDue() {
-		return this.battles.findDue(this.clock.instant());
+	List<UUID> findExpired() {
+		return this.battles.findExpired(this.clock.instant());
 	}
 
-	/** Closes a battle whose time is over, unless somebody was faster and changed it. */
+	/** Closes a lobby or a ready check whose time is over, unless somebody was faster and changed it. */
 	@Transactional
-	void closeIfDue(UUID id) {
-		Battle battle = this.battles.findForChange(id).orElse(null);
-		Instant now = this.clock.instant();
-		if (battle == null) {
-			return;
-		}
-		List<BattleParticipant> players = this.participants.findByBattleIdOrderById(id);
-		if (battle.isExpiredAt(now)) {
-			cancel(battle, players,
-					players.stream().filter((player) -> player.getState() == ParticipantState.READY).toList());
-		}
-		else if (battle.getStatus() == BattleStatus.COUNTDOWN && !now.isBefore(battle.getStartsAt())) {
-			// Until Phase 8 adds the battle itself, it ends where it should begin
-			cancel(battle, players, List.of());
-		}
+	void closeIfExpired(UUID id) {
+		this.battles.findForChange(id)
+			.filter((battle) -> battle.isExpiredAt(this.clock.instant()))
+			.ifPresent((battle) -> {
+				List<BattleParticipant> players = this.participants.findByBattleIdOrderById(id);
+				cancel(battle, players,
+						players.stream().filter((player) -> player.getState() == ParticipantState.READY).toList());
+			});
 	}
 
 	private void cancel(Battle battle, List<BattleParticipant> players, List<BattleParticipant> stillInterested) {
 		battle.cancel();
 		players.forEach(BattleParticipant::release);
-		// Before the event, because a listener may want to match the players again at once
+		// Before the events, because a listener may want to match the players again at once
 		this.battles.flush();
+		changed(battle);
 		if (battle.getMatchType() == MatchType.RANDOM && !stillInterested.isEmpty()) {
 			this.events.publishEvent(
 					new ReadyCheckFailedEvent(stillInterested.stream().map(BattleParticipant::getUserId).toList()));
 		}
+	}
+
+	private void changed(Battle battle) {
+		this.events.publishEvent(new BattleChangedEvent(battle.getId()));
 	}
 
 	/** Refuses a battle that could never start. */
@@ -259,31 +247,6 @@ public class BattleService {
 			throw new ApiException(HttpStatus.CONFLICT, "There is no question of this difficulty yet.");
 		}
 		return choice;
-	}
-
-	private BattleView view(Battle battle, List<BattleParticipant> players, Long userId) {
-		BattleParticipant me = find(players, userId);
-		Map<Long, PlayerCard> cards = this.users
-			.getPlayers(players.stream().map(BattleParticipant::getUserId).toList());
-		Player opponent = players.stream()
-			.filter((player) -> player != me)
-			.findFirst()
-			.map((player) -> Player.of(cards.get(player.getUserId()), player.getState()))
-			.orElse(null);
-		return new BattleView(battle.getId(), battle.getMatchType(), battle.getStatus(), battle.getDifficulty(),
-				battle.getInviteCode(), battle.getExpiresAt(), battle.getStartsAt(), this.clock.instant(),
-				Player.of(cards.get(userId), me.getState()), opponent);
-	}
-
-	private static BattleParticipant find(List<BattleParticipant> players, Long userId) {
-		return players.stream()
-			.filter((player) -> player.getUserId().equals(userId))
-			.findFirst()
-			.orElseThrow(BattleService::notFound);
-	}
-
-	private static ApiException notFound() {
-		return new ApiException(HttpStatus.NOT_FOUND, "There is no battle at this address.");
 	}
 
 }

@@ -1,0 +1,221 @@
+package com.coderoyale.battle.service;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+import com.coderoyale.battle.domain.Battle;
+import com.coderoyale.battle.domain.BattleParticipant;
+import com.coderoyale.battle.domain.BattleStatus;
+import com.coderoyale.battle.domain.ParticipantState;
+import com.coderoyale.battle.repository.BattleParticipantRepository;
+import com.coderoyale.battle.repository.BattleRepository;
+import com.coderoyale.common.web.ApiException;
+import com.coderoyale.submission.service.BattleCodeJudgedEvent;
+import com.coderoyale.submission.service.BattleCodeService;
+import com.coderoyale.submission.service.RunView;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * A battle from its start to its end. Only the server's clock decides. Every method first locks
+ * the battle in the database and then lets it start or end if it is time for that, so nobody has
+ * to wait for the timer and nobody can be too late without being noticed. It looks at the clock
+ * only once, otherwise the time could run out between two of its steps.
+ */
+@Service
+public class BattleRoom {
+
+	/** The sandbox gets this much time for the last code. After that, nobody knows who was better. */
+	private static final Duration JUDGING = Duration.ofMinutes(3);
+
+	private final BattleRepository battles;
+
+	private final BattleParticipantRepository participants;
+
+	private final BattleCodeService code;
+
+	private final BattleViews views;
+
+	private final TransactionTemplate transaction;
+
+	private final ApplicationEventPublisher events;
+
+	private final Clock clock;
+
+	BattleRoom(BattleRepository battles, BattleParticipantRepository participants, BattleCodeService code,
+			BattleViews views, TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
+		this.battles = battles;
+		this.participants = participants;
+		this.code = code;
+		this.views = views;
+		this.transaction = transaction;
+		this.events = events;
+		this.clock = clock;
+	}
+
+	/** Everything the player needs to continue, for example after the connection was lost. */
+	@Transactional
+	public BattleView get(Long userId, UUID id) {
+		Room room = enter(userId, id);
+		return this.views.of(room.battle(), room.players(), userId);
+	}
+
+	/** Nothing is locked while the program runs. */
+	public RunView run(Long userId, UUID id, String sourceCode) {
+		Long question = this.transaction.execute((status) -> {
+			Room room = enter(userId, id);
+			requireRunning(room.battle());
+			return room.battle().getQuestionId();
+		});
+		return this.code.run(userId, question, sourceCode);
+	}
+
+	@Transactional
+	public BattleView submit(Long userId, UUID id, String idempotencyKey, String sourceCode) {
+		Room room = enter(userId, id);
+		if (!this.code.isKnownRequest(userId, idempotencyKey)) {
+			requireRunning(room.battle());
+			this.code.submit(userId, room.battle().getQuestionId(), room.find(userId).getId(), idempotencyKey,
+					sourceCode, room.now());
+			room.battle().touch();
+			changed(room.battle());
+		}
+		return this.views.of(room.battle(), room.players(), userId);
+	}
+
+	/** Surrendering twice changes nothing. */
+	@Transactional
+	public BattleView surrender(Long userId, UUID id) {
+		Room room = enter(userId, id);
+		if (room.find(userId).getState() != ParticipantState.SURRENDERED) {
+			requireRunning(room.battle());
+			room.find(userId).surrender();
+			room.battle().stop(room.now());
+			update(room);
+			changed(room.battle());
+		}
+		return this.views.of(room.battle(), room.players(), userId);
+	}
+
+	private static void requireRunning(Battle battle) {
+		if (battle.getStatus() == BattleStatus.IN_PROGRESS) {
+			return;
+		}
+		throw new ApiException(HttpStatus.CONFLICT,
+				(battle.hasStarted() || battle.getStatus() == BattleStatus.CANCELLED) ? "This battle is over."
+						: "This battle has not started yet.");
+	}
+
+	/** Runs in the thread that has judged the code. */
+	@EventListener
+	void judged(BattleCodeJudgedEvent event) {
+		this.transaction.executeWithoutResult((status) -> {
+			UUID id = this.participants.findBattleId(event.participantId()).orElseThrow();
+			Room room = lock(id);
+			update(room);
+			room.battle().touch();
+			if (room.battle().getStatus() == BattleStatus.IN_PROGRESS && this.code.haveAllSolved(room.playerIds())) {
+				room.battle().stop(room.now());
+				update(room);
+			}
+			changed(room.battle());
+		});
+	}
+
+	@Transactional(readOnly = true)
+	List<UUID> findDue() {
+		return this.battles.findDue(this.clock.instant());
+	}
+
+	/** Starts or ends a battle if it is time for that. */
+	@Transactional
+	void update(UUID id) {
+		update(lock(id));
+	}
+
+	private Room enter(Long userId, UUID id) {
+		Room room = lock(id);
+		room.find(userId);
+		update(room);
+		return room;
+	}
+
+	private Room lock(UUID id) {
+		Battle battle = this.battles.findForChange(id).orElseThrow(BattleViews::notFound);
+		return new Room(battle, this.participants.findByBattleIdOrderById(id), this.clock.instant());
+	}
+
+	private void update(Room room) {
+		Battle battle = room.battle();
+		int before = battle.getRevision();
+		Instant now = room.now();
+		if (battle.getStatus() == BattleStatus.COUNTDOWN && !now.isBefore(battle.getDeadlineAt())) {
+			// The server was off for the whole battle
+			battle.cancel();
+			room.release();
+		}
+		if (battle.getStatus() == BattleStatus.COUNTDOWN && !now.isBefore(battle.getStartsAt())) {
+			battle.start();
+		}
+		if (battle.getStatus() == BattleStatus.IN_PROGRESS && !now.isBefore(battle.getDeadlineAt())) {
+			battle.stop(battle.getDeadlineAt());
+		}
+		if (battle.getStatus() == BattleStatus.EVALUATING) {
+			finishIfJudged(room);
+		}
+		if (battle.getRevision() != before) {
+			changed(battle);
+		}
+	}
+
+	private void finishIfJudged(Room room) {
+		boolean judged = this.code.isJudged(room.playerIds());
+		if (!judged && room.now().isBefore(room.battle().getEndedAt().plus(JUDGING))) {
+			return;
+		}
+		if (!judged) {
+			this.code.giveUp(room.playerIds());
+		}
+		if (judged || room.hasSurrender()) {
+			room.battle().complete(room.now());
+		}
+		else {
+			room.battle().declareVoid();
+		}
+		room.release();
+	}
+
+	private void changed(Battle battle) {
+		this.events.publishEvent(new BattleChangedEvent(battle.getId()));
+	}
+
+	/** A locked battle with its players, and the moment that counts for everything that happens now. */
+	private record Room(Battle battle, List<BattleParticipant> players, Instant now) {
+
+		BattleParticipant find(Long userId) {
+			return BattleViews.find(this.players, userId);
+		}
+
+		List<Long> playerIds() {
+			return this.players.stream().map(BattleParticipant::getId).toList();
+		}
+
+		boolean hasSurrender() {
+			return this.players.stream().anyMatch((player) -> player.getState() == ParticipantState.SURRENDERED);
+		}
+
+		void release() {
+			this.players.forEach(BattleParticipant::release);
+		}
+
+	}
+
+}

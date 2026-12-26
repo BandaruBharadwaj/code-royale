@@ -62,6 +62,10 @@ public class BattleParticipant {
 		this.state = ParticipantState.LEFT;
 	}
 
+	public void surrender() {
+		this.state = ParticipantState.SURRENDERED;
+	}
+
 	/** Lets the player start another battle, because this one is over. */
 	public void release() {
 		this.active = false;

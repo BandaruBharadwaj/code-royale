@@ -23,11 +23,19 @@ public interface BattleRepository extends JpaRepository<Battle, UUID> {
 	@Query("select battle.id from Battle battle where battle.inviteCode = :inviteCode")
 	Optional<UUID> findIdByInviteCode(String inviteCode);
 
+	/** Lobbies and ready checks that nobody has finished in time. */
 	@Query("""
 			select battle.id from Battle battle
 			where battle.status in (com.coderoyale.battle.domain.BattleStatus.LOBBY,
-					com.coderoyale.battle.domain.BattleStatus.READY_CHECK) and battle.expiresAt <= :now
-				or battle.status = com.coderoyale.battle.domain.BattleStatus.COUNTDOWN and battle.startsAt <= :now""")
+				com.coderoyale.battle.domain.BattleStatus.READY_CHECK) and battle.expiresAt <= :now""")
+	List<UUID> findExpired(Instant now);
+
+	/** Battles that have to start or to end. */
+	@Query("""
+			select battle.id from Battle battle
+			where battle.status = com.coderoyale.battle.domain.BattleStatus.COUNTDOWN and battle.startsAt <= :now
+				or battle.status = com.coderoyale.battle.domain.BattleStatus.IN_PROGRESS and battle.deadlineAt <= :now
+				or battle.status = com.coderoyale.battle.domain.BattleStatus.EVALUATING""")
 	List<UUID> findDue(Instant now);
 
 	boolean existsByQuestionIdAndStatusNot(Long questionId, BattleStatus status);
