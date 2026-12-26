@@ -1,6 +1,7 @@
 package com.coderoyale.user.service;
 
 import java.time.Clock;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.coderoyale.common.web.ApiException;
+import com.coderoyale.user.domain.Avatar;
 import com.coderoyale.user.domain.Role;
 import com.coderoyale.user.domain.RoleName;
 import com.coderoyale.user.domain.User;
@@ -27,8 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserService {
 
-	/** Free for everyone. The website has a drawing for each of them. */
-	static final List<String> STARTER_AVATARS = List.of("bolt", "crown", "shield", "flame", "star", "gem");
+	private static final List<Avatar> FREE_AVATARS = Arrays.stream(Avatar.values())
+		.filter((avatar) -> avatar.getPrice() == 0)
+		.toList();
 
 	private final UserRepository users;
 
@@ -38,14 +41,17 @@ public class UserService {
 
 	private final RoleRepository roles;
 
+	private final AvatarService avatars;
+
 	private final Clock clock;
 
 	UserService(UserRepository users, UserProfileRepository profiles, UserStatisticsRepository statistics,
-			RoleRepository roles, Clock clock) {
+			RoleRepository roles, AvatarService avatars, Clock clock) {
 		this.users = users;
 		this.profiles = profiles;
 		this.statistics = statistics;
 		this.roles = roles;
+		this.avatars = avatars;
 		this.clock = clock;
 	}
 
@@ -60,8 +66,8 @@ public class UserService {
 		catch (DataIntegrityViolationException ex) {
 			throw alreadyTaken(ex);
 		}
-		String avatar = STARTER_AVATARS.get(Math.floorMod(username.hashCode(), STARTER_AVATARS.size()));
-		this.profiles.save(new UserProfile(user, username, avatar));
+		Avatar avatar = FREE_AVATARS.get(Math.floorMod(username.hashCode(), FREE_AVATARS.size()));
+		this.profiles.save(new UserProfile(user, username, avatar.getKey()));
 		this.statistics.save(new UserStatistics(user));
 		return user.getId();
 	}
@@ -109,21 +115,32 @@ public class UserService {
 			profile.setBio(bio.isBlank() ? null : bio.strip());
 		}
 		if (avatarKey != null) {
-			if (!STARTER_AVATARS.contains(avatarKey)) {
-				throw ApiException.forField(HttpStatus.BAD_REQUEST, "avatarKey", "Choose one of the shown avatars");
+			Avatar avatar = Avatar.find(avatarKey)
+				.orElseThrow(() -> ApiException.forField(HttpStatus.BAD_REQUEST, "avatarKey",
+						"Choose one of the shown avatars"));
+			if (!this.avatars.owns(userId, avatar)) {
+				throw ApiException.forField(HttpStatus.BAD_REQUEST, "avatarKey", "Buy this avatar first");
 			}
-			profile.setAvatarKey(avatarKey);
+			profile.setAvatarKey(avatar.getKey());
 		}
 		return MyProfile.of(profile);
 	}
 
 	@Transactional(readOnly = true)
 	public PublicProfile getPublicProfile(String username) {
-		return this.profiles.findByUsername(username)
-			.filter((profile) -> isActive(profile.getUser()))
-			.map((profile) -> PublicProfile.of(profile,
-					this.statistics.findById(profile.getUserId()).orElseThrow()))
-			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "There is no player with this name."));
+		UserProfile profile = findProfile(username);
+		return PublicProfile.of(profile, this.statistics.findById(profile.getUserId()).orElseThrow());
+	}
+
+	/** Blocked players look like unknown ones. */
+	@Transactional(readOnly = true)
+	public Long getId(String username) {
+		return findProfile(username).getUserId();
+	}
+
+	@Transactional(readOnly = true)
+	public List<Long> findBlockedIds() {
+		return this.users.findIds(UserStatus.BLOCKED);
 	}
 
 	/** Access tokens stay valid for a few minutes after an account is blocked, so battles ask again. */
@@ -133,19 +150,25 @@ public class UserService {
 		if (!isActive(profile.getUser())) {
 			throw new ApiException(HttpStatus.FORBIDDEN, "This account is blocked.");
 		}
-		return PlayerCard.of(profile, this.statistics.findById(userId).orElseThrow().getRating());
+		return PlayerCard.of(profile, this.statistics.findById(userId).orElseThrow());
 	}
 
 	/** The players by their ids. */
 	@Transactional(readOnly = true)
 	public Map<Long, PlayerCard> getPlayers(Collection<Long> userIds) {
-		Map<Long, Integer> ratings = this.statistics.findAllById(userIds)
+		Map<Long, UserStatistics> numbers = this.statistics.findAllById(userIds)
 			.stream()
-			.collect(Collectors.toMap(UserStatistics::getUserId, UserStatistics::getRating));
+			.collect(Collectors.toMap(UserStatistics::getUserId, (statistics) -> statistics));
 		return this.profiles.findAllWithUser(userIds)
 			.stream()
-			.map((profile) -> PlayerCard.of(profile, ratings.get(profile.getUserId())))
+			.map((profile) -> PlayerCard.of(profile, numbers.get(profile.getUserId())))
 			.collect(Collectors.toMap(PlayerCard::userId, (player) -> player));
+	}
+
+	private UserProfile findProfile(String username) {
+		return this.profiles.findByUsername(username)
+			.filter((profile) -> isActive(profile.getUser()))
+			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "There is no player with this name."));
 	}
 
 	private UserProfile findProfile(Long userId) {
