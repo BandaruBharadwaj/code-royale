@@ -1,7 +1,12 @@
-import { api } from './client.js'
+import { api, SANDBOX_TIMEOUT } from './client.js'
+
+const TRY_AGAIN_AFTER_MS = 1000
+
+/** Long enough for a restart of the server. Then the player can press the button again. */
+const TRY_FOR_MS = 120_000
 
 /** Remembers how far the server's clock is ahead of this computer's, so that countdowns are right. */
-function withClock({ data }) {
+export function withClock({ data }) {
   return data ? { ...data, clockAhead: Date.parse(data.serverTime) - Date.now() } : null
 }
 
@@ -34,6 +39,34 @@ export async function pressReady(id) {
 
 export async function leaveBattle(id) {
   return withClock(await api.post(`/battles/${id}/leave`))
+}
+
+/** Tries code on the public tests. The opponent does not notice. */
+export async function runInBattle(id, sourceCode, signal) {
+  return (await api.post(`/battles/${id}/run`, { sourceCode }, { signal, timeout: SANDBOX_TIMEOUT })).data
+}
+
+/**
+ * Sends code for judging and returns the battle. If the connection is lost, it tries again. The
+ * server recognises the key, so the code never counts twice. `onProblem` is called when that starts.
+ */
+export async function submitInBattle(id, sourceCode, { signal, onProblem }) {
+  const headers = { 'Idempotency-Key': crypto.randomUUID() }
+  const lastTry = Date.now() + TRY_FOR_MS
+  for (;;) {
+    try {
+      return withClock(await api.post(`/battles/${id}/submissions`, { sourceCode }, { signal, headers }))
+    } catch (error) {
+      const isRefused = error.response && error.response.status < 500
+      if (signal.aborted || isRefused || Date.now() >= lastTry) throw error
+      onProblem()
+      await new Promise((resolve) => setTimeout(resolve, TRY_AGAIN_AFTER_MS))
+    }
+  }
+}
+
+export async function surrender(id) {
+  return withClock(await api.post(`/battles/${id}/surrender`))
 }
 
 /** Joins the line for a random opponent. Its state is NOT_WAITING, WAITING or IN_BATTLE. */

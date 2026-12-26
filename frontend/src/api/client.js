@@ -24,6 +24,12 @@ export function setRenewSession(renew) {
   renewSession = renew
 }
 
+/** For the live connection, which does not use the requests of this file. */
+export async function getAccessToken({ renew }) {
+  if (renew) await renewSession?.()
+  return access.token
+}
+
 api.interceptors.request.use((request) => {
   if (access.token) request.headers.set('Authorization', `Bearer ${access.token}`)
   request.sentBy ??= access.username

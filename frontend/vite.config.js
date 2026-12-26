@@ -1,15 +1,18 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
+const backend = process.env.BACKEND_URL ?? 'http://127.0.0.1:8080'
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
     strictPort: true,
-    // The browser only ever talks to the website's own address. Vite passes /api on to
-    // Spring Boot, so no cross-origin (CORS) setup is needed.
+    // The browser only ever talks to the website's own address. Vite passes /api and the live
+    // connection /ws on to Spring Boot, so no cross-origin (CORS) setup is needed.
     proxy: {
-      '/api': process.env.BACKEND_URL ?? 'http://127.0.0.1:8080',
+      '/api': backend,
+      '/ws': { target: backend, ws: true },
     },
   },
   build: {
