@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 
+import { listSolved } from '../api/practice.js'
 import { listQuestions } from '../api/questions.js'
 import Difficulty from '../components/Difficulty.jsx'
 import Field from '../components/Field.jsx'
@@ -10,6 +11,8 @@ import './PracticePage.css'
 
 export default function PracticePage() {
   const { data: questions, error } = useLoaded(listQuestions)
+  // Without an answer, the list only has no marks
+  const { data: solved = [] } = useLoaded(listSolved)
   // In the address, so that going back from a question keeps the choice
   const [filter, setFilter] = useSearchParams()
   const difficulty = filter.get('difficulty') ?? ''
@@ -37,7 +40,8 @@ export default function PracticePage() {
   return (
     <main className="practice wrap">
       <h1>Practice arena</h1>
-      <p className="practice__intro">Just you and the question. No clock, no opponent, as many tries as you like.</p>
+      <p className="practice__intro">Just you and the question. No clock, no opponent, as many tries as you like. Your first
+        solution of each question brings XP.</p>
       <div className="practice__filter">
         <Field as="select" label="Difficulty" name="difficulty" value={difficulty} onChange={choose}>
           <option value="">All</option>
@@ -73,6 +77,7 @@ export default function PracticePage() {
                 <span className="practice__facts">
                   <Difficulty level={question.difficulty} />
                   <span>{TOPICS[question.topic]}</span>
+                  {solved.includes(question.slug) && <span className="practice__solved">✓ Solved</span>}
                 </span>
               </Link>
             </li>

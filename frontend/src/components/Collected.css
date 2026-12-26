@@ -1,0 +1,32 @@
+.collected {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.collected dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+}
+
+.collected dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.collected dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.collected .collected__hint {
+  color: var(--muted);
+  font: 400 0.8125rem / 1.5 var(--font-body);
+}
+
+.collected__hint a {
+  color: var(--you);
+}

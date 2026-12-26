@@ -1,0 +1,147 @@
+.ranking {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+
+.ranking h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.ranking__boards {
+  display: flex;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ranking__boards a {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font: 700 1rem / 1.2 var(--font-display);
+  text-decoration: none;
+}
+
+.ranking__boards a:hover {
+  color: var(--text);
+}
+
+.ranking__boards a[aria-current] {
+  border-bottom-color: var(--you);
+  color: var(--text);
+}
+
+.ranking__season {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.ranking__season > div {
+  flex: 1 1 20rem;
+}
+
+.ranking__season h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.ranking__season p,
+.ranking__note {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.ranking__note {
+  margin-top: 1.25rem;
+}
+
+.ranking__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ranking__table th,
+.ranking__table td {
+  padding: 0.625rem 1rem;
+  text-align: left;
+}
+
+.ranking__table thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.ranking__table tbody tr {
+  border-bottom: 1px solid var(--line);
+  animation: ranking-in 300ms ease-out var(--delay) backwards;
+}
+
+.ranking__table td {
+  color: var(--muted);
+}
+
+.ranking__table td:first-child,
+.ranking__table td:last-child {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.ranking__table :is(td, th):last-child {
+  text-align: right;
+}
+
+.ranking__table a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.ranking__table a:hover span {
+  text-decoration: underline;
+}
+
+.ranking__table a span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.ranking__table .ranking__you {
+  background: color-mix(in srgb, var(--you) 16%, var(--bg-0));
+  box-shadow: inset 3px 0 var(--you);
+}
+
+/* Other players are between the last line and yours */
+.ranking__far::before {
+  display: block;
+  height: 1.5rem;
+  content: '';
+}
+
+@keyframes ranking-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (max-width: 40rem) {
+  .ranking__table :is(td, th) {
+    padding-inline: 0.5rem;
+  }
+
+  .ranking__table :is(td, th):nth-child(3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranking__table tbody tr {
+    animation: none;
+  }
+}

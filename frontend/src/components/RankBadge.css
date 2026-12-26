@@ -1,0 +1,18 @@
+.rank-badge {
+  flex: none;
+  width: 3rem;
+}
+
+.rank-badge--large {
+  width: 8rem;
+}
+
+.rank-badge__shield {
+  fill: color-mix(in srgb, var(--gold) 16%, var(--bg-0));
+}
+
+.rank-badge__stripe {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3.5;
+}

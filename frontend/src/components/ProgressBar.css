@@ -1,0 +1,13 @@
+.goal-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transition: transform 600ms ease-out;
+}

@@ -1,0 +1,11 @@
+.achievement-icon {
+  flex: none;
+  width: 2.5rem;
+  color: var(--line);
+  fill: currentColor;
+  fill-rule: evenodd;
+}
+
+.achievement-icon[data-unlocked='true'] {
+  color: var(--gold);
+}

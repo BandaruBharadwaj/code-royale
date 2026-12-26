@@ -32,6 +32,11 @@
 
 .rewards__none {
   max-width: 38rem;
-  margin: 0;
+  margin: 0 0 1rem;
   color: var(--muted);
+}
+
+.rewards + .reward-lines {
+  max-width: 26rem;
+  margin-top: 1rem;
 }

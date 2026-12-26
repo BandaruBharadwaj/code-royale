@@ -1,0 +1,79 @@
+.achievements {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+
+.achievements__head {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 4rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
+}
+
+.achievements h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.achievements p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.achievements__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievements__list li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.125rem 1.25rem;
+  background: var(--bg-1);
+}
+
+.achievements__list li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.achievements__list h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.achievements__list p {
+  font-size: 0.875rem;
+}
+
+.achievements__list .achievements__xp {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.achievements__list li[data-unlocked='false'] .achievements__xp {
+  color: var(--muted);
+}
+
+.achievements__way {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  margin-top: 0.625rem;
+}
+
+.achievements__way .goal-bar {
+  flex: 1;
+}
+
+.achievements__way span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}

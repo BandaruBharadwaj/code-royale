@@ -62,6 +62,10 @@
   line-height: 1.2;
 }
 
+.practice__solved {
+  color: var(--win);
+}
+
 .practice__facts {
   display: flex;
   flex-wrap: wrap;

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import Avatar from '../components/Avatar.jsx'
 import BattleRecord from '../components/BattleRecord.jsx'
+import Collected from '../components/Collected.jsx'
 import StartBattle from '../components/StartBattle.jsx'
 import { usePlayer } from '../components/usePlayer.js'
 import { useSession } from '../session/session.js'
@@ -22,17 +23,18 @@ export default function ArenaPage() {
         </p>
       </section>
       <section className="player-card" aria-label="Your player card">
-        <Avatar avatarKey={user.avatarKey} size="large" />
-        <div>
-          <p className="player-card__name">{user.displayName}</p>
-          <p className="player-card__username">@{user.username}</p>
-          <div className="player-card__record">
-            <BattleRecord {...loaded} />
+        <div className="player-card__head">
+          <Avatar avatarKey={user.avatarKey} size="large" />
+          <div>
+            <p className="player-card__name">{user.displayName}</p>
+            <p className="player-card__username">@{user.username}</p>
+            <Link className="button button--quiet" to={`/players/${user.username}`}>
+              View profile
+            </Link>
           </div>
-          <Link className="button button--quiet" to={`/players/${user.username}`}>
-            View profile
-          </Link>
         </div>
+        <Collected username={user.username} />
+        <BattleRecord {...loaded} />
       </section>
     </main>
   )

@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router'
 
 import { askForRematch } from '../api/battles.js'
 import { describeError } from '../api/errors.js'
+import { useProgress } from '../progress/progress.js'
 import { useSession } from '../session/session.js'
 import { bestOf, countTests, describeResult } from './battleEnd.js'
+import NewRank from './NewRank.jsx'
 import Rewards from './Rewards.jsx'
 import { draftKeyOfBattle, loadCode, saveCode } from './savedCode.js'
 import ScoreTable from './ScoreTable.jsx'
@@ -20,10 +22,16 @@ export default function BattleOver({ battle, problem }) {
   const { title, text } = describeResult(battle)
   const heading = useRef(null)
   const total = countTests(question)
+  const { refresh } = useProgress()
+  const hasResult = Boolean(result)
   useTitle(title)
 
   // The editor is gone, so the keyboard needs a new place
   useEffect(() => heading.current.focus(), [])
+
+  useEffect(() => {
+    if (hasResult) refresh()
+  }, [hasResult, refresh])
 
   /** The code from the battle is a good start for practice, if there is nothing yet. */
   function keepCode() {
@@ -59,6 +67,7 @@ export default function BattleOver({ battle, problem }) {
         <>
           <ScoreTable you={result.you} opponent={result.opponent} name={opponent.displayName} />
           <Rewards result={result} name={opponent.displayName} />
+          <NewRank />
         </>
       )}
       {status !== 'EVALUATING' && (

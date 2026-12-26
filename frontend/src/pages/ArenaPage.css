@@ -23,15 +23,20 @@
 }
 
 .player-card {
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
+  display: grid;
+  gap: 1.75rem;
   padding: 1.75rem;
   background: var(--bg-1);
   clip-path: var(--cut-shape);
 }
 
-.player-card > div {
+.player-card__head {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.player-card__head > div {
   min-width: 0;
 }
 
@@ -51,10 +56,6 @@
 .player-card__username {
   margin-block: 0.25rem 1rem;
   color: var(--muted);
-}
-
-.player-card__record {
-  margin-bottom: 1.25rem;
 }
 
 @media (max-width: 60rem) {

@@ -1,0 +1,25 @@
+.notification {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.notification__head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notification__head p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.notification a {
+  justify-self: start;
+  color: var(--you);
+}

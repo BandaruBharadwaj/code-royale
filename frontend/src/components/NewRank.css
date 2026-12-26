@@ -1,0 +1,51 @@
+.new-rank {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  background: color-mix(in srgb, var(--bg-0) 94%, transparent);
+  color: var(--text);
+}
+
+.new-rank[open] {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  animation: new-rank-appear 200ms ease-out;
+}
+
+.new-rank .rank-badge {
+  animation: new-rank-badge 700ms cubic-bezier(0.2, 1.2, 0.4, 1);
+  filter: drop-shadow(0 0 2rem color-mix(in srgb, var(--gold) 45%, transparent));
+}
+
+.new-rank p {
+  margin: 2rem 0 0;
+  color: var(--muted);
+}
+
+.new-rank h2 {
+  margin: 0.25rem 0 2.5rem;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  text-align: center;
+}
+
+@keyframes new-rank-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes new-rank-badge {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-rank .rank-badge {
+    animation: none;
+  }
+}

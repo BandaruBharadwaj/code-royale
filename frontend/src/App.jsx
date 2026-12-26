@@ -2,12 +2,14 @@ import { Route, Routes } from 'react-router'
 
 import MemberLayout from './components/MemberLayout.jsx'
 import QuestionForm from './components/QuestionForm.jsx'
+import AchievementsPage from './pages/AchievementsPage.jsx'
 import AdminQuestionPage from './pages/AdminQuestionPage.jsx'
 import AdminQuestionsPage from './pages/AdminQuestionsPage.jsx'
 import ArenaPage from './pages/ArenaPage.jsx'
 import BattlePage from './pages/BattlePage.jsx'
 import FindMatchPage from './pages/FindMatchPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
+import LeaderboardPage from './pages/LeaderboardPage.jsx'
 import LobbyPage from './pages/LobbyPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -31,9 +33,11 @@ export default function App() {
           {/* Without the menu, because a battle needs the whole window */}
           <Route path="/battle/:id" element={<BattlePage />} />
           <Route element={<MemberLayout />}>
+            <Route path="/achievements" element={<AchievementsPage />} />
             <Route path="/arena" element={<ArenaPage />} />
             <Route path="/battle/find" element={<FindMatchPage />} />
             <Route path="/battle/lobby/:code" element={<LobbyPage />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/players/:username" element={<PlayerPage />} />
             <Route path="/practice" element={<PracticePage />} />
             <Route path="/practice/:slug" element={<QuestionPage />} />

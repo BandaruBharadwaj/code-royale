@@ -31,6 +31,46 @@
   margin-bottom: 2rem;
 }
 
+.profile__rank {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.profile h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.profile__rank p,
+.profile__unlocked p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.profile__unlocked {
+  margin-top: 3rem;
+}
+
+.profile__unlocked ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile__unlocked li {
+  display: flex;
+  gap: 0.875rem;
+}
+
+.profile__unlocked p {
+  font-size: 0.875rem;
+}
+
 /* The bio may contain line breaks */
 .profile > .profile__bio {
   max-width: 40rem;

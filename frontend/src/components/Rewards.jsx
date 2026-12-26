@@ -1,30 +1,44 @@
+import RewardLines from './RewardLines.jsx'
 import './Rewards.css'
 
 /** What the battle has changed for you. */
-export default function Rewards({ result: { xp, you }, name }) {
-  if (you.ratingBefore === null) {
-    return (
-      <p className="rewards__none">
-        You and {name} have already played three battles within 24 hours. This one was only for fun: it changes neither
-        your rating nor your XP.
-      </p>
-    )
-  }
-  const change = you.ratingAfter - you.ratingBefore
+export default function Rewards({ result: { reward, you }, name }) {
   return (
-    <dl className="rewards">
-      <div>
-        <dt>XP</dt>
-        <dd className={xp > 0 ? 'rewards__xp' : undefined}>+{xp}</dd>
-      </div>
-      <div>
-        <dt>Rating</dt>
-        <dd>
-          {you.ratingBefore} → {you.ratingAfter}{' '}
-          <span className={`rewards__change ${change > 0 ? 'rewards__change--up' : ''}`}>({describeChange(change)})</span>
-        </dd>
-      </div>
-    </dl>
+    <div>
+      {you.ratingBefore === null && (
+        <p className="rewards__none">
+          You and {name} have already played three battles within 24 hours. This one was only for fun: it changes neither
+          your rating nor your results.
+        </p>
+      )}
+      <dl className="rewards">
+        {(you.ratingBefore !== null || reward.xp > 0) && (
+          <div>
+            <dt>XP</dt>
+            <dd className={reward.xp > 0 ? 'rewards__xp' : undefined}>+{reward.xp}</dd>
+          </div>
+        )}
+        {you.ratingBefore !== null && <Rating before={you.ratingBefore} after={you.ratingAfter} />}
+      </dl>
+      {hasMoreThanTheBattle(reward) && <RewardLines reward={reward} />}
+    </div>
+  )
+}
+
+/** Otherwise the sum says it all. */
+const hasMoreThanTheBattle = ({ lines, newLevel, newRank }) =>
+  Boolean(newLevel || newRank || lines.some(({ source }) => source !== 'BATTLE'))
+
+function Rating({ before, after }) {
+  const change = after - before
+  return (
+    <div>
+      <dt>Rating</dt>
+      <dd>
+        {before} → {after}{' '}
+        <span className={`rewards__change ${change > 0 ? 'rewards__change--up' : ''}`}>({describeChange(change)})</span>
+      </dd>
+    </div>
   )
 }
 

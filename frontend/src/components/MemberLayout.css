@@ -45,18 +45,68 @@
   white-space: nowrap;
 }
 
+.topbar__tools {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.topbar__xp {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.topbar__xp:hover {
+  text-decoration: underline;
+}
+
 .topbar__error {
   margin-block: 1rem 0;
 }
 
-@media (max-width: 40rem) {
-  .topbar nav {
-    flex-basis: 100%;
-    justify-content: space-between;
-    order: 1;
-  }
-
+@media (max-width: 62rem) {
   .topbar__inner {
     justify-content: space-between;
+  }
+
+  .topbar nav {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    order: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .topbar__inner {
+    /* The list of the bell is as wide as this */
+    position: relative;
+    gap: 0.75rem 0.5rem;
+  }
+
+  .topbar nav {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+  }
+
+  /* The pictures are enough here. Screen readers still read the names. */
+  .topbar .brand,
+  .topbar__me span:last-child {
+    font-size: 0;
+  }
+
+  .topbar .brand,
+  .topbar .topbar__me {
+    gap: 0;
+  }
+
+  .topbar__tools {
+    gap: 0.25rem;
+  }
+
+  .topbar__xp {
+    font-size: 0.8125rem;
   }
 }

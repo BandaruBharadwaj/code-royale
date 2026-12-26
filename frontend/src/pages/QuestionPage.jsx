@@ -6,6 +6,7 @@ import PageState from '../components/PageState.jsx'
 import { useAttempt } from '../components/useAttempt.js'
 import { useLoaded } from '../components/useLoaded.js'
 import Workbench from '../components/Workbench.jsx'
+import { useProgress } from '../progress/progress.js'
 
 export default function QuestionPage() {
   const { slug } = useParams()
@@ -16,7 +17,8 @@ export default function QuestionPage() {
 }
 
 function Question({ question }) {
-  const { attempt, start } = useAttempt(question.slug)
+  const { refresh } = useProgress()
+  const { attempt, start } = useAttempt(question.slug, refresh)
   const waitsFor = attempt?.isWaiting ? attempt.kind : null
 
   return (

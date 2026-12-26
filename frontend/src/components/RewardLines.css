@@ -1,0 +1,24 @@
+.reward-lines {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reward-lines li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.reward-lines span {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.reward-lines .reward-lines__new {
+  color: var(--gold);
+  font-weight: 600;
+}
