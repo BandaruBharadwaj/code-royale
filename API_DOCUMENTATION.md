@@ -132,6 +132,25 @@ PATCH /api/v1/users/me
 | `bio` | At most 300 characters, line breaks allowed |
 | `avatarKey` | `bolt`, `crown`, `shield`, `flame`, `star` or `gem` |
 
+#### Example: read a public profile
+
+`GET /players/Asha` also shows how successful a player is:
+
+```json
+{
+  "username": "Asha",
+  "displayName": "Asha R.",
+  "avatarKey": "gem",
+  "bio": "Learning Java",
+  "memberSince": "2026-12-25T10:12:04.120Z",
+  "rating": 1101,
+  "wins": 3,
+  "losses": 1,
+  "draws": 0,
+  "xp": 475
+}
+```
+
 ### Questions and submissions (Phases 5 and 6)
 
 | Method | Path | Purpose | Status |
@@ -277,9 +296,10 @@ There is no way to get the output of a submission, because it could contain hidd
 | POST | `/battles/{id}/run` | Try code with the public tests. The opponent does not notice | **Working** |
 | POST | `/battles/{id}/submissions` | Submit code | **Working** |
 | POST | `/battles/{id}/surrender` | Give up. Doing it twice changes nothing | **Working** |
-| GET | `/battles/{id}/result` | Score breakdown | Planned |
+| POST | `/battles/{id}/rematch` | Meet the same opponent again | **Working** |
 
-There is deliberately no endpoint for sending a score or finishing a battle.
+There is deliberately no endpoint for sending a score or finishing a battle. The result is part of the battle
+itself, see [the result](#example-the-result).
 
 #### Example: look for a random opponent
 
@@ -322,6 +342,7 @@ battles, except `run`, answer in the same form:
   "expiresAt": "2026-12-25T16:09:31.120Z",
   "startsAt": null,
   "deadlineAt": null,
+  "clinchedAt": null,
   "endedAt": null,
   "serverTime": "2026-12-25T16:04:31.124Z",
   "question": null,
@@ -341,25 +362,28 @@ battles, except `run`, answer in the same form:
     "state": "JOINED",
     "attempts": []
   },
-  "work": null
+  "work": null,
+  "result": null,
+  "rematchOffered": false
 }
 ```
 
 `revision` goes up with every change. If two answers overtake each other, the higher number is right.
-`deadlineAt`, `question` and `work` are empty until the battle starts.
+`deadlineAt`, `question` and `work` are empty until the battle starts, and `result` until it is `COMPLETED`.
 
 | Status | Meaning |
 |---|---|
 | `LOBBY` | Waiting for the friend until `expiresAt`. `opponent` is empty |
 | `READY_CHECK` | Both must press Ready before `expiresAt` |
 | `COUNTDOWN` | Both are ready. The battle starts at `startsAt`. Only then does the answer contain the question |
-| `IN_PROGRESS` | Both can send code until `deadlineAt` |
+| `IN_PROGRESS` | Both can send code until `clinchedAt`, or until `deadlineAt` if `clinchedAt` is empty |
 | `EVALUATING` | The battle ended at `endedAt`, and the last code is being checked |
 | `COMPLETED` | The battle is over and counts. A player who gave up has the `state` `SURRENDERED` |
 | `VOID` | The sandbox did not work for 3 minutes after the end. The battle does not count |
 | `CANCELLED` | It did not take place. The `state` of the players shows why: `JOINED`, `READY` or `LEFT`. If both were `READY`, the server was off |
 
-There are no scores and no winner yet. They follow in Phase 9.
+`clinchedAt` is the moment from which the player who is behind can no longer win. It can move closer when that
+player sends wrong code.
 
 | Rule | Value |
 |---|---|
@@ -427,9 +451,51 @@ later, when the code has been checked:
 | Exactly the same code again | 409. The best code counts, so nothing is lost |
 | The same `Idempotency-Key` again | 202 with the current battle. The code counts once, even if the battle is over |
 | Before the start and after the end | 409 |
-| End of the battle | The deadline, a surrender, or when both have solved it |
+| After your code has passed every test | You are finished, so more submissions answer 409. `run` still works |
+| End of the battle | The deadline, a surrender, or `clinchedAt`. See [Scoring](docs/04-scoring.md#ending-early-the-clinch-rule) |
 | The question of a running battle in practice | `run` and `submissions` answer 409 |
 | The sandbox does not work | Submitted code is tried again. `run` answers 503 |
+
+#### Example: the result
+
+When the battle is `COMPLETED`, its `result` shows who won and why:
+
+```json
+{
+  "outcome": "WIN",
+  "endReason": "CLINCHED",
+  "you": {
+    "total": 942, "correctness": 800, "time": 62, "efficiency": 80,
+    "ratingBefore": 1084, "ratingAfter": 1101
+  },
+  "opponent": {
+    "total": 617, "correctness": 617, "time": 0, "efficiency": 0,
+    "ratingBefore": 1102, "ratingAfter": 1085
+  },
+  "xp": 150
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `outcome` | `WIN`, `DRAW` or `LOSS`, always from your side |
+| `endReason` | `CLINCHED` (nobody could catch up any more), `DEADLINE` or `SURRENDER` |
+| `ratingBefore`, `ratingAfter` | Both are empty if the battle did not count, because the same two players had already played 3 battles within 24 hours. Then `xp` is 0 too |
+| `xp` | What you have earned with this battle |
+
+Battles from Phase 8 have no `result`, because there were no points yet.
+
+#### Example: rematch
+
+`POST /battles/{id}/rematch` needs no body and answers with the new lobby. The first player opens it, and the
+second one joins it with the same request. While the opponent is waiting there, `rematchOffered` of the old
+battle is true.
+
+| Rule | Value |
+|---|---|
+| Which battles | `COMPLETED` or `VOID`, otherwise 409 |
+| Difficulty | The same as before |
+| Everything else | Like a friend challenge: 10 per minute, one battle at a time, open for 10 minutes |
 
 ### Progress and learning (Phases 10 to 12)
 
@@ -481,7 +547,8 @@ POST /api/v1/admin/questions
 
 The answer contains `id`, `status`, the generated `starterCode`, `referenceTimeMs` and everything
 above as `content`. `referenceTimeMs` is empty until `verify` has answered `ACCEPTED`, and again after
-every change. `verify` answers like `run`, together with `cpuMillis` and `memoryKb`.
+every change. `verify` answers like `run`, together with `cpuMillis` and `memoryKb`. It measures a correct
+solution 5 times, and the time in the middle counts.
 
 | Rule | Value |
 |---|---|

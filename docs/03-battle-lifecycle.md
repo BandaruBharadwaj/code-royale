@@ -12,7 +12,7 @@ stateDiagram-v2
     READY_CHECK --> CANCELLED: somebody leaves or time is over
     COUNTDOWN --> IN_PROGRESS: server clock reaches starts_at
     COUNTDOWN --> CANCELLED: server was off for the whole battle
-    IN_PROGRESS --> EVALUATING: deadline, surrender or both solved it
+    IN_PROGRESS --> EVALUATING: deadline, surrender or nobody can catch up
     EVALUATING --> COMPLETED: all received code is judged
     EVALUATING --> VOID: no sandbox for 3 minutes
     COMPLETED --> [*]
@@ -23,11 +23,12 @@ stateDiagram-v2
 `EVALUATING` matters for fairness. Code sent one second before the deadline is still
 judged before anyone is declared the winner.
 
-`VOID` means the sandbox failed, not the players. Nobody loses rating.
+`VOID` means the sandbox failed, not the players. Nobody wins, and nobody loses rating.
 
-All of this works since Phase 8. **Scores and the winner follow in Phase 9**, together with one more way to
-end a battle: as soon as the player who is behind can no longer win (see
-[Scoring](04-scoring.md)).
+A battle ends early when one player has solved the question and the other one can no longer get more
+points. After every verdict, the server calculates this moment and saves it as `clinched_at`. Both players
+see it, because their clock then runs to this moment instead of the deadline. The rule is explained in
+[Scoring](04-scoring.md#ending-early-the-clinch-rule).
 
 ## Finding an opponent
 
@@ -94,19 +95,29 @@ sequenceDiagram
     B->>S: Submit code
     S-->>B: Your result: all passed
     S-->>A: Opponent passed 10 of 10
-    Note over S: Deadline, surrender, or both solved it
+    Note over S: Deadline, surrender, or nobody can catch up
     S-->>A: EVALUATING
     S-->>B: EVALUATING
-    S->>S: Judge remaining code
-    S-->>A: COMPLETED
-    S-->>B: COMPLETED
+    S->>S: Judge remaining code, then decide the winner
+    S-->>A: COMPLETED (points, rating, XP)
+    S-->>B: COMPLETED (points, rating, XP)
 ```
+
+### After the battle
+
+The winner, the points, both ratings and the XP are saved **in one transaction**: either everything is saved
+or nothing. So a crash can never leave a winner without a reward.
+
+Both players can press **Rematch**. The first one opens a lobby that belongs to this battle, and the other
+one sees "wants to play again" on the result page. With the same button, they join that lobby. If both press
+at the same moment, there is still only one lobby.
 
 ### What each player can see
 
 | Information | You | Opponent |
 |---|---|---|
 | Number of tests passed | Yes | Yes |
+| Points, and where they come from | After the battle | After the battle |
 | Input and output of failed **public** tests | Yes, with **Run** | No |
 | Details of **hidden** tests | Never, only pass or fail | Never |
 | Your code | Yes | Only after the battle, if you share it |
@@ -125,7 +136,8 @@ sequenceDiagram
 |---|---|
 | Connection drops | The timer continues. The browser keeps the code, tries again and then asks for the full battle state. Code that was on its way is sent again for up to 2 minutes, and never counts twice. |
 | Player never returns | Their best submission so far counts at the deadline. |
-| Player surrenders | The opponent wins. |
+| Player surrenders | The opponent wins, no matter who has more points. |
+| Player has solved the question | They are finished and wait. **Run** still works. The opponent can go on as long as a win is possible. |
 | Same code sent twice | Refused with a note. The best code counts anyway, so nothing is lost. |
 | Two submissions at once | One at a time per player, 10 s apart, 20 per battle. |
 | Backend restarts | Deadlines are in PostgreSQL. On start-up the server picks up unfinished battles and judges code that was waiting. |
@@ -133,7 +145,9 @@ sequenceDiagram
 | Judge0 is slow | The submission keeps its `received_at` time. |
 | Judge0 is down | The code is tried again every 3 seconds, and players can send better code meanwhile. If there is still no verdict 3 minutes after the end, the battle becomes `VOID`. After a surrender it is `COMPLETED`, because the winner is known. |
 | Only this code breaks the sandbox | It gets two chances and then counts as not checked. Otherwise a player who is losing could make every battle `VOID`. Our own solution shows whether the sandbox works. |
-| Two threads finish one battle | The battle row is locked, so one of them comes second and changes nothing. In Phase 9, a unique constraint also rejects a second result. |
+| Older code of the leader is still being checked | It could be wrong and cost the leader points, so the battle does not end early before that is known. |
+| A verdict arrives after the battle has given up on it | It is ignored. A submission that is finished never changes again. |
+| Two threads finish one battle | The battle row is locked, so one of them comes second and changes nothing. Unique constraints also reject a second result and a second reward. |
 
 ## Live channels
 

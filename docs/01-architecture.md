@@ -65,8 +65,8 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `matchmaking` | Line for random matches, limits for friend challenges | 7 |
 | `battle` | Lobby, ready check, timers, choosing the question, the battle itself | 7, 8 |
 | `live` | WebSocket connections: who may connect, listen and for how long | 8 |
-| `scoring` | Score formula, winner decision | 9 |
-| `gamification` | XP, coins, ranks, achievements, streaks | 10 |
+| `scoring` | Score formula, early end, Elo rating. Only calculates and knows no database | 9 |
+| `gamification` | XP for battles. Ranks, coins, achievements and streaks follow | 9, 10 |
 | `leaderboard` | Rankings and seasons | 10 |
 | `learning` | Worlds, missions, quizzes | 11 |
 | `hints` | Hints and explanations | 12 |
@@ -76,10 +76,11 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 **Boundary rule:** a module may call another module's *service*, never its *repository*.
 An automated test (`ModuleBoundariesTest`) fails the build if this rule is broken.
 
-**Events between modules:** when a battle finishes, `battle` publishes a
-`BattleCompleted` event. `gamification` and `leaderboard` listen to it. The battle code
-does not need to know that XP exists. The first event of this kind is `ReadyCheckFailedEvent`: `battle`
-reports who was ready, and `matchmaking` puts them back into the line.
+**Events between modules:** a module can announce that something has happened without knowing who is
+interested. The first event of this kind is `ReadyCheckFailedEvent`: `battle` reports who was ready, and
+`matchmaking` puts them back into the line. Achievements and leaderboards will listen in the same way.
+Rating and XP of a battle are different: the result page shows them at once, and they must be saved together
+with the winner. So `BattleReferee` calls `user` and `gamification` directly.
 
 ## Key decisions
 
@@ -102,6 +103,9 @@ reports who was ready, and `matchmaking` puts them back into the line.
 | 15 | **Every live message contains the whole battle** | A browser that missed something is right again with the next message, and reconnecting needs no special code. See [Live channels](03-battle-lifecycle.md#live-channels). |
 | 16 | **Players act through normal requests, not through the WebSocket** | Requests already have sign-in, limits, error messages and a safe way to repeat them. The live connection only brings news. |
 | 17 | **Every request lets the battle start or end if it is time** | Nobody has to wait for the timer that runs once a second. Code that arrives a moment too late is refused even if the timer is late too. |
+| 18 | **The winner, the ratings and the XP are saved in one transaction** | Either all of it is saved or nothing. Unique constraints in the database refuse a second result and a second reward, even if our code were wrong. |
+| 19 | **The end of a battle is calculated, not searched** | After every verdict, the server knows the exact moment from which nobody can catch up. So both players can see it on the clock. |
+| 20 | **The result is part of the battle**, without an address of its own | It arrives over the live connection like every other change, and the page needs no extra request. |
 
 ## How signing in works
 

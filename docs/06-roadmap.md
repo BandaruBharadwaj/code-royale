@@ -83,7 +83,7 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 | Hidden tests can be guessed bit by bit, because a program can decide to fail when an input starts with "a" | Low | Every platform of this kind has this gap. In battles, 20 submissions are the limit. Exchange questions now and then |
 | Timing and double-finish bugs in live battles | High | One place changes battle state, with row locks, database constraints and tests that run many requests at once |
 | The backend needs time to notice a lost database | Low | Done in Phase 8: a request now waits at most 5 seconds for a connection instead of 30 |
-| CPU time varies between runs | Medium | Score bands instead of milliseconds |
+| CPU time varies between runs | Medium | Measured in Phase 9: up to 8 times for the same program on a busy computer. Wide score bands, the middle of 5 measurements for our solution, and up to 3 measurements for code that looks slow |
 | Empty matchmaking queue at launch | High | Friend challenge first, and practice while waiting |
 | Good questions take a lot of work | High | Start with 10. Each needs a reference solution, which the admin page checks, and known wrong solutions that must fail |
 | Copied questions | Medium | Write our own statements and tests, never copy from other sites |

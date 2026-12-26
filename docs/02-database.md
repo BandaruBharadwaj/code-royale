@@ -93,8 +93,11 @@ erDiagram
         timestamptz expires_at
         timestamptz starts_at
         timestamptz deadline_at
+        int reference_time_ms
+        timestamptz clinched_at
         timestamptz ended_at
         timestamptz completed_at
+        uuid rematch_of FK
         int revision
     }
     BATTLE_PARTICIPANTS {
@@ -148,8 +151,8 @@ means: a user plays in many battles, once in each.
 
 ## Diagram B: progress, rewards and learning
 
-These tables follow with the phase that needs them. `USER_STATISTICS` exists since Phase 7, but so far
-only with `user_id` and `rating`.
+These tables follow with the phase that needs them. `XP_TRANSACTIONS` exists since Phase 9. So does
+`USER_STATISTICS`, but still without coins and streaks.
 
 ```mermaid
 erDiagram
@@ -246,7 +249,10 @@ hold even then, because PostgreSQL refuses the second row.
 | Rule | Constraint | Prevents |
 |---|---|---|
 | One result per battle | `UNIQUE (battle_id)` on `battle_results` | A battle being decided twice |
-| One reward per source | `UNIQUE (user_id, source_type, source_id)` on `xp_transactions` and `coin_transactions` | Duplicate XP and coins |
+| One reward per source | `UNIQUE (user_id, source_type, source_id)` on `xp_transactions`, later also on `coin_transactions` | Duplicate XP and coins |
+| XP only goes up | `amount` is above 0 on `xp_transactions` | A reward that takes something away |
+| A rating change is complete | `rating_before` and `rating_after` are both filled or both empty | A battle that counts only halfway |
+| An early end lies inside the battle | `clinched_at` lies between start and deadline | A battle that is decided before it began |
 | A player joins a battle once | `UNIQUE (battle_id, user_id)` on `battle_participants` | Playing against yourself |
 | A player is in one battle at a time | `UNIQUE (user_id)` on `battle_participants`, only for rows with `active` | A double match |
 | Waiting has an end | `expires_at` is required for lobbies and ready checks | A lobby that stays open for ever |
@@ -263,7 +269,7 @@ hold even then, because PostgreSQL refuses the second row.
 | Hidden tests stay out of messages | `compiler_message` only together with `COMPILE_ERROR` | Saving what a program printed, which could be a hidden test |
 | Names are unique in any spelling | Unique on `lower(email)` and `lower(username)` | "Asha" and "asha" as two players |
 
-The rewards rules arrive with their tables in Phase 9 and 10. All others are in place, and
+The rules for coins and achievements arrive with their tables in Phase 10. All others are in place, and
 `DatabaseRulesTest` tries to break each one.
 
 ## Design notes
@@ -276,6 +282,13 @@ The rewards rules arrive with their tables in Phase 9 and 10. All others are in 
   `BattleRoom` change both.
 - **`battles.ended_at`** is when the fight was over: at the deadline or earlier. Checking the last code
   can take longer.
+- **`battles.clinched_at`** is the moment from which the player who is behind can no longer win. It is empty
+  while that would only happen after the deadline. Every verdict calculates it again.
+- **`battles.reference_time_ms`** is a copy of the time of our solution when the battle began. So a new
+  measurement never changes the points of a running battle.
+- **`battles.rematch_of`** is the battle after which the same two players meet again.
+- **`battle_participants.rating_before`** and `rating_after` are empty if the battle did not count, for example
+  because the same two players had already played three battles within 24 hours.
 - **`battles.revision`** goes up with every change that a player can see, so the browser knows which of two
   messages is newer.
 - **`user_statistics.rating`** starts at 1000 and must stay between 0 and 10,000.
@@ -290,12 +303,13 @@ The rewards rules arrive with their tables in Phase 9 and 10. All others are in 
 - **`winner_user_id` may be empty**, which means a draw.
 - **Hidden tests:** the API has separate DTOs for public tests. A hidden test's input and
   expected output have no field in any player-facing response.
-- **`reference_time_ms`** is how much CPU time our own solution needs for all tests. It is empty
-  until the solution has passed every test in the sandbox, and again after every change.
+- **`coding_questions.reference_time_ms`** is how much CPU time our own solution needs for all tests: the
+  middle of 5 measurements. It is empty until the solution has passed every test in the sandbox, and
+  again after every change.
 - **`revision`** goes up with every change of a question. If a question changes while its check is
   still running, the result does not count for the new version.
-- **`submissions.runtime_ms`** is the CPU time of the whole program, including about 0.1 seconds for
-  the start of Java. `submission_results.runtime_ms` comes from inside the program, so it could be
+- **`submissions.runtime_ms`** is the CPU time of the whole program, including the start of Java. In a
+  battle it is the fastest of up to 3 measurements. `submission_results.runtime_ms` comes from inside the program, so it could be
   faked and must never decide a score.
 - **Roles:** `PLAYER` and `ADMIN` to begin with.
 

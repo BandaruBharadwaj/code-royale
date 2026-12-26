@@ -4,10 +4,11 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 8, live battles.** You can practise with 12 Java questions, challenge a friend with
-> a link or look for a random opponent, and then play a whole battle: same question, same clock, and you
-> see live how many tests your opponent has passed. **Still missing:** scores and the winner follow in
-> Phase 9.
+> **Current state: Phase 9, scores and winner.** You can practise with 12 Java questions, challenge a friend
+> with a link or look for a random opponent, and play a whole battle: same question, same clock, and you see
+> live how many tests your opponent has passed. At the end, the server decides who has won, shows where the
+> points come from, and changes rating and XP. **Still missing:** ranks, achievements and leaderboards follow
+> in Phase 10.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
@@ -62,9 +63,14 @@ window (or in a second browser), and sign in with a different account in each.
   to press **I am ready**.
 
 After the countdown, both windows show the same question. **Run** is private. **Submit** counts, and the
-other window shows at once how many tests your code passed. The battle ends when the time is over, when
-somebody surrenders, or when both have solved it. You can reload the page or lose the connection at any
-time: the clock goes on, and your code is kept in the browser.
+other window shows at once how many tests your code passed. You can reload the page or lose the connection
+at any time: the clock goes on, and your code is kept in the browser.
+
+The battle ends when the time is over, when somebody surrenders, or as soon as nobody can catch up any more.
+Fast and correct code can end it at once. Then both windows show the result: the winner, the points for
+correctness, time and efficiency, and what changed in rating and XP. With **Rematch** in both windows, the same
+two players meet again. Only the first 3 battles within 24 hours against the same person change rating and XP.
+The points are explained in [Scoring](docs/04-scoring.md).
 
 The link starts with `localhost`, so it only works on your own computer. Friends on other computers can
 play after the release in Phase 13.

@@ -1,6 +1,6 @@
 # Project status
 
-**Current phase:** 8, live 1v1 battles. Finished, waiting for approval.
+**Current phase:** 9, scoring and results. Finished, waiting for approval. This completes the MVP.
 **Last updated:** 26 December 2026
 
 | Phase | Status |
@@ -12,12 +12,79 @@
 | 5. Question bank and editor | Approved on 25 December 2026 |
 | 6. Judge0 evaluation | Approved on 25 December 2026 |
 | 7. Matchmaking and lobby | Approved on 26 December 2026 |
-| 8. Live 1v1 battles | **Done, waiting for approval** |
-| 9. Scoring and results (**MVP complete**) | Not started |
+| 8. Live 1v1 battles | Approved on 26 December 2026 |
+| 9. Scoring and results (**MVP complete**) | **Done, waiting for approval** |
 | 10. XP, ranks, achievements, leaderboards | Not started |
 | 11. Learning missions and other modes | Not started |
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
+
+## Phase 9
+
+| Part | State |
+|---|---|
+| **Points** out of 1,000 for correctness, time and efficiency, calculated only on the server | Done, tested |
+| **The winner**, also when both have the same points, after a surrender or without a solution | Done, tested |
+| **Early end:** the battle ends as soon as nobody can overtake the leader any more | Done, tested |
+| **Rating** (Elo) and wins, losses and draws, from the first three battles a day against the same person | Done, tested |
+| **XP** for battles, the part of Phase 10 that belongs to the MVP | Done, tested |
+| **The result page** with points side by side, XP, rating and **Rematch** | Done, tested |
+| Rating, wins, losses, draws and XP in the arena and in the profile | Done, tested |
+
+**With this phase, the MVP is complete.** The rules with examples are in [docs/04-scoring.md](docs/04-scoring.md).
+
+### Tested
+
+- **The rules in the scoring document pass as automated tests**, the goal of this phase. Each rule about
+  points, winner, rating and XP has at least one, and so has every example of the document.
+- **Real battles** against the real server and the real sandbox: a script played 12 battles on all three
+  difficulties and calculated points, XP and rating a second time by itself. Every number was the same.
+- **In a real browser:** four battles in a row against a scripted opponent, with a win by better code, a win
+  because the opponent could not catch up, a defeat, a mistake before the solution, and a fourth battle that
+  did not count. **Rematch** was pressed first by one player and then by the other. In a fifth battle, the
+  clock ran to the early end. The battle stopped at exactly that moment, and the winner was decided 0.01
+  seconds later. Windows 375, 1100, 1211 and 1366 pixels wide.
+- **Against the running server as a dishonest player:** 43 checks. Forged points in a request, 30 solutions
+  in the same moment, 20 surrenders while code is checked, 30 rematches at once, and strangers who want the
+  result. Every battle had exactly one result, and nobody was rewarded twice.
+- **How fair are the points for efficiency?** 22 programs were measured 16 times each in the real sandbox
+  before the limits were chosen.
+- **Updating:** the new version updated a copy of the real development database, which was still in the state
+  of Phase 7. The account and its battles kept everything. A battle from the time before there were points can
+  be opened, and even a rematch works.
+- Backend: 772 automated tests. Website: 152 automated tests and the code check (oxlint).
+- **Do the tests notice mistakes?** 78 faults were built into copies of the backend and 34 into copies of
+  the website. The tests found all 112.
+
+### Found and fixed while testing
+
+- **The planned rule for efficiency was unfair.** The same program can need several times as long as a moment
+  before. With one measurement, our own best solutions would have lost points in about 15 of 100 battles.
+  Now the reference is the middle of five measurements, slow code gets up to three tries, and the limits are
+  wider. That leaves under 1 of 100.
+- **A verdict could arrive after the battle was over and change finished code** (since Phase 8). Finished
+  code now never changes again.
+- A new measurement of our own solution could move the points of a battle that was already running. Each
+  battle now keeps the time it started with.
+- The battle could have ended early although older code of the leader was still waiting for its check.
+- After solving the question, the page still said that Ctrl+Enter submits.
+
+### Known limits
+
+- **Only clearly slower code loses points for efficiency.** Starting Java takes most of the measured time,
+  so small differences cannot be seen.
+- **After the update, all questions are measured again** when the backend starts. That takes a few minutes.
+  Until then, correct code gets all points for efficiency.
+- Somebody with several accounts can still win against themselves. Three battles a day count for each pair.
+- An offer for a rematch is only visible on the result page. Notifications follow in Phase 10.
+- Battles from Phase 8 have no result. The page says so.
+
+### To handle later
+
+- **Phase 10:** ranks, levels, achievements, leaderboards and notifications. XP for solving a practice
+  question for the first time. Every reward goes through `BattleXp` or a neighbour of it, and the database
+  refuses the same reward twice.
+- **Phase 13:** look for pairs of accounts that only play against each other.
 
 ## Phase 8
 

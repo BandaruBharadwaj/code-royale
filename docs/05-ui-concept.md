@@ -41,7 +41,7 @@ am I facing, how much time is left, and who is ahead.
 | 4 | Matchmaking | `/battle/find` | Player | 7 |
 | 5 | Friend lobby | `/battle/lobby/:code` | Player | 7 |
 | 6 | Live battle | `/battle/:id` | Participants | 8 |
-| 7 | Battle result | `/battle/:id/result` | Participants | 9 |
+| 7 | Battle result | `/battle/:id`, after the end | Participants | 9 |
 | 8 | Practice arena | `/practice`, `/practice/:slug` | Player | 5 |
 | 9 | Learning worlds | `/learn`, `/learn/:world` | Player | 11 |
 | 10 | Leaderboard | `/leaderboard` | Player | 10 |
@@ -124,6 +124,8 @@ One large action, and everything else is smaller.
   have reduced motion in their system settings. The title of the browser tab shows the time too.
 - Opponent events never cover the editor or take the keyboard focus.
 - If the connection is lost, a line below the timer says so. The editor keeps working.
+- As soon as one player has solved the question, a line below the timer tells both what that means, and the
+  timer runs to the moment from which nobody can catch up.
 - The code of a battle is kept in the browser separately from practice. After the battle, **Practise this
   question** continues with it, unless there is already code from practice.
 
@@ -138,14 +140,22 @@ One large action, and everything else is smaller.
 │   Time           62  ████████           █████████          66    │
 │   Efficiency     80  ████████████████   ██████████         50    │
 │                                                                  │
-│   + 100 XP     Rating 1084 → 1099     Unlocked: First Blood      │
+│   + 100 XP     Rating 1084 → 1101 (+17)                          │
 │                                                                  │
-│   [ Rematch ]   [ Next match ]   [ Study: HashMaps ]             │
+│   [ Rematch ]                                                    │
+│   [ Next match ]   [ Practise this question ]   [ Arena ]        │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-The breakdown shows exactly why someone won. A defeat uses the same layout, still shows
-what was earned, and offers the topic to study.
+The breakdown shows exactly why someone won, and a sentence below the headline says it in words, for example
+"Both of you solved it, and you have more points." A defeat uses the same layout and still shows what was
+earned.
+
+- The result has no address of its own. The battle page changes when the battle is over, so a link to a
+  battle always shows its current state.
+- If the opponent wants to play again, the button **Rematch** changes to **Accept the rematch**.
+- A battle that did not count says why, instead of showing a rating that has not changed.
+- Unlocked achievements (Phase 10) and the topic to study (Phase 11) will follow here.
 
 ## Motion
 
@@ -154,7 +164,7 @@ what was earned, and offers the topic to study.
 | Match found | The two player cards slide in. The title of the browser tab changes too, for players who are looking at another tab |
 | Countdown | 3, 2, 1, then the question panel opens |
 | Tests judged | Test tiles turn over one after another |
-| Victory | Scores count up, then a short light sweep |
+| Result | The bars of both players grow outwards to their length |
 | Rank reached | Full-screen badge that can be skipped |
 
 Everything ends within a second or can be skipped. If the device asks for reduced motion,
