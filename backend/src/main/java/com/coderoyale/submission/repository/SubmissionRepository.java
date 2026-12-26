@@ -9,10 +9,17 @@ import java.util.UUID;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionStatus;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
+
+	/** The sandbox and the end of a battle may want to change the same submission. They wait for each other here. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select submission from Submission submission where submission.id = :id")
+	Optional<Submission> findForChange(UUID id);
 
 	Optional<Submission> findByUserIdAndIdempotencyKey(Long userId, String idempotencyKey);
 
@@ -56,6 +63,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
 					com.coderoyale.submission.domain.SubmissionStatus.RUNNING)""")
 	List<UUID> findUnfinishedIds(Collection<Long> participantIds);
 
+	boolean existsByParticipantIdAndStatus(Long participantId, SubmissionStatus status);
+
 	boolean existsByParticipantIdAndCodeHashAndStatusNot(Long participantId, String codeHash, SubmissionStatus status);
 
 	Optional<Submission> findFirstByParticipantIdOrderByReceivedAtDesc(Long participantId);
@@ -68,13 +77,6 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
 			where submission.participantId in :participantIds
 			order by submission.receivedAt""")
 	List<Sent> findSent(Collection<Long> participantIds);
-
-	/** How many of these players have passed all tests. */
-	@Query("""
-			select count(distinct submission.participantId) from Submission submission
-			where submission.participantId in :participantIds
-				and submission.status = com.coderoyale.submission.domain.SubmissionStatus.ACCEPTED""")
-	long countSolvedBy(Collection<Long> participantIds);
 
 	interface Sent {
 

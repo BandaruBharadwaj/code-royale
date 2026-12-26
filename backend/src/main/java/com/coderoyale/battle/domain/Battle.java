@@ -47,10 +47,19 @@ public class Battle {
 
 	private Instant deadlineAt;
 
+	/** How long our own solution needs. Remembered here, so that it stays the same for the whole battle. */
+	private Integer referenceTimeMs;
+
+	/** From then on, the player who is behind can no longer win. Empty if that is not before the deadline. */
+	private Instant clinchedAt;
+
 	/** When playing stopped. After that, the last code may still be checked. */
 	private Instant endedAt;
 
 	private Instant completedAt;
+
+	/** The battle after which the same two players meet again. Empty for most battles. */
+	private UUID rematchOf;
 
 	/** Goes up with every change that players can see. */
 	private int revision;
@@ -73,6 +82,13 @@ public class Battle {
 	public static Battle againstFriend(Difficulty difficulty, String inviteCode, Instant createdAt,
 			Instant expiresAt) {
 		return new Battle(MatchType.FRIEND, BattleStatus.LOBBY, difficulty, inviteCode, createdAt, expiresAt);
+	}
+
+	/** Opens a lobby that waits for the opponent of an earlier battle. */
+	public static Battle rematchOf(Battle before, String inviteCode, Instant createdAt, Instant expiresAt) {
+		Battle battle = againstFriend(before.difficulty, inviteCode, createdAt, expiresAt);
+		battle.rematchOf = before.id;
+		return battle;
 	}
 
 	/** Both players are known already, so the ready check starts at once. */
@@ -102,8 +118,20 @@ public class Battle {
 	}
 
 	/** From now on, the players know the question. */
-	public void start() {
+	/** @param referenceTimeMs how long our own solution needs. Empty if nobody has measured it */
+	public void start(Integer referenceTimeMs) {
 		changeStatus(BattleStatus.COUNTDOWN, BattleStatus.IN_PROGRESS);
+		this.referenceTimeMs = referenceTimeMs;
+	}
+
+	/** Has to be called after every verdict. The deadline means that the battle does not end early. */
+	public void planEnd(Instant end) {
+		this.clinchedAt = end.isBefore(this.deadlineAt) ? end : null;
+	}
+
+	/** When the battle ends if nothing else happens. */
+	public Instant getPlannedEnd() {
+		return (this.clinchedAt != null) ? this.clinchedAt : this.deadlineAt;
 	}
 
 	/** Nobody can send code any more. Code that arrived before still counts. */
@@ -193,12 +221,24 @@ public class Battle {
 		return this.deadlineAt;
 	}
 
+	public Integer getReferenceTimeMs() {
+		return this.referenceTimeMs;
+	}
+
+	public Instant getClinchedAt() {
+		return this.clinchedAt;
+	}
+
 	public Instant getEndedAt() {
 		return this.endedAt;
 	}
 
 	public Instant getCompletedAt() {
 		return this.completedAt;
+	}
+
+	public UUID getRematchOf() {
+		return this.rematchOf;
 	}
 
 	public int getRevision() {

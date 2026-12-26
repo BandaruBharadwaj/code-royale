@@ -2,6 +2,7 @@ package com.coderoyale.matchmaking.service;
 
 import java.time.Duration;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 import com.coderoyale.battle.service.BattleService;
@@ -54,6 +55,15 @@ public class ChallengeService {
 			this.line.leave(userId);
 			return battle;
 		});
+	}
+
+	/** Works like a challenge, but nobody has to send a link. */
+	public BattleView rematch(Long userId, UUID battleId) {
+		this.limiter.count("challenge " + userId, CHALLENGES_PER_MINUTE, Duration.ofMinutes(1));
+		this.users.getActivePlayer(userId);
+		BattleView battle = this.battles.rematch(userId, battleId);
+		this.line.leave(userId);
+		return battle;
 	}
 
 	/** Counts before trying, so many guesses at the same moment cannot slip through together. */

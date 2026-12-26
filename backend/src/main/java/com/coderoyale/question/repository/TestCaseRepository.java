@@ -1,6 +1,7 @@
 package com.coderoyale.question.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import com.coderoyale.question.domain.TestCase;
 
@@ -14,6 +15,9 @@ public interface TestCaseRepository extends JpaRepository<TestCase, Long> {
 	List<TestCase> findByQuestionIdAndHiddenFalseOrderByPosition(Long questionId);
 
 	int countByQuestionIdAndHiddenTrue(Long questionId);
+
+	@Query("select test.id from TestCase test where test.question.id = :questionId and test.hidden = true")
+	Set<Long> findHiddenIds(Long questionId);
 
 	/** With the hidden ones. Only for admins and for judging. */
 	List<TestCase> findByQuestionIdOrderByPosition(Long questionId);

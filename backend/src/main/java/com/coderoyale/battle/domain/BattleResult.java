@@ -2,6 +2,8 @@ package com.coderoyale.battle.domain;
 
 import java.time.Instant;
 
+import com.coderoyale.scoring.domain.Outcome;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -54,6 +56,13 @@ public class BattleResult {
 
 	public static BattleResult draw(Battle battle, EndReason endReason, Instant decidedAt) {
 		return new BattleResult(battle, BattleOutcome.DRAW, null, endReason, decidedAt);
+	}
+
+	public Outcome getOutcomeFor(Long userId) {
+		if (this.outcome == BattleOutcome.DRAW) {
+			return Outcome.DRAW;
+		}
+		return this.winnerUserId.equals(userId) ? Outcome.WIN : Outcome.LOSS;
 	}
 
 	public Long getId() {

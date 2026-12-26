@@ -4,11 +4,15 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.coderoyale.battle.domain.BattleParticipant;
 import com.coderoyale.battle.domain.BattleStatus;
+import com.coderoyale.battle.domain.EndReason;
 import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.service.QuestionDetails;
+import com.coderoyale.scoring.domain.Outcome;
+import com.coderoyale.scoring.domain.Score;
 import com.coderoyale.submission.service.SubmissionView;
 import com.coderoyale.user.service.PlayerCard;
 
@@ -21,15 +25,20 @@ import com.coderoyale.user.service.PlayerCard;
  * @param expiresAt until when the lobby or the ready check waits
  * @param startsAt empty until both players are ready
  * @param deadlineAt empty until the battle has started
+ * @param clinchedAt when the battle ends early, because from then on nobody can overtake the player who
+ * has solved it. Empty if that does not happen before the deadline
  * @param endedAt when playing stopped
  * @param serverTime lets the browser show the right time even if its own clock is wrong
  * @param question empty until the battle has started, because nobody may read it before
  * @param opponent empty until the friend has joined
  * @param work your own code, which your opponent never sees. Empty until the battle has started
+ * @param result empty until the battle is decided
+ * @param rematchOffered whether the opponent waits for you in a new lobby
  */
 public record BattleView(UUID id, int revision, MatchType matchType, BattleStatus status, Difficulty difficulty,
-		String inviteCode, Instant expiresAt, Instant startsAt, Instant deadlineAt, Instant endedAt,
-		Instant serverTime, QuestionDetails question, Player you, Player opponent, Work work) {
+		String inviteCode, Instant expiresAt, Instant startsAt, Instant deadlineAt, Instant clinchedAt,
+		Instant endedAt, Instant serverTime, QuestionDetails question, Player you, Player opponent, Work work,
+		Result result, boolean rematchOffered) {
 
 	/** @param attempts everything the player has sent in this battle, the oldest first */
 	public record Player(String username, String displayName, String avatarKey, int rating, ParticipantState state,
@@ -56,6 +65,26 @@ public record BattleView(UUID id, int revision, MatchType matchType, BattleStatu
 	 * @param lastSubmission what you sent last, with its verdict
 	 */
 	public record Work(int submissionsLeft, Instant nextSubmissionAt, SubmissionView lastSubmission) {
+	}
+
+	/**
+	 * How the battle ended for you.
+	 *
+	 * @param xp what you have earned
+	 */
+	public record Result(Outcome outcome, EndReason endReason, Points you, Points opponent, int xp) {
+	}
+
+	/** @param ratingBefore empty if the battle did not count, because you two have played too often */
+	public record Points(int total, int correctness, int time, int efficiency, Integer ratingBefore,
+			Integer ratingAfter) {
+
+		static Points of(BattleParticipant player) {
+			Score score = player.getScore();
+			return new Points(score.total(), score.correctness(), score.time(), score.efficiency(),
+					player.getRatingBefore(), player.getRatingAfter());
+		}
+
 	}
 
 }

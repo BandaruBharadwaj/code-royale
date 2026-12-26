@@ -34,9 +34,19 @@ public interface BattleRepository extends JpaRepository<Battle, UUID> {
 	@Query("""
 			select battle.id from Battle battle
 			where battle.status = com.coderoyale.battle.domain.BattleStatus.COUNTDOWN and battle.startsAt <= :now
-				or battle.status = com.coderoyale.battle.domain.BattleStatus.IN_PROGRESS and battle.deadlineAt <= :now
+				or battle.status = com.coderoyale.battle.domain.BattleStatus.IN_PROGRESS
+					and (battle.deadlineAt <= :now or battle.clinchedAt <= :now)
 				or battle.status = com.coderoyale.battle.domain.BattleStatus.EVALUATING""")
 	List<UUID> findDue(Instant now);
+
+	/** The battle in which the players of an earlier one meet again, if it is not over. */
+	@Query("""
+			select battle from Battle battle
+			where battle.rematchOf = :id
+				and battle.status not in (com.coderoyale.battle.domain.BattleStatus.CANCELLED,
+					com.coderoyale.battle.domain.BattleStatus.COMPLETED, com.coderoyale.battle.domain.BattleStatus.VOID)
+			order by battle.createdAt desc limit 1""")
+	Optional<Battle> findRematch(UUID id);
 
 	boolean existsByQuestionIdAndStatusNot(Long questionId, BattleStatus status);
 

@@ -1,6 +1,8 @@
 package com.coderoyale.question.service;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import com.coderoyale.question.domain.CodingQuestion;
 import com.coderoyale.question.domain.QuestionStatus;
@@ -33,6 +35,18 @@ public class QuestionJudgingService {
 	@Transactional(readOnly = true)
 	public JudgedQuestion get(Long id) {
 		return withTests(this.questions.findById(id).orElseThrow(QuestionAdminService::notFound));
+	}
+
+	/** Which tests are hidden, without loading them. */
+	@Transactional(readOnly = true)
+	public Set<Long> findHiddenTestIds(Long id) {
+		return this.tests.findHiddenIds(id);
+	}
+
+	/** How long our own solution works. Empty until the sandbox has measured it. */
+	@Transactional(readOnly = true)
+	public Optional<Integer> findReferenceMillis(Long id) {
+		return this.questions.findById(id).map(CodingQuestion::getReferenceTimeMs);
 	}
 
 	@Transactional(readOnly = true)

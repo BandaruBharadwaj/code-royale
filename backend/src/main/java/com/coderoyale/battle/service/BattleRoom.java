@@ -13,6 +13,7 @@ import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.battle.repository.BattleParticipantRepository;
 import com.coderoyale.battle.repository.BattleRepository;
 import com.coderoyale.common.web.ApiException;
+import com.coderoyale.question.service.QuestionJudgingService;
 import com.coderoyale.submission.service.BattleCodeJudgedEvent;
 import com.coderoyale.submission.service.BattleCodeService;
 import com.coderoyale.submission.service.RunView;
@@ -42,6 +43,10 @@ public class BattleRoom {
 
 	private final BattleCodeService code;
 
+	private final QuestionJudgingService questions;
+
+	private final BattleReferee referee;
+
 	private final BattleViews views;
 
 	private final TransactionTemplate transaction;
@@ -51,10 +56,13 @@ public class BattleRoom {
 	private final Clock clock;
 
 	BattleRoom(BattleRepository battles, BattleParticipantRepository participants, BattleCodeService code,
-			BattleViews views, TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
+			QuestionJudgingService questions, BattleReferee referee, BattleViews views,
+			TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
 		this.code = code;
+		this.questions = questions;
+		this.referee = referee;
 		this.views = views;
 		this.transaction = transaction;
 		this.events = events;
@@ -122,8 +130,8 @@ public class BattleRoom {
 			Room room = lock(id);
 			update(room);
 			room.battle().touch();
-			if (room.battle().getStatus() == BattleStatus.IN_PROGRESS && this.code.haveAllSolved(room.playerIds())) {
-				room.battle().stop(room.now());
+			if (room.battle().getStatus() == BattleStatus.IN_PROGRESS) {
+				room.battle().planEnd(this.referee.findEnd(room.battle(), room.players(), room.now()));
 				update(room);
 			}
 			changed(room.battle());
@@ -163,10 +171,10 @@ public class BattleRoom {
 			room.release();
 		}
 		if (battle.getStatus() == BattleStatus.COUNTDOWN && !now.isBefore(battle.getStartsAt())) {
-			battle.start();
+			battle.start(this.questions.findReferenceMillis(battle.getQuestionId()).orElse(null));
 		}
-		if (battle.getStatus() == BattleStatus.IN_PROGRESS && !now.isBefore(battle.getDeadlineAt())) {
-			battle.stop(battle.getDeadlineAt());
+		if (battle.getStatus() == BattleStatus.IN_PROGRESS && !now.isBefore(battle.getPlannedEnd())) {
+			battle.stop(battle.getPlannedEnd());
 		}
 		if (battle.getStatus() == BattleStatus.EVALUATING) {
 			finishIfJudged(room);
@@ -181,10 +189,9 @@ public class BattleRoom {
 		if (!judged && room.now().isBefore(room.battle().getEndedAt().plus(JUDGING))) {
 			return;
 		}
-		if (!judged) {
-			this.code.giveUp(room.playerIds());
-		}
-		if (judged || room.hasSurrender()) {
+		boolean unknown = !judged && this.code.giveUp(room.playerIds());
+		if (!unknown || room.hasSurrender()) {
+			this.referee.decide(room.battle(), room.players(), room.now());
 			room.battle().complete(room.now());
 		}
 		else {

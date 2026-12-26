@@ -8,11 +8,16 @@ import java.util.stream.Collectors;
 
 import com.coderoyale.battle.domain.Battle;
 import com.coderoyale.battle.domain.BattleParticipant;
+import com.coderoyale.battle.domain.BattleStatus;
 import com.coderoyale.battle.repository.BattleParticipantRepository;
 import com.coderoyale.battle.repository.BattleRepository;
+import com.coderoyale.battle.repository.BattleResultRepository;
 import com.coderoyale.battle.service.BattleView.Player;
+import com.coderoyale.battle.service.BattleView.Points;
+import com.coderoyale.battle.service.BattleView.Result;
 import com.coderoyale.battle.service.BattleView.Work;
 import com.coderoyale.common.web.ApiException;
+import com.coderoyale.gamification.service.XpService;
 import com.coderoyale.question.service.QuestionService;
 import com.coderoyale.submission.service.Attempt;
 import com.coderoyale.submission.service.BattleCodeService;
@@ -32,21 +37,27 @@ class BattleViews {
 
 	private final BattleParticipantRepository participants;
 
+	private final BattleResultRepository results;
+
 	private final QuestionService questions;
 
 	private final BattleCodeService code;
 
 	private final UserService users;
 
+	private final XpService xp;
+
 	private final Clock clock;
 
-	BattleViews(BattleRepository battles, BattleParticipantRepository participants, QuestionService questions,
-			BattleCodeService code, UserService users, Clock clock) {
+	BattleViews(BattleRepository battles, BattleParticipantRepository participants, BattleResultRepository results,
+			QuestionService questions, BattleCodeService code, UserService users, XpService xp, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
+		this.results = results;
 		this.questions = questions;
 		this.code = code;
 		this.users = users;
+		this.xp = xp;
 		this.clock = clock;
 	}
 
@@ -77,9 +88,35 @@ class BattleViews {
 			.orElse(null);
 		return new BattleView(battle.getId(), battle.getRevision(), battle.getMatchType(), battle.getStatus(),
 				battle.getDifficulty(), battle.getInviteCode(), battle.getExpiresAt(), battle.getStartsAt(),
-				started ? battle.getDeadlineAt() : null, battle.getEndedAt(), this.clock.instant(),
+				started ? battle.getDeadlineAt() : null, battle.getClinchedAt(), battle.getEndedAt(),
+				this.clock.instant(),
 				started ? this.questions.getForBattle(battle.getQuestionId()) : null, player(me, cards, attempts),
-				opponent, started ? work(me, attempts.getOrDefault(me.getId(), List.of())) : null);
+				opponent, started ? work(me, attempts.getOrDefault(me.getId(), List.of())) : null,
+				result(battle, players, me), isRematchOffered(battle, me));
+	}
+
+	/** Battles that ended before there were points have no result. */
+	private Result result(Battle battle, List<BattleParticipant> players, BattleParticipant me) {
+		if (battle.getStatus() != BattleStatus.COMPLETED) {
+			return null;
+		}
+		BattleParticipant opponent = players.stream().filter((player) -> player != me).findFirst().orElseThrow();
+		return this.results.findByBattleId(battle.getId())
+			.map((result) -> new Result(result.getOutcomeFor(me.getUserId()), result.getEndReason(),
+					Points.of(me), Points.of(opponent), this.xp.findBattleXp(me.getUserId(), battle.getId())))
+			.orElse(null);
+	}
+
+	/** Whether the opponent waits in a new lobby. */
+	private boolean isRematchOffered(Battle battle, BattleParticipant me) {
+		if (battle.getStatus() != BattleStatus.COMPLETED && battle.getStatus() != BattleStatus.VOID) {
+			return false;
+		}
+		return this.battles.findRematch(battle.getId())
+			.filter((rematch) -> rematch.getStatus() == BattleStatus.LOBBY && !rematch.isExpiredAt(this.clock.instant()))
+			.map((rematch) -> this.participants.findByBattleIdOrderById(rematch.getId()))
+			.filter((players) -> players.stream().noneMatch((player) -> player.getUserId().equals(me.getUserId())))
+			.isPresent();
 	}
 
 	/** For somebody who does not belong to the battle yet. */

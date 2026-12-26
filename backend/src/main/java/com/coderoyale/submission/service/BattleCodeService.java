@@ -5,18 +5,24 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.coderoyale.common.AttemptLimiter;
 import com.coderoyale.common.web.ApiException;
+import com.coderoyale.evaluation.domain.TestVerdict;
 import com.coderoyale.evaluation.service.Evaluator;
 import com.coderoyale.evaluation.service.JudgeQueue;
 import com.coderoyale.evaluation.service.JudgeQueue.Urgency;
 import com.coderoyale.question.service.JudgedQuestion;
 import com.coderoyale.question.service.QuestionJudgingService;
+import com.coderoyale.scoring.domain.JudgedCode;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionStatus;
 import com.coderoyale.submission.repository.SubmissionRepository;
+import com.coderoyale.submission.repository.SubmissionResultRepository;
+import com.coderoyale.submission.repository.SubmissionResultRepository.CheckedTest;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
@@ -34,13 +40,15 @@ public class BattleCodeService {
 
 	private static final int RUNS_PER_MINUTE = 20;
 
-	private static final int SUBMISSIONS_PER_BATTLE = 20;
+	public static final int SUBMISSIONS_PER_BATTLE = 20;
 
 	private static final Duration BETWEEN_SUBMISSIONS = Duration.ofSeconds(10);
 
 	private final QuestionJudgingService questions;
 
 	private final SubmissionRepository submissions;
+
+	private final SubmissionResultRepository results;
 
 	private final SubmissionViews views;
 
@@ -54,11 +62,12 @@ public class BattleCodeService {
 
 	private final ApplicationEventPublisher events;
 
-	BattleCodeService(QuestionJudgingService questions, SubmissionRepository submissions, SubmissionViews views,
-			Evaluator evaluator, SubmissionJudge judge, JudgeQueue queue, AttemptLimiter limiter,
-			ApplicationEventPublisher events) {
+	BattleCodeService(QuestionJudgingService questions, SubmissionRepository submissions,
+			SubmissionResultRepository results, SubmissionViews views, Evaluator evaluator, SubmissionJudge judge,
+			JudgeQueue queue, AttemptLimiter limiter, ApplicationEventPublisher events) {
 		this.questions = questions;
 		this.submissions = submissions;
+		this.results = results;
 		this.views = views;
 		this.evaluator = evaluator;
 		this.judge = judge;
@@ -89,6 +98,7 @@ public class BattleCodeService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void submit(Long userId, Long questionId, Long participantId, String idempotencyKey, String sourceCode,
 			Instant now) {
+		requireUnsolved(participantId);
 		String codeHash = CodeHash.of(sourceCode);
 		if (this.submissions.existsByParticipantIdAndCodeHashAndStatusNot(participantId, codeHash,
 				SubmissionStatus.SYSTEM_ERROR)) {
@@ -140,9 +150,43 @@ public class BattleCodeService {
 		return this.submissions.findFirstByParticipantIdOrderByReceivedAtDesc(participantId).map(this.views::of);
 	}
 
+	/** What the points of a player depend on. Code that nobody could check is not in it. */
 	@Transactional(readOnly = true)
-	public boolean haveAllSolved(Collection<Long> participantIds) {
-		return this.submissions.countSolvedBy(participantIds) == participantIds.size();
+	public List<JudgedCode> findJudged(Long questionId, Long participantId) {
+		Set<Long> hidden = this.questions.findHiddenTestIds(questionId);
+		return this.results.findCheckedTests(participantId)
+			.stream()
+			.collect(Collectors.groupingBy(CheckedTest::getSubmissionId))
+			.values()
+			.stream()
+			.map((tests) -> toJudgedCode(tests, hidden))
+			.toList();
+	}
+
+	private static JudgedCode toJudgedCode(List<CheckedTest> tests, Set<Long> hidden) {
+		int publicPassed = 0;
+		int hiddenPassed = 0;
+		int hiddenTests = 0;
+		for (CheckedTest test : tests) {
+			int passed = (test.getVerdict() == TestVerdict.PASSED) ? 1 : 0;
+			if (hidden.contains(test.getTestCaseId())) {
+				hiddenPassed += passed;
+				hiddenTests++;
+			}
+			else {
+				publicPassed += passed;
+			}
+		}
+		CheckedTest first = tests.getFirst();
+		return new JudgedCode(first.getReceivedAt(), publicPassed, tests.size() - hiddenTests, hiddenPassed,
+				hiddenTests, first.getRuntimeMs());
+	}
+
+	/** Whoever has solved the question is finished and only waits for the opponent. */
+	private void requireUnsolved(Long participantId) {
+		if (this.submissions.existsByParticipantIdAndStatus(participantId, SubmissionStatus.ACCEPTED)) {
+			throw new ApiException(HttpStatus.CONFLICT, "You have solved this question, so you are finished.");
+		}
 	}
 
 	@Transactional(readOnly = true)
@@ -150,10 +194,20 @@ public class BattleCodeService {
 		return this.submissions.findUnfinishedIds(participantIds).isEmpty();
 	}
 
-	/** The sandbox did not check this code in time. */
+	/**
+	 * The sandbox did not check this code in time. Returns false if it was faster in the last moment,
+	 * so that everything is judged after all.
+	 */
 	@Transactional(propagation = Propagation.MANDATORY)
-	public void giveUp(Collection<Long> participantIds) {
-		this.submissions.findAllById(this.submissions.findUnfinishedIds(participantIds)).forEach(Submission::giveUp);
+	public boolean giveUp(Collection<Long> participantIds) {
+		List<Submission> unfinished = this.submissions.findUnfinishedIds(participantIds)
+			.stream()
+			.sorted()
+			.map((id) -> this.submissions.findForChange(id).orElseThrow())
+			.filter((submission) -> !submission.isFinished())
+			.toList();
+		unfinished.forEach(Submission::giveUp);
+		return !unfinished.isEmpty();
 	}
 
 	/**

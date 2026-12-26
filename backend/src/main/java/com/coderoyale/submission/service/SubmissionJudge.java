@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
 
 import com.coderoyale.evaluation.domain.Evaluation;
 import com.coderoyale.evaluation.domain.TestOutcome;
+import com.coderoyale.evaluation.domain.Verdict;
 import com.coderoyale.evaluation.service.Evaluator;
 import com.coderoyale.evaluation.service.JudgeQueue;
 import com.coderoyale.evaluation.service.JudgeQueue.Urgency;
@@ -17,6 +18,7 @@ import com.coderoyale.evaluation.service.SandboxReadyEvent;
 import com.coderoyale.evaluation.service.SandboxUnavailableException;
 import com.coderoyale.question.service.JudgedQuestion;
 import com.coderoyale.question.service.QuestionJudgingService;
+import com.coderoyale.scoring.service.Efficiency;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionResult;
 import com.coderoyale.submission.repository.SubmissionRepository;
@@ -42,6 +44,9 @@ class SubmissionJudge {
 
 	/** So many times, code may fail while the sandbox works for other code. */
 	private static final int CHANCES = 2;
+
+	/** So many times, correct code is measured if it looks slow. Then the fastest time counts. */
+	private static final int MEASUREMENTS = 3;
 
 	private final SubmissionRepository submissions;
 
@@ -143,10 +148,14 @@ class SubmissionJudge {
 
 	private void judgeNow(UUID id, Submission submission) {
 		try {
-			change(id, Submission::start);
+			if (!change(id, Submission::start)) {
+				return;
+			}
 			JudgedQuestion question = this.questions.get(submission.getQuestionId());
 			Evaluation evaluation = this.evaluator.evaluate(submission.getSourceCode(), question, question.tests());
-			this.transaction.executeWithoutResult((status) -> save(id, question, evaluation));
+			Evaluation fair = (submission.getParticipantId() != null) ? measureAgain(submission, question, evaluation)
+					: evaluation;
+			change(id, (unfinished) -> save(unfinished, question, fair));
 		}
 		catch (RuntimeException ex) {
 			if (Thread.currentThread().isInterrupted()) {
@@ -166,6 +175,31 @@ class SubmissionJudge {
 				change(id, Submission::giveUp);
 			}
 		}
+	}
+
+	/**
+	 * The same code can take three times as long while the computer is busy. In a battle that costs
+	 * points, so code gets more chances to show how fast it is. Only its time can change by that.
+	 */
+	private Evaluation measureAgain(Submission submission, JudgedQuestion question, Evaluation evaluation) {
+		if (evaluation.verdict() != Verdict.ACCEPTED) {
+			return evaluation;
+		}
+		Integer reference = this.questions.findReferenceMillis(question.id()).orElse(null);
+		Integer fastest = evaluation.cpuMillis();
+		for (int i = 1; i < MEASUREMENTS && Efficiency.points(fastest, reference) < Efficiency.MOST_POINTS; i++) {
+			try {
+				Evaluation again = this.evaluator.evaluate(submission.getSourceCode(), question, question.tests());
+				if (again.verdict() == Verdict.ACCEPTED && again.cpuMillis() != null) {
+					fastest = Math.min(fastest, again.cpuMillis());
+				}
+			}
+			catch (SandboxUnavailableException ex) {
+				// The verdict is known already, so nobody has to wait for the sandbox
+				break;
+			}
+		}
+		return evaluation.withCpuMillis(fastest);
 	}
 
 	/**
@@ -192,20 +226,20 @@ class SubmissionJudge {
 			.forEach((id) -> this.queue.start(Urgency.BACKGROUND, () -> judge(id)));
 	}
 
-	private Submission change(UUID id, Consumer<Submission> change) {
-		return this.transaction.execute((status) -> {
-			Submission submission = this.submissions.findById(id).orElseThrow();
+	/** Returns false if the submission is finished, because then nothing may change any more. */
+	private boolean change(UUID id, Consumer<Submission> change) {
+		return Boolean.TRUE.equals(this.transaction.execute((status) -> {
+			Submission submission = this.submissions.findForChange(id).orElseThrow();
+			if (submission.isFinished()) {
+				// The battle did not wait any longer
+				return false;
+			}
 			change.accept(submission);
-			return submission;
-		});
+			return true;
+		}));
 	}
 
-	private void save(UUID id, JudgedQuestion question, Evaluation evaluation) {
-		Submission submission = this.submissions.findById(id).orElseThrow();
-		if (submission.isFinished()) {
-			// The battle did not wait any longer
-			return;
-		}
+	private void save(Submission submission, JudgedQuestion question, Evaluation evaluation) {
 		submission.finish(evaluation);
 		this.results.saveAll(IntStream.range(0, question.tests().size()).mapToObj((i) -> {
 			TestOutcome outcome = evaluation.tests().get(i);

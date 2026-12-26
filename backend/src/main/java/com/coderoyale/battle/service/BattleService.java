@@ -72,9 +72,35 @@ public class BattleService {
 	public BattleView openLobby(Long userId, Difficulty difficulty) {
 		requireQuestion(difficulty);
 		Instant now = this.clock.instant();
-		Battle battle = this.battles
-			.save(Battle.againstFriend(difficulty, InviteCodes.create(), now, now.plus(LOBBY)));
+		return open(Battle.againstFriend(difficulty, InviteCodes.create(), now, now.plus(LOBBY)), userId);
+	}
+
+	private BattleView open(Battle lobby, Long userId) {
+		Battle battle = this.battles.save(lobby);
 		return this.views.of(battle, List.of(join(battle, userId)), userId);
+	}
+
+	/**
+	 * Lets the players of a battle that is over meet again. The first one opens a lobby and the
+	 * second one joins it. The lock on the old battle makes sure that they do not open two.
+	 */
+	@Transactional
+	public BattleView rematch(Long userId, UUID id) {
+		Battle before = this.battles.findForChange(id).orElseThrow(BattleViews::notFound);
+		BattleViews.find(this.participants.findByBattleIdOrderById(id), userId);
+		if (before.getStatus() != BattleStatus.COMPLETED && before.getStatus() != BattleStatus.VOID) {
+			throw new ApiException(HttpStatus.CONFLICT, "This battle is not over yet.");
+		}
+		Instant now = this.clock.instant();
+		Optional<Battle> open = this.battles.findRematch(id).filter((battle) -> !battle.isExpiredAt(now));
+		if (open.isPresent()) {
+			return joinLobby(userId, open.get().getInviteCode());
+		}
+		requireQuestion(before.getDifficulty());
+		BattleView lobby = open(Battle.rematchOf(before, InviteCodes.create(), now, now.plus(LOBBY)), userId);
+		before.touch();
+		changed(before);
+		return lobby;
 	}
 
 	/** Joining again changes nothing and shows the battle. */
@@ -230,6 +256,10 @@ public class BattleService {
 		// Before the events, because a listener may want to match the players again at once
 		this.battles.flush();
 		changed(battle);
+		if (battle.getRematchOf() != null) {
+			// The page of the earlier battle must not invite to a closed lobby
+			this.events.publishEvent(new BattleChangedEvent(battle.getRematchOf()));
+		}
 		if (battle.getMatchType() == MatchType.RANDOM && !stillInterested.isEmpty()) {
 			this.events.publishEvent(
 					new ReadyCheckFailedEvent(stillInterested.stream().map(BattleParticipant::getUserId).toList()));

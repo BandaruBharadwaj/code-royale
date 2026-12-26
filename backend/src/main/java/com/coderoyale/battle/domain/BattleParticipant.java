@@ -1,5 +1,7 @@
 package com.coderoyale.battle.domain;
 
+import com.coderoyale.scoring.domain.Score;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -66,6 +68,18 @@ public class BattleParticipant {
 		this.state = ParticipantState.SURRENDERED;
 	}
 
+	public void setScore(Score score) {
+		this.correctnessPoints = score.correctness();
+		this.timePoints = score.time();
+		this.efficiencyPoints = score.efficiency();
+		this.finalScore = score.total();
+	}
+
+	public void setRating(int before, int after) {
+		this.ratingBefore = before;
+		this.ratingAfter = after;
+	}
+
 	/** Lets the player start another battle, because this one is over. */
 	public void release() {
 		this.active = false;
@@ -91,8 +105,19 @@ public class BattleParticipant {
 		return this.active;
 	}
 
-	public Integer getFinalScore() {
-		return this.finalScore;
+	/** Empty until the battle is decided. */
+	public Score getScore() {
+		return (this.finalScore != null)
+				? new Score(this.correctnessPoints, this.timePoints, this.efficiencyPoints) : null;
+	}
+
+	/** Empty if the battle did not count. */
+	public Integer getRatingBefore() {
+		return this.ratingBefore;
+	}
+
+	public Integer getRatingAfter() {
+		return this.ratingAfter;
 	}
 
 }

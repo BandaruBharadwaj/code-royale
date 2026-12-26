@@ -27,6 +27,11 @@ public record Evaluation(Verdict verdict, String compilerMessage, List<TestOutco
 		return new Evaluation(Verdict.COMPILE_ERROR, message, tests, null, null);
 	}
 
+	/** The same result with another measurement. */
+	public Evaluation withCpuMillis(Integer cpuMillis) {
+		return new Evaluation(this.verdict, this.compilerMessage, this.tests, cpuMillis, this.memoryKb);
+	}
+
 	public int passedTests() {
 		return (int) this.tests.stream().filter(TestOutcome::passed).count();
 	}
