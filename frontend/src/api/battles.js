@@ -69,6 +69,11 @@ export async function surrender(id) {
   return withClock(await api.post(`/battles/${id}/surrender`))
 }
 
+/** Opens a lobby for both players of a battle that is over, or joins it if the other one was faster. */
+export async function askForRematch(id) {
+  return withClock(await api.post(`/battles/${id}/rematch`))
+}
+
 /** Joins the line for a random opponent. Its state is NOT_WAITING, WAITING or IN_BATTLE. */
 export async function startSearch(difficulty) {
   return withClock(await api.post('/matchmaking/queue', { difficulty }))

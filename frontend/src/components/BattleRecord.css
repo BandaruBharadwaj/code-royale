@@ -1,0 +1,27 @@
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 0;
+}
+
+.record dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.record dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.record__xp {
+  color: var(--gold);
+}
+
+.record__error {
+  margin: 0;
+  color: var(--muted);
+}

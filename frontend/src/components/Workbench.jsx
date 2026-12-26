@@ -20,7 +20,7 @@ const VIEWS = { question: 'Question', code: 'Code', tests: 'Tests' }
  * - draftKey: the name under which the code is saved in this browser
  * - attempt: what happened with the code, see useAttempt.js
  * - onSend: gets 'run' or 'submit' and the code
- * - run, submit: the buttons as { label, isBusy }
+ * - run, submit: the buttons as { label, isBusy }, and isOver when nothing can be submitted any more
  * - above, actions, note, news: what a page adds above the question, to the buttons and beside the tests
  */
 export default function Workbench({ question, draftKey, attempt, onSend, run, submit, ...added }) {
@@ -70,8 +70,12 @@ export default function Workbench({ question, draftKey, attempt, onSend, run, su
         <div className="solve__notes">
           {note && <p>{note}</p>}
           <p>
-            <kbd>Ctrl</kbd>+<kbd>Enter</kbd> submits. <kbd>Ctrl</kbd>+<kbd>M</kbd>, then <kbd>Tab</kbd> leaves the
-            editor.
+            {!submit.isOver && (
+              <>
+                <kbd>Ctrl</kbd>+<kbd>Enter</kbd> submits.{' '}
+              </>
+            )}
+            <kbd>Ctrl</kbd>+<kbd>M</kbd>, then <kbd>Tab</kbd> leaves the editor.
           </p>
         </div>
         {/* Not disabled while waiting, because a disabled button loses the keyboard focus */}

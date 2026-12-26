@@ -1,12 +1,15 @@
 import { Link } from 'react-router'
 
 import Avatar from '../components/Avatar.jsx'
+import BattleRecord from '../components/BattleRecord.jsx'
 import StartBattle from '../components/StartBattle.jsx'
+import { usePlayer } from '../components/usePlayer.js'
 import { useSession } from '../session/session.js'
 import './ArenaPage.css'
 
 export default function ArenaPage() {
   const { user } = useSession()
+  const loaded = usePlayer(user.username)
 
   return (
     <main className="arena wrap">
@@ -23,6 +26,9 @@ export default function ArenaPage() {
         <div>
           <p className="player-card__name">{user.displayName}</p>
           <p className="player-card__username">@{user.username}</p>
+          <div className="player-card__record">
+            <BattleRecord {...loaded} />
+          </div>
           <Link className="button button--quiet" to={`/players/${user.username}`}>
             View profile
           </Link>

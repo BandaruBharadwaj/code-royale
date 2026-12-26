@@ -10,9 +10,10 @@ const LOST = 'No connection. We keep trying to send your code.'
 
 /**
  * Runs and sends code in a battle. `attempt` is like the one of useAttempt.js. The verdict comes
- * with the battle, so it is still there after a reload. `update` shows a newer battle.
+ * with the battle, so it is still there after a reload. Whoever `hasSolved` it is finished. `update`
+ * shows a newer battle.
  */
-export function useBattleCode(battle, update) {
+export function useBattleCode(battle, hasSolved, update) {
   const { lastSubmission, nextSubmissionAt } = battle.work
   const secondsToWait = useSecondsUntil(nextSubmissionAt, battle.clockAhead)
   const isChecking = lastSubmission !== null && UNFINISHED.includes(lastSubmission.status)
@@ -31,7 +32,7 @@ export function useBattleCode(battle, update) {
 
   const canRun = !own?.isWaiting && !(isChecking && secondsToWait > 0)
   // Seconds count, so submitting neither waits for a run nor for a slow sandbox
-  const canSubmit = !(own?.isWaiting && own.kind === 'submit') && secondsToWait === 0
+  const canSubmit = !hasSolved && !(own?.isWaiting && own.kind === 'submit') && secondsToWait === 0
 
   async function start(kind, code) {
     if (!(kind === 'run' ? canRun : canSubmit)) return

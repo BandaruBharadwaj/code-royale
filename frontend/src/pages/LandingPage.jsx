@@ -59,7 +59,7 @@ export default function LandingPage() {
               </a>
             </div>
             <p className="hero__note">
-              The battles are open. We are still building scores, ranks and tournaments.
+              The battles are open. We are still building leaderboards, achievements and tournaments.
             </p>
           </div>
           <ExampleBattle />

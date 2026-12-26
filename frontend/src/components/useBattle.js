@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { getBattle } from '../api/battles.js'
 import { listenToBattles } from '../api/live.js'
+import { endOf } from './battleEnd.js'
 import { usePolled } from './usePolled.js'
 
 /** The server tells us about changes. We only ask in case a message was lost. */
@@ -20,7 +21,8 @@ export function useBattle(id) {
   const load = useCallback((signal) => getBattle(id, signal), [id])
   const answer = usePolled(load, isLive ? ASK_WHILE_LIVE_MS : ASK_WITHOUT_LIVE_MS, isOver)
   const { data: battle, error, update, askNow } = answer
-  const isClosed = Boolean(error || (battle && isOver(battle)))
+  // After the end, the opponent may still ask for a rematch
+  const isClosed = Boolean(error || battle?.status === 'CANCELLED')
 
   useEffect(() => {
     if (isClosed) return undefined
@@ -30,7 +32,7 @@ export function useBattle(id) {
   }, [id, isClosed, update])
 
   // Both players should see the question at the same moment, so nobody waits for a message
-  const next = { COUNTDOWN: battle?.startsAt, IN_PROGRESS: battle?.deadlineAt }[battle?.status]
+  const next = { COUNTDOWN: battle?.startsAt, IN_PROGRESS: battle && endOf(battle) }[battle?.status]
   const nextMoment = next ? Date.parse(next) - battle.clockAhead : null
   useEffect(() => {
     if (nextMoment === null) return undefined

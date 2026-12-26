@@ -1,0 +1,104 @@
+.scores {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* Only for screen readers. Everybody else sees what the bars are about. */
+.scores caption,
+.scores thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.scores tbody th {
+  width: 9rem;
+  padding: 0.625rem 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.scores small {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.scores__points {
+  padding: 0;
+}
+
+.scores__points > div {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.scores__points--rival > div {
+  flex-direction: row-reverse;
+}
+
+.scores__value {
+  flex: none;
+  min-width: 3ch;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.scores__points--rival .scores__value {
+  text-align: right;
+}
+
+.scores__bar {
+  flex: 1;
+  height: 0.75rem;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+
+.scores__bar > span {
+  display: block;
+  height: 100%;
+  animation: score-grows 700ms ease-out;
+  background: var(--you);
+  transform-origin: right;
+}
+
+.scores__points--rival .scores__bar > span {
+  background: var(--rival);
+  transform-origin: left;
+}
+
+@keyframes score-grows {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .scores tbody th {
+    width: 6.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .scores__points > div {
+    gap: 0.5rem;
+  }
+
+  .scores__value {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scores__bar > span {
+    animation: none;
+  }
+}

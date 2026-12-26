@@ -42,6 +42,24 @@
   clip-path: inset(50%);
 }
 
+.room__news {
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  border-left: 3px solid var(--you);
+  background: var(--bg-2);
+  font-size: 0.9375rem;
+}
+
+.room__news--rival {
+  border-left-color: var(--rival);
+}
+
+/* It stays on the page while it is empty, so that screen readers notice the text */
+.room__news:empty {
+  padding: 0;
+  border: 0;
+}
+
 .room__problem {
   margin: 0;
   padding: 0.625rem 1.25rem;

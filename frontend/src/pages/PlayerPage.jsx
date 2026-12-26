@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router'
 
-import { describeError } from '../api/errors.js'
-import { getPlayer } from '../api/players.js'
 import Avatar from '../components/Avatar.jsx'
+import BattleRecord from '../components/BattleRecord.jsx'
 import EditProfile from '../components/EditProfile.jsx'
+import { usePlayer } from '../components/usePlayer.js'
 import { useSession } from '../session/session.js'
 import './PlayerPage.css'
 
@@ -19,24 +19,12 @@ export default function PlayerPage() {
 function Player({ username }) {
   const { user } = useSession()
   const isMe = user.username.toLowerCase() === username.toLowerCase()
-  const [loaded, setLoaded] = useState({ player: null, error: null })
+  const loaded = usePlayer(username)
   // 'before', 'now' or 'done'. Afterwards the keyboard focus returns to the button.
   const [editing, setEditing] = useState('before')
   const player = isMe ? user : loaded.player
 
-  useEffect(() => {
-    if (isMe) return undefined
-    const abort = new AbortController()
-    getPlayer(username, abort.signal).then(
-      (found) => setLoaded({ player: found, error: null }),
-      (error) => {
-        if (!abort.signal.aborted) setLoaded({ player: null, error: describeError(error).message })
-      },
-    )
-    return () => abort.abort()
-  }, [isMe, username])
-
-  if (loaded.error) {
+  if (loaded.error && !isMe) {
     return (
       <main className="profile wrap" role="alert">
         <h1>No profile to show</h1>
@@ -66,6 +54,9 @@ function Player({ username }) {
         <EditProfile onClose={() => setEditing('done')} />
       ) : (
         <>
+          <div className="profile__record">
+            <BattleRecord {...loaded} />
+          </div>
           <p className="profile__bio">{player.bio ?? (isMe ? 'You have not written a bio yet.' : 'No bio yet.')}</p>
           {isMe && (
             <button

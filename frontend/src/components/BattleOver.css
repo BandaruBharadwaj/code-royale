@@ -1,0 +1,9 @@
+.battle-over--won {
+  color: var(--win);
+}
+
+/* Two numbers need more space than a clock */
+.versus .battle-over__score {
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  white-space: nowrap;
+}
