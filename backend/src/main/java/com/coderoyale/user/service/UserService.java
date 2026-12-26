@@ -121,7 +121,8 @@ public class UserService {
 	public PublicProfile getPublicProfile(String username) {
 		return this.profiles.findByUsername(username)
 			.filter((profile) -> isActive(profile.getUser()))
-			.map(PublicProfile::of)
+			.map((profile) -> PublicProfile.of(profile,
+					this.statistics.findById(profile.getUserId()).orElseThrow()))
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "There is no player with this name."));
 	}
 
