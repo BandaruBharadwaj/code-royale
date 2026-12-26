@@ -27,7 +27,8 @@ class LiveAccess implements ChannelInterceptor {
 	private static final String BEARER = "Bearer ";
 
 	/** Spring gives every player a separate channel behind each of these names. */
-	private static final Set<String> CHANNELS = Set.of("/user" + LiveMessages.BATTLES);
+	private static final Set<String> CHANNELS = Set.of("/user" + LiveMessages.BATTLES,
+			"/user" + LiveMessages.NOTIFICATIONS);
 
 	private final JwtDecoder decoder;
 

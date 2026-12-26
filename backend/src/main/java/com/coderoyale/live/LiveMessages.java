@@ -9,6 +9,8 @@ public class LiveMessages {
 
 	static final String BATTLES = "/queue/battles";
 
+	static final String NOTIFICATIONS = "/queue/notifications";
+
 	private final SimpMessagingTemplate messages;
 
 	private final LiveConnections connections;
@@ -26,6 +28,10 @@ public class LiveMessages {
 	/** Never put anything into this that the player may not know. */
 	public void sendBattle(Long userId, Object battle) {
 		this.messages.convertAndSendToUser(userId.toString(), BATTLES, battle);
+	}
+
+	public void sendNotifications(Long userId, Object notifications) {
+		this.messages.convertAndSendToUser(userId.toString(), NOTIFICATIONS, notifications);
 	}
 
 }
