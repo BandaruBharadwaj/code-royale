@@ -26,6 +26,11 @@ final class BattleXp {
 			case DRAW -> nothingWorked ? 0 : DRAW;
 			case LOSS -> nothingWorked ? 0 : (standing.hasSolved() ? LOST_BUT_SOLVED : LOST_WITH_SOME_TESTS);
 		};
+		return multiply(xp, difficulty);
+	}
+
+	/** Difficult questions are worth more, in battles and in practice. */
+	static int multiply(int xp, Difficulty difficulty) {
 		return switch (difficulty) {
 			case EASY -> xp;
 			case MEDIUM -> xp * 3 / 2;

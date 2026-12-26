@@ -28,17 +28,24 @@ public class XpTransaction {
 
 	private String sourceId;
 
+	private String eventId;
+
 	private Instant createdAt;
 
 	protected XpTransaction() {
 	}
 
-	/** @param sourceId for example the id of a battle */
-	public XpTransaction(Long userId, int amount, XpSource sourceType, String sourceId, Instant createdAt) {
+	/**
+	 * @param sourceId for example the id of a battle, see {@link XpSource}
+	 * @param eventId the battle or the submission that brought this and maybe other rewards
+	 */
+	public XpTransaction(Long userId, int amount, XpSource sourceType, String sourceId, String eventId,
+			Instant createdAt) {
 		this.userId = userId;
 		this.amount = amount;
 		this.sourceType = sourceType;
 		this.sourceId = sourceId;
+		this.eventId = eventId;
 		this.createdAt = createdAt;
 	}
 
@@ -52,6 +59,22 @@ public class XpTransaction {
 
 	public int getAmount() {
 		return this.amount;
+	}
+
+	public XpSource getSourceType() {
+		return this.sourceType;
+	}
+
+	public String getSourceId() {
+		return this.sourceId;
+	}
+
+	public String getEventId() {
+		return this.eventId;
+	}
+
+	public Instant getCreatedAt() {
+		return this.createdAt;
 	}
 
 }
