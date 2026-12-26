@@ -38,6 +38,21 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
 			group by submission.questionId""")
 	List<LastSubmission> findLastSubmissions(Collection<Long> userIds, Collection<Long> questionIds);
 
+	/** The questions that a player has solved, in practice or in battles. */
+	@Query("""
+			select distinct submission.questionId from Submission submission
+			where submission.userId = :userId
+				and submission.status = com.coderoyale.submission.domain.SubmissionStatus.ACCEPTED""")
+	List<Long> findSolved(Long userId);
+
+	@Query("""
+			select distinct submission.questionId from Submission submission
+			where submission.userId = :userId and submission.participantId is null
+				and submission.status = com.coderoyale.submission.domain.SubmissionStatus.ACCEPTED""")
+	List<Long> findSolvedInPractice(Long userId);
+
+	int countByUserIdAndQuestionIdAndStatusNotIn(Long userId, Long questionId, Collection<SubmissionStatus> status);
+
 	/** Code from practice that has no verdict yet. */
 	@Query("""
 			select submission.id from Submission submission

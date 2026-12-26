@@ -15,6 +15,8 @@ import com.coderoyale.evaluation.service.JudgeQueue.Place;
 import com.coderoyale.evaluation.service.JudgeQueue.Urgency;
 import com.coderoyale.question.service.JudgedQuestion;
 import com.coderoyale.question.service.QuestionJudgingService;
+import com.coderoyale.question.service.QuestionLabel;
+import com.coderoyale.question.service.QuestionService;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionStatus;
 import com.coderoyale.submission.repository.SubmissionRepository;
@@ -31,6 +33,8 @@ public class PracticeService {
 	private static final int PROGRAMS_PER_MINUTE = 20;
 
 	private final QuestionJudgingService questions;
+
+	private final QuestionService questionLabels;
 
 	private final SubmissionRepository submissions;
 
@@ -51,10 +55,11 @@ public class PracticeService {
 	/** Players share these, which costs a few milliseconds at most. */
 	private final List<Object> locks = IntStream.range(0, 64).mapToObj((i) -> new Object()).toList();
 
-	PracticeService(QuestionJudgingService questions, SubmissionRepository submissions, SubmissionViews views,
-			PracticeGuard guard, Evaluator evaluator, SubmissionJudge judge, JudgeQueue queue, AttemptLimiter limiter,
-			Clock clock) {
+	PracticeService(QuestionJudgingService questions, QuestionService questionLabels,
+			SubmissionRepository submissions, SubmissionViews views, PracticeGuard guard, Evaluator evaluator,
+			SubmissionJudge judge, JudgeQueue queue, AttemptLimiter limiter, Clock clock) {
 		this.questions = questions;
+		this.questionLabels = questionLabels;
 		this.submissions = submissions;
 		this.views = views;
 		this.guard = guard;
@@ -120,6 +125,16 @@ public class PracticeService {
 		return this.submissions.findByIdAndUserId(id, userId)
 			.map(this.views::of)
 			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "There is no submission with this number."));
+	}
+
+	/** The addresses of the questions that a player has solved in practice. */
+	@Transactional(readOnly = true)
+	public List<String> findSolved(Long userId) {
+		return this.questionLabels.getLabels(this.submissions.findSolvedInPractice(userId))
+			.stream()
+			.map(QuestionLabel::slug)
+			.sorted()
+			.toList();
 	}
 
 	private void countProgram(Long userId) {

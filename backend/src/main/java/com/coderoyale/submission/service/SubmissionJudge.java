@@ -245,6 +245,11 @@ class SubmissionJudge {
 			TestOutcome outcome = evaluation.tests().get(i);
 			return new SubmissionResult(submission, question.tests().get(i).id(), outcome.verdict(), outcome.millis());
 		}).toList());
+		// Whoever has solved a question in a battle gets everything when the battle is decided
+		if (submission.getParticipantId() == null && evaluation.verdict() == Verdict.ACCEPTED) {
+			this.events.publishEvent(new PracticeSolvedEvent(submission.getId(), submission.getUserId(),
+					submission.getQuestionId(), submission.getReceivedAt()));
+		}
 	}
 
 }

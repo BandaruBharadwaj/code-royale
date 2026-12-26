@@ -1,5 +1,6 @@
 package com.coderoyale.submission.api;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.coderoyale.submission.service.PracticeService;
@@ -51,6 +52,12 @@ class PracticeController {
 	@Operation(summary = "One of your own submissions")
 	SubmissionView show(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
 		return this.practice.get(userId(token), id);
+	}
+
+	@GetMapping("/practice/solved")
+	@Operation(summary = "The slugs of the questions that you have solved in practice")
+	List<String> solved(@AuthenticationPrincipal Jwt token) {
+		return this.practice.findSolved(userId(token));
 	}
 
 	private static Long userId(Jwt token) {

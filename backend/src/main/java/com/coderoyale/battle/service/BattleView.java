@@ -9,6 +9,7 @@ import com.coderoyale.battle.domain.BattleStatus;
 import com.coderoyale.battle.domain.EndReason;
 import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
+import com.coderoyale.gamification.service.Reward;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.service.QuestionDetails;
 import com.coderoyale.scoring.domain.Outcome;
@@ -70,9 +71,9 @@ public record BattleView(UUID id, int revision, MatchType matchType, BattleStatu
 	/**
 	 * How the battle ended for you.
 	 *
-	 * @param xp what you have earned
+	 * @param reward XP, achievements, a new level or a new rank
 	 */
-	public record Result(Outcome outcome, EndReason endReason, Points you, Points opponent, int xp) {
+	public record Result(Outcome outcome, EndReason endReason, Points you, Points opponent, Reward reward) {
 	}
 
 	/** @param ratingBefore empty if the battle did not count, because you two have played too often */

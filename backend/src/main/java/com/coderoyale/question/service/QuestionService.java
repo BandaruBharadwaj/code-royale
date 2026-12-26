@@ -2,6 +2,7 @@ package com.coderoyale.question.service;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
@@ -70,6 +71,12 @@ public class QuestionService {
 				question.getTopic(), question.getStatement(), question.getStarterCode(),
 				question.getTimeLimit().toMillis(), examples,
 				this.tests.countByQuestionIdAndHiddenTrue(question.getId()));
+	}
+
+	/** In no particular order. Archived questions are in it too, because players have solved them before. */
+	@Transactional(readOnly = true)
+	public List<QuestionLabel> getLabels(Collection<Long> ids) {
+		return this.questions.findAllById(ids).stream().map(QuestionLabel::of).toList();
 	}
 
 	/** The questions that a battle can use. */

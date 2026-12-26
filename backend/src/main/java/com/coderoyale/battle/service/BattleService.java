@@ -15,6 +15,8 @@ import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.battle.repository.BattleParticipantRepository;
 import com.coderoyale.battle.repository.BattleRepository;
 import com.coderoyale.common.web.ApiException;
+import com.coderoyale.notification.domain.NotificationType;
+import com.coderoyale.notification.service.NotificationService;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.service.QuestionService;
 
@@ -52,17 +54,21 @@ public class BattleService {
 
 	private final BattleViews views;
 
+	private final NotificationService notifications;
+
 	private final ApplicationEventPublisher events;
 
 	private final Clock clock;
 
 	BattleService(BattleRepository battles, BattleParticipantRepository participants, QuestionService questions,
-			QuestionChooser chooser, BattleViews views, ApplicationEventPublisher events, Clock clock) {
+			QuestionChooser chooser, BattleViews views, NotificationService notifications,
+			ApplicationEventPublisher events, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
 		this.questions = questions;
 		this.chooser = chooser;
 		this.views = views;
+		this.notifications = notifications;
 		this.events = events;
 		this.clock = clock;
 	}
@@ -87,7 +93,8 @@ public class BattleService {
 	@Transactional
 	public BattleView rematch(Long userId, UUID id) {
 		Battle before = this.battles.findForChange(id).orElseThrow(BattleViews::notFound);
-		BattleViews.find(this.participants.findByBattleIdOrderById(id), userId);
+		List<BattleParticipant> players = this.participants.findByBattleIdOrderById(id);
+		BattleViews.find(players, userId);
 		if (before.getStatus() != BattleStatus.COMPLETED && before.getStatus() != BattleStatus.VOID) {
 			throw new ApiException(HttpStatus.CONFLICT, "This battle is not over yet.");
 		}
@@ -100,6 +107,10 @@ public class BattleService {
 		BattleView lobby = open(Battle.rematchOf(before, InviteCodes.create(), now, now.plus(LOBBY)), userId);
 		before.touch();
 		changed(before);
+		players.stream()
+			.filter((player) -> !player.getUserId().equals(userId))
+			.forEach((opponent) -> this.notifications.send(opponent.getUserId(), NotificationType.REMATCH,
+					id.toString(), new RematchNews(id, lobby.you().displayName())));
 		return lobby;
 	}
 
@@ -116,6 +127,7 @@ public class BattleService {
 			battle.startReadyCheck(this.clock.instant().plus(READY_CHECK_WITH_FRIEND));
 			players = List.of(players.getFirst(), friend);
 			changed(battle);
+			closeRematchOffer(battle);
 		}
 		return this.views.of(battle, players, userId);
 	}
@@ -256,13 +268,18 @@ public class BattleService {
 		// Before the events, because a listener may want to match the players again at once
 		this.battles.flush();
 		changed(battle);
-		if (battle.getRematchOf() != null) {
-			// The page of the earlier battle must not invite to a closed lobby
-			this.events.publishEvent(new BattleChangedEvent(battle.getRematchOf()));
-		}
+		closeRematchOffer(battle);
 		if (battle.getMatchType() == MatchType.RANDOM && !stillInterested.isEmpty()) {
 			this.events.publishEvent(
 					new ReadyCheckFailedEvent(stillInterested.stream().map(BattleParticipant::getUserId).toList()));
+		}
+	}
+
+	/** Nothing may invite to a lobby that is closed or full. */
+	private void closeRematchOffer(Battle lobby) {
+		if (lobby.getRematchOf() != null) {
+			this.notifications.withdraw(NotificationType.REMATCH, lobby.getRematchOf().toString());
+			this.events.publishEvent(new BattleChangedEvent(lobby.getRematchOf()));
 		}
 	}
 

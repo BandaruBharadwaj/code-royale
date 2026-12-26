@@ -10,7 +10,8 @@ import com.coderoyale.battle.domain.BattleResult;
 import com.coderoyale.battle.domain.EndReason;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.battle.repository.BattleResultRepository;
-import com.coderoyale.gamification.service.XpService;
+import com.coderoyale.gamification.service.BattleReport;
+import com.coderoyale.gamification.service.RewardService;
 import com.coderoyale.scoring.domain.JudgedCode;
 import com.coderoyale.scoring.domain.Outcome;
 import com.coderoyale.scoring.domain.Standing;
@@ -41,14 +42,14 @@ class BattleReferee {
 
 	private final StatisticsService statistics;
 
-	private final XpService xp;
+	private final RewardService rewards;
 
 	BattleReferee(BattleResultRepository results, BattleCodeService code, StatisticsService statistics,
-			XpService xp) {
+			RewardService rewards) {
 		this.results = results;
 		this.code = code;
 		this.statistics = statistics;
-		this.xp = xp;
+		this.rewards = rewards;
 	}
 
 	/**
@@ -84,15 +85,20 @@ class BattleReferee {
 		other.setScore(ofOther.score());
 		Outcome outcome = compare(one, ofOne, other, ofOther);
 		EndReason reason = findReason(battle, players);
+		this.statistics.keepForRewards(List.of(one.getUserId(), other.getUserId()));
 		Instant since = now.minus(RATED_WITHIN);
-		if (this.results.countRated(one.getUserId(), other.getUserId(), since) < RATED_BATTLES) {
+		boolean counts = this.results.countRated(one.getUserId(), other.getUserId(), since) < RATED_BATTLES;
+		int otherIsAhead = 0;
+		if (counts) {
 			RatingChanges changes = this.statistics.addBattle(one.getUserId(), other.getUserId(), outcome);
 			one.setRating(changes.player().before(), changes.player().after());
 			other.setRating(changes.opponent().before(), changes.opponent().after());
-			this.xp.rewardBattle(one.getUserId(), battle.getId(), battle.getDifficulty(), outcome, ofOne, now);
-			this.xp.rewardBattle(other.getUserId(), battle.getId(), battle.getDifficulty(), outcome.reverse(), ofOther,
-					now);
+			otherIsAhead = changes.opponent().before() - changes.player().before();
 		}
+		this.rewards.battleDecided(one.getUserId(), new BattleReport(battle.getId(), battle.getQuestionId(),
+				battle.getDifficulty(), outcome, ofOne, counts, otherIsAhead));
+		this.rewards.battleDecided(other.getUserId(), new BattleReport(battle.getId(), battle.getQuestionId(),
+				battle.getDifficulty(), outcome.reverse(), ofOther, counts, -otherIsAhead));
 		this.results.save(switch (outcome) {
 			case WIN -> BattleResult.wonBy(one.getUserId(), battle, reason, now);
 			case DRAW -> BattleResult.draw(battle, reason, now);

@@ -17,7 +17,7 @@ import com.coderoyale.battle.service.BattleView.Points;
 import com.coderoyale.battle.service.BattleView.Result;
 import com.coderoyale.battle.service.BattleView.Work;
 import com.coderoyale.common.web.ApiException;
-import com.coderoyale.gamification.service.XpService;
+import com.coderoyale.gamification.service.RewardService;
 import com.coderoyale.question.service.QuestionService;
 import com.coderoyale.submission.service.Attempt;
 import com.coderoyale.submission.service.BattleCodeService;
@@ -45,19 +45,19 @@ class BattleViews {
 
 	private final UserService users;
 
-	private final XpService xp;
+	private final RewardService rewards;
 
 	private final Clock clock;
 
 	BattleViews(BattleRepository battles, BattleParticipantRepository participants, BattleResultRepository results,
-			QuestionService questions, BattleCodeService code, UserService users, XpService xp, Clock clock) {
+			QuestionService questions, BattleCodeService code, UserService users, RewardService rewards, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
 		this.results = results;
 		this.questions = questions;
 		this.code = code;
 		this.users = users;
-		this.xp = xp;
+		this.rewards = rewards;
 		this.clock = clock;
 	}
 
@@ -103,7 +103,7 @@ class BattleViews {
 		BattleParticipant opponent = players.stream().filter((player) -> player != me).findFirst().orElseThrow();
 		return this.results.findByBattleId(battle.getId())
 			.map((result) -> new Result(result.getOutcomeFor(me.getUserId()), result.getEndReason(),
-					Points.of(me), Points.of(opponent), this.xp.findBattleXp(me.getUserId(), battle.getId())))
+					Points.of(me), Points.of(opponent), this.rewards.getForBattle(me.getUserId(), battle.getId())))
 			.orElse(null);
 	}
 
