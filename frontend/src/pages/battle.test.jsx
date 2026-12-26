@@ -154,7 +154,7 @@ test('selects the link if the browser does not allow copying', async () => {
   expect(screen.queryByRole('button', { name: 'Copied' })).not.toBeInTheDocument()
 })
 
-test('from the friend who joins to the countdown', async () => {
+test('from the friend who joins to the page of the battle', async () => {
   let now = () => battle()
   const server = signedIn({
     'GET /battles/challenges/ABCDE23456': [200, { battleId: ID, serverTime: inSeconds(0) }],
@@ -177,8 +177,6 @@ test('from the friend who joins to the countdown', async () => {
   // Players with a keyboard only need to press Enter
   expect(screen.getByRole('button', { name: 'I am ready' })).toHaveFocus()
 
-  const opponentCard = screen.getByRole('region', { name: 'Opponent' })
-
   await user().dblClick(screen.getByRole('button', { name: 'I am ready' }))
   expect(await screen.findByText('Waiting for Ben…')).toBeInTheDocument()
   expect(within(screen.getByRole('region', { name: 'You' })).getByText('Ready')).toBeInTheDocument()
@@ -193,15 +191,17 @@ test('from the friend who joins to the countdown', async () => {
   await pass(1)
   expect(screen.getByRole('heading', { name: 'Get ready' })).toBeInTheDocument()
   expect(screen.getByRole('timer')).toHaveTextContent(/^4$/)
-  // The cards stay where they are, so they do not slide in a second time
-  expect(screen.getByRole('region', { name: 'Opponent' })).toBe(opponentCard)
+  expect(currentPath()).toBe(`/battle/${ID}`)
+  expect(document.title).toBe('Get ready! | Code Royale')
   expect(screen.queryByRole('button', { name: 'Leave' })).not.toBeInTheDocument()
   await pass(3)
   expect(screen.getByRole('timer')).toHaveTextContent(/^1$/)
 
+  // It cannot take place, because the server was off
   now = () => readyCheck({ ...both, status: 'CANCELLED', expiresAt: null, startsAt })
   await pass(2)
-  expect(screen.getByRole('heading', { name: 'This is where the battle begins' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'No battle this time' })).toBeInTheDocument()
+  expect(screen.getByText(/^Our server was not available/)).toBeInTheDocument()
 
   // The battle is over, so there is nothing to ask any more
   const asked = server.to(`GET /battles/${ID}`).length
