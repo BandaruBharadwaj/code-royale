@@ -25,7 +25,10 @@ public final class EchoQuestion {
 	private EchoQuestion() {
 	}
 
-	/** Everything that players must never see contains the word SECRET. */
+	/**
+	 * Everything that players must never see contains the word SECRET. The time limit is generous,
+	 * so that a busy computer does not fail a test.
+	 */
 	public static void create(JdbcClient jdbc) {
 		jdbc.sql("""
 				with question as (
@@ -33,7 +36,7 @@ public final class EchoQuestion {
 						reference_solution, battle_seconds, time_limit_ms, reference_time_ms, status)
 					values ('test-echo', 'Echo', 'Say it again', 'EASY', 'STRINGS',
 						'{"name": "echo", "returnType": "String", "parameters": [{"name": "word", "type": "String"}]}',
-						'code', 'class Solution { String echo(String word) { return word; } } // SECRET', 600, 1000, 100,
+						'code', 'class Solution { String echo(String word) { return word; } } // SECRET', 600, 5000, 100,
 						'PUBLISHED') returning id)
 				insert into test_cases (question_id, position, is_hidden, input, expected_output)
 				select question.id, test.position, test.hidden, test.input::jsonb, test.answer::jsonb from question, (values

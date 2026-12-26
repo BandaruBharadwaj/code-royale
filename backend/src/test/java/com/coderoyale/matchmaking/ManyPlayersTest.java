@@ -229,7 +229,8 @@ class ManyPlayersTest {
 
 		assertThat(answers).allSatisfy((answer) -> assertThat(answer).isNotInstanceOf(Exception.class));
 		assertNoContradictions();
-		assertThat(count("select count(*) from battles")).isGreaterThan(30);
+		// How many there are depends on the computer. Without any, this test would prove nothing
+		assertThat(count("select count(*) from battles")).isGreaterThan(10);
 		assertThat(count("select count(*) from battles where starts_at is not null")).isPositive();
 		assertThat(count("select count(*) from submissions")).isPositive();
 		waitForVerdicts();

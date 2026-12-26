@@ -131,7 +131,7 @@ class ProfileTest {
 			.extractingPath("$")
 			.asMap()
 			.containsOnlyKeys("username", "displayName", "avatarKey", "bio", "memberSince", "rating", "wins", "losses",
-					"draws", "xp")
+					"draws", "xp", "level", "rank", "bestStreak")
 			.containsEntry("username", "Asha")
 			.containsEntry("bio", "Hello");
 	}

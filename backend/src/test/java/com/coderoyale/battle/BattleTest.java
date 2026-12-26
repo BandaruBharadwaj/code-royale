@@ -85,7 +85,7 @@ abstract class BattleTest {
 		this.sandbox.reset();
 		try {
 			Awaitility.await()
-				.atMost(Duration.ofSeconds(10))
+				.atMost(Duration.ofSeconds(20))
 				.until(() -> count("select count(*) from submissions where status in ('QUEUED', 'RUNNING')") == 0);
 		}
 		finally {

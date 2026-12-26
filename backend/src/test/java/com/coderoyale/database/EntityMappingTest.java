@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.coderoyale.battle.domain.Battle;
@@ -16,6 +17,10 @@ import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.evaluation.domain.Evaluation;
 import com.coderoyale.evaluation.domain.TestOutcome;
 import com.coderoyale.evaluation.domain.TestVerdict;
+import com.coderoyale.gamification.domain.XpSource;
+import com.coderoyale.gamification.domain.XpTransaction;
+import com.coderoyale.notification.domain.Notification;
+import com.coderoyale.notification.domain.NotificationType;
 import com.coderoyale.question.domain.CodingQuestion;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.MethodSignature;
@@ -26,6 +31,8 @@ import com.coderoyale.question.domain.Topic;
 import com.coderoyale.submission.domain.Submission;
 import com.coderoyale.submission.domain.SubmissionResult;
 import com.coderoyale.submission.domain.SubmissionStatus;
+import com.coderoyale.user.domain.Avatar;
+import com.coderoyale.user.domain.BoughtAvatar;
 import com.coderoyale.user.domain.Role;
 import com.coderoyale.user.domain.RoleName;
 import com.coderoyale.user.domain.User;
@@ -192,6 +199,53 @@ class EntityMappingTest {
 			assertThat(found.getStatus()).isEqualTo(SubmissionStatus.COMPILE_ERROR);
 			assertThat(found.getTestsPassed()).isZero();
 			assertThat(found.getCompilerMessage()).isEqualTo("';' expected");
+		});
+	}
+
+	@Test
+	void rewards() {
+		User asha = saveUser("Asha");
+		UserStatistics numbers = new UserStatistics(asha);
+		numbers.addXp(1000);
+		numbers.spend(25);
+		numbers.addSolvedDay(LocalDate.of(2026, 12, 25));
+		numbers.addSolvedDay(LocalDate.of(2026, 12, 26));
+		this.database.persist(numbers);
+		XpTransaction xp = this.database
+			.persist(new XpTransaction(asha.getId(), 25, XpSource.ACHIEVEMENT, "FIRST_SOLVE", "event-1", NOW));
+		BoughtAvatar avatar = this.database.persist(new BoughtAvatar(asha.getId(), Avatar.GHOST, NOW));
+		Notification news = this.database.persist(
+				new Notification(asha.getId(), NotificationType.REMATCH, "battle-1", "{\"name\": \"é ₹ 你好\"}", NOW));
+		forgetEverything();
+
+		assertThat(this.database.find(UserStatistics.class, asha.getId())).satisfies((found) -> {
+			assertThat(found.getXpTotal()).isEqualTo(1000);
+			assertThat(found.getCoins()).isEqualTo(75);
+			assertThat(found.getLastSolvedOn()).isEqualTo("2026-12-26");
+			assertThat(found.getStreakOn(LocalDate.of(2026, 12, 27))).isEqualTo(2);
+			assertThat(found.getBestStreakDays()).isEqualTo(2);
+		});
+		assertThat(this.database.find(XpTransaction.class, xp.getId())).satisfies((found) -> {
+			assertThat(found.getUserId()).isEqualTo(asha.getId());
+			assertThat(found.getAmount()).isEqualTo(25);
+			assertThat(found.getSourceType()).isEqualTo(XpSource.ACHIEVEMENT);
+			assertThat(found.getSourceId()).isEqualTo("FIRST_SOLVE");
+			assertThat(found.getEventId()).isEqualTo("event-1");
+			assertThat(found.getCreatedAt()).isEqualTo(NOW);
+		});
+		assertThat(this.database.find(BoughtAvatar.class, avatar.getId())).satisfies((found) -> {
+			assertThat(found.getUserId()).isEqualTo(asha.getId());
+			assertThat(found.getAvatarKey()).isEqualTo("ghost");
+			assertThat(found.getPrice()).isEqualTo(25);
+			assertThat(found.getBoughtAt()).isEqualTo(NOW);
+		});
+		assertThat(this.database.find(Notification.class, news.getId())).satisfies((found) -> {
+			assertThat(found.getUserId()).isEqualTo(asha.getId());
+			assertThat(found.getType()).isEqualTo(NotificationType.REMATCH);
+			assertThat(found.getSourceId()).isEqualTo("battle-1");
+			assertThat(found.getPayload()).isEqualTo("{\"name\": \"é ₹ 你好\"}");
+			assertThat(found.getCreatedAt()).isEqualTo(NOW);
+			assertThat(found.getReadAt()).isNull();
 		});
 	}
 

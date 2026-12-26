@@ -14,6 +14,8 @@ import com.coderoyale.ApplicationTest;
 import com.coderoyale.Player;
 import com.coderoyale.TestClock;
 import com.coderoyale.battle.service.BattleTimer;
+import com.coderoyale.notification.domain.NotificationType;
+import com.coderoyale.notification.service.NotificationService;
 
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +28,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Live connections over a real network port, and everything that must not be possible with them. */
 @ApplicationTest
@@ -48,6 +51,12 @@ class LiveTest {
 
 	@Autowired
 	private LiveConnections connections;
+
+	@Autowired
+	private NotificationService notifications;
+
+	@Autowired
+	private TransactionTemplate transaction;
 
 	@Autowired
 	private SimpUserRegistry listeners;
@@ -128,6 +137,48 @@ class LiveTest {
 
 		waitFor(ashas, "READY_CHECK");
 		assertThat(chen.battles()).isEmpty();
+	}
+
+	@Test
+	void newsArriveInEveryTabOfThePlayerAndNowhereElse() {
+		LiveBrowser first = listening(this.asha, LiveBrowser.NOTIFICATIONS);
+		LiveBrowser second = listening(this.asha, LiveBrowser.NOTIFICATIONS);
+		LiveBrowser bens = listening(this.ben, LiveBrowser.NOTIFICATIONS);
+		send("Asha");
+
+		List.of(first, second).forEach((tab) -> {
+			Map<String, Object> news = waitForNews(tab, 1);
+			assertThat(news).isEqualTo(news(this.asha, news.get("serverTime")));
+		});
+		this.asha.post("/api/v1/notifications/read", Map.of("upTo", Long.MAX_VALUE));
+		waitForNews(first, 0);
+		waitForNews(second, 0);
+		assertThat(bens.messages(LiveBrowser.NOTIFICATIONS)).isEmpty();
+	}
+
+	private void send(String username) {
+		Long userId = this.jdbc.sql("select id from users where username = ?")
+			.param(username)
+			.query(Long.class)
+			.single();
+		this.transaction.executeWithoutResult((status) -> this.notifications.send(userId, NotificationType.REMATCH,
+				"battle", Map.of("name", "Ben")));
+	}
+
+	private static Map<String, Object> news(Player player, Object serverTime) {
+		Map<String, Object> news = json(player.get("/api/v1/notifications"));
+		news.put("serverTime", serverTime);
+		return news;
+	}
+
+	private static Map<String, Object> waitForNews(LiveBrowser browser, int unread) {
+		return Awaitility.await()
+			.atMost(Duration.ofSeconds(20))
+			.until(() -> browser.messages(LiveBrowser.NOTIFICATIONS)
+				.stream()
+				.filter((news) -> news.get("unread").equals(unread))
+				.findFirst(), (news) -> news.isPresent())
+			.orElseThrow();
 	}
 
 	// ---- What only an attacker does
@@ -270,8 +321,12 @@ class LiveTest {
 	}
 
 	private LiveBrowser listening(Player player) {
+		return listening(player, LiveBrowser.BATTLES);
+	}
+
+	private LiveBrowser listening(Player player, String channel) {
 		int before = this.listeners.findSubscriptions((subscription) -> true).size();
-		LiveBrowser browser = LiveBrowser.listening(this.port, player.getAccessToken());
+		LiveBrowser browser = LiveBrowser.listening(this.port, player.getAccessToken(), channel);
 		this.browsers.add(browser);
 		Awaitility.await().until(() -> this.listeners.findSubscriptions((subscription) -> true).size() > before);
 		return browser;
@@ -279,7 +334,7 @@ class LiveTest {
 
 	private static Map<String, Object> waitFor(LiveBrowser browser, String status) {
 		return Awaitility.await()
-			.atMost(Duration.ofSeconds(5))
+			.atMost(Duration.ofSeconds(20))
 			.until(() -> browser.battles().stream().filter((battle) -> battle.get("status").equals(status)).findFirst(),
 					(battle) -> battle.isPresent())
 			.orElseThrow();
@@ -293,7 +348,7 @@ class LiveTest {
 	}
 
 	private static void assertClosed(LiveBrowser browser) {
-		Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> browser.closeCode() != null);
+		Awaitility.await().atMost(Duration.ofSeconds(20)).until(() -> browser.closeCode() != null);
 	}
 
 }

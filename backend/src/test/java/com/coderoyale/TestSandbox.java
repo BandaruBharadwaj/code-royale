@@ -61,14 +61,17 @@ public class TestSandbox extends LocalSandbox {
 			.orElse(execution);
 	}
 
-	/** Starting Java takes about a second, and most tests send the same few programs. */
+	/**
+	 * Starting Java takes about a second, and most tests send the same few programs. "Too slow" is
+	 * not remembered, because it may only have been a busy moment.
+	 */
 	private Execution remember(Program program) {
 		Execution known = this.known.get(program);
 		if (known != null) {
 			return known;
 		}
 		Execution execution = super.execute(program);
-		if (execution.outcome() != Outcome.TIME_LIMIT) {
+		if (execution.outcome() != Outcome.TIME_LIMIT && !execution.output().contains("TIME_LIMIT")) {
 			this.known.put(program, execution);
 		}
 		return execution;

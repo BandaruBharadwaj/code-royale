@@ -18,6 +18,7 @@ import java.util.concurrent.Callable;
 import com.coderoyale.Browser;
 import com.coderoyale.Player;
 
+import com.jayway.jsonpath.JsonPath;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
@@ -92,7 +93,7 @@ class BattleResultTest extends BattleTest {
 		assertResult(bens, "WIN", "CLINCHED", 100);
 		assertPoints(bens, "you", 959, 800, 79, 80, 1000, 1016);
 		assertPoints(bens, "opponent", 958, 800, 108, 50, 1000, 984);
-		assertThat(read(json(this.asha.battle(this.id)), "result.xp")).as("Asha has solved it too").isEqualTo(60);
+		assertThat(battleXp(json(this.asha.battle(this.id)))).as("Asha has solved it too").isEqualTo(60);
 	}
 
 	@Test
@@ -242,7 +243,7 @@ class BattleResultTest extends BattleTest {
 
 		assertResult(json(this.asha.battle(this.id)), "DRAW", "DEADLINE", 0);
 		assertRecord("Asha", 1000, 0, 0, 1, 0);
-		assertThat(count("select count(*) from xp_transactions")).isZero();
+		assertThat(count("select count(*) from xp_transactions where source_type = 'BATTLE'")).isZero();
 	}
 
 	@Test
@@ -381,7 +382,7 @@ class BattleResultTest extends BattleTest {
 		this.ben.refresh();
 		again(this.ben, this.asha);
 		this.ben.surrender(this.id);
-		assertThat(read(json(this.asha.battle(this.id)), "result.xp")).isEqualTo(100);
+		assertThat(battleXp(json(this.asha.battle(this.id)))).isEqualTo(100);
 	}
 
 	@Test
@@ -389,7 +390,7 @@ class BattleResultTest extends BattleTest {
 		submit(this.asha, RIGHT);
 
 		assertThat(Browser.text(this.ben.get("/api/v1/players/Asha"))).contains("\"rating\":1016", "\"wins\":1",
-				"\"xp\":100");
+				"\"xp\":310", "\"level\":3", "\"rank\":\"ROOKIE_CODER\"");
 	}
 
 	/** Such battles took place before there were points. */
@@ -441,7 +442,10 @@ class BattleResultTest extends BattleTest {
 
 		assertThat(status()).isEqualTo("COMPLETED");
 		assertThat(count("select count(*) from battle_results")).isOne();
-		assertThat(count("select count(*) from xp_transactions")).isOne();
+		assertThat(count("select count(*) from xp_transactions where source_type = 'BATTLE'")).isOne();
+		assertThat(count("select sum(xp_total) from user_statistics"))
+			.isEqualTo(count("select sum(amount) from xp_transactions"));
+		assertThat(count("select count(*) from notifications")).as("one for each player").isEqualTo(2);
 		assertRecord("Asha", 1016, 1, 0, 0, 100);
 		assertRecord("Ben", 984, 0, 1, 0, 0);
 	}
@@ -547,7 +551,13 @@ class BattleResultTest extends BattleTest {
 		assertThat(battle).containsEntry("status", "COMPLETED");
 		assertThat(read(battle, "result.outcome")).isEqualTo(outcome);
 		assertThat(read(battle, "result.endReason")).isEqualTo(endReason);
-		assertThat(read(battle, "result.xp")).isEqualTo(xp);
+		assertThat(battleXp(battle)).isEqualTo(xp);
+	}
+
+	/** Without achievements and the bonus of the day, which BattleRewardTest checks. */
+	private static int battleXp(Map<String, Object> battle) {
+		List<Integer> xp = JsonPath.read(battle, "$.result.reward.lines[?(@.source == 'BATTLE')].xp");
+		return xp.isEmpty() ? 0 : xp.getFirst();
 	}
 
 	private static void assertPoints(Map<String, Object> battle, String player, int total, int correctness, int time,
@@ -558,9 +568,10 @@ class BattleResultTest extends BattleTest {
 
 	private void assertRecord(String username, int rating, int wins, int losses, int draws, int xp) {
 		assertThat(this.jdbc.sql("""
-				select rating, wins, losses, draws, xp_total from user_statistics
-				where user_id = (select id from users where username = ?)""").param(username).query().singleRow())
-			.isEqualTo(Map.of("rating", rating, "wins", wins, "losses", losses, "draws", draws, "xp_total", xp));
+				select rating, wins, losses, draws, (select coalesce(sum(amount), 0) from xp_transactions
+					where xp_transactions.user_id = user_statistics.user_id and source_type = 'BATTLE')::integer as xp
+				from user_statistics where user_id = (select id from users where username = ?)""").param(username).query().singleRow())
+			.isEqualTo(Map.of("rating", rating, "wins", wins, "losses", losses, "draws", draws, "xp", xp));
 	}
 
 	private int rating(String username) {

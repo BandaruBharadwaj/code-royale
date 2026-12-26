@@ -1,4 +1,14 @@
 # Added on top of the normal settings, for tests only
+spring:
+  # A busy computer must not look like a mistake in the program. Threads that wait for each other
+  # for ever still fail, only later
+  datasource:
+    hikari:
+      connection-timeout: 30000
+  data:
+    redis:
+      connect-timeout: 30s
+      timeout: 30s
 code-royale:
   auth:
     jwt-secret: only-for-tests-only-for-tests-only-for-tests

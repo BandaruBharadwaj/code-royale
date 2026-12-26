@@ -18,6 +18,8 @@ final class LiveBrowser implements WebSocket.Listener, AutoCloseable {
 
 	static final String BATTLES = "/user/queue/battles";
 
+	static final String NOTIFICATIONS = "/user/queue/notifications";
+
 	private final List<String> frames = new CopyOnWriteArrayList<>();
 
 	private final StringBuilder unfinished = new StringBuilder();
@@ -36,12 +38,12 @@ final class LiveBrowser implements WebSocket.Listener, AutoCloseable {
 		this.socket = builder.buildAsync(URI.create("ws://127.0.0.1:" + port + "/ws"), this).join();
 	}
 
-	/** Opens a connection, signs in and listens to the player's battles. */
-	static LiveBrowser listening(int port, String accessToken) {
+	/** Opens a connection, signs in and listens to a channel. */
+	static LiveBrowser listening(int port, String accessToken, String channel) {
 		LiveBrowser browser = new LiveBrowser(port);
 		browser.signIn(accessToken);
 		browser.waitForFrame("CONNECTED");
-		browser.subscribe(BATTLES);
+		browser.subscribe(channel);
 		return browser;
 	}
 
@@ -50,7 +52,7 @@ final class LiveBrowser implements WebSocket.Listener, AutoCloseable {
 	}
 
 	void subscribe(String channel) {
-		send("SUBSCRIBE", Map.of("id", "sub-0", "destination", channel), "");
+		send("SUBSCRIBE", Map.of("id", "sub" + channel, "destination", channel), "");
 	}
 
 	void send(String command, Map<String, String> headers, String body) {
@@ -73,8 +75,13 @@ final class LiveBrowser implements WebSocket.Listener, AutoCloseable {
 
 	/** The battles that have arrived, in this order. */
 	List<Map<String, Object>> battles() {
+		return messages(BATTLES);
+	}
+
+	/** Everything that has arrived on this channel, in this order. */
+	List<Map<String, Object>> messages(String channel) {
 		return this.frames.stream()
-			.filter((frame) -> frame.startsWith("MESSAGE\n"))
+			.filter((frame) -> frame.startsWith("MESSAGE\n") && frame.contains("\ndestination:" + channel + "\n"))
 			.map((frame) -> JsonPath.<Map<String, Object>>read(frame.substring(frame.indexOf("\n\n") + 2), "$"))
 			.toList();
 	}

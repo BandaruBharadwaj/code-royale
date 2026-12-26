@@ -5,6 +5,7 @@ import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -21,6 +22,9 @@ import org.springframework.util.FileSystemUtils;
  * that we wrote ourselves. Code from players must never run here.
  */
 public class LocalSandbox implements CodeExecutor {
+
+	/** For a program that neither ends nor computes. */
+	private static final Duration MAX_CLOCK_TIME = Duration.ofSeconds(60);
 
 	private static final JavaCompiler COMPILER = ToolProvider.getSystemJavaCompiler();
 
@@ -72,7 +76,7 @@ public class LocalSandbox implements CodeExecutor {
 				.redirectOutput(output.toFile())
 				.redirectError(ProcessBuilder.Redirect.DISCARD)
 				.start();
-			boolean ended = process.waitFor(program.cpuLimit().toMillis(), TimeUnit.MILLISECONDS);
+			boolean ended = endsWithin(process, program.cpuLimit());
 			process.destroyForcibly().waitFor();
 			return new Execution(ended ? Outcome.ENDED : Outcome.TIME_LIMIT, Files.readString(output), 100, 40_000);
 		}
@@ -88,6 +92,21 @@ public class LocalSandbox implements CodeExecutor {
 				FileSystemUtils.deleteRecursively(folder.toFile());
 			}
 		}
+	}
+
+	/**
+	 * Counts computing time like the real sandbox. On a busy computer a program may wait for its
+	 * turn, and that must not look like a slow program.
+	 */
+	private static boolean endsWithin(Process process, Duration cpuLimit) throws InterruptedException {
+		long end = System.nanoTime() + MAX_CLOCK_TIME.toNanos();
+		while (!process.waitFor(20, TimeUnit.MILLISECONDS)) {
+			Duration used = process.info().totalCpuDuration().orElse(Duration.ZERO);
+			if (used.compareTo(cpuLimit) >= 0 || System.nanoTime() >= end) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override

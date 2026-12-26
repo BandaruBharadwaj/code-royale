@@ -16,6 +16,7 @@ import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.evaluation.domain.TestVerdict;
 import com.coderoyale.gamification.domain.XpSource;
+import com.coderoyale.notification.domain.NotificationType;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.QuestionStatus;
 import com.coderoyale.question.domain.Topic;
@@ -70,8 +71,11 @@ class DatabaseRulesTest {
 			values ('00000000-0000-0000-0000-0000000000c1', -1, 'PASSED')""", """
 			insert into battle_results (battle_id, winner_user_id, outcome, end_reason, decided_at)
 			values ('00000000-0000-0000-0000-0000000000b1', -1, 'WIN', 'DEADLINE', now())""", """
-			insert into xp_transactions (user_id, amount, source_type, source_id, created_at)
-			values (-1, 100, 'BATTLE', 'battle-1', now())""");
+			insert into xp_transactions (user_id, amount, source_type, source_id, event_id, created_at)
+			values (-1, 100, 'BATTLE', 'battle-1', 'battle-1', now())""", """
+			insert into bought_avatars (user_id, avatar_key, price, bought_at) values (-1, 'ghost', 25, now())""", """
+			insert into notifications (user_id, type, source_id, payload, created_at)
+			values (-1, 'REWARD', 'battle-1', '{}', now())""");
 
 	@Autowired
 	private JdbcClient jdbc;
@@ -95,7 +99,9 @@ class DatabaseRulesTest {
 		String newResult = "insert into battle_results (battle_id, winner_user_id, outcome, end_reason, decided_at) values ";
 		String newSubmission = "insert into submissions (id, user_id, question_id, participant_id, idempotency_key, "
 				+ "code_hash, source_code, status, received_at) values (gen_random_uuid(), ";
-		String newXp = "insert into xp_transactions (user_id, amount, source_type, source_id, created_at) values ";
+		String newXp = "insert into xp_transactions (user_id, amount, source_type, source_id, event_id, created_at) values ";
+		String newAvatar = "insert into bought_avatars (user_id, avatar_key, price, bought_at) values ";
+		String newNews = "insert into notifications (user_id, type, source_id, payload, created_at) values ";
 		String score = "update battle_participants set (correctness_points, efficiency_points, time_points, final_score) = ";
 		return Stream.of(
 				// Accounts
@@ -158,9 +164,26 @@ class DatabaseRulesTest {
 				arguments("negative number of wins", "user_statistics_counts_not_negative",
 						"update user_statistics set wins = -1"),
 				arguments("the same reward twice", "xp_transactions_once_per_source",
-						newXp + "(-1, 100, 'BATTLE', 'battle-1', now())"),
+						newXp + "(-1, 100, 'BATTLE', 'battle-1', 'battle-2', now())"),
 				arguments("reward without XP", "xp_transactions_amount_positive",
-						newXp + "(-1, 0, 'BATTLE', 'battle-2', now())"),
+						newXp + "(-1, 0, 'BATTLE', 'battle-2', 'battle-2', now())"),
+				arguments("spending coins that nobody has earned", "user_statistics_coins_earned",
+						"update user_statistics set (xp_total, coins_spent) = (99, 10)"),
+				arguments("spending less than nothing", "user_statistics_coins_earned",
+						"update user_statistics set coins_spent = -1"),
+				arguments("the same avatar twice", "bought_avatars_once_per_player",
+						newAvatar + "(-1, 'ghost', 25, now())"),
+				arguments("avatar that brings coins", "bought_avatars_price_positive",
+						newAvatar + "(-1, 'robot', -5, now())"),
+				arguments("streak that is longer than the best one", "user_statistics_streak_possible",
+						"update user_statistics set (streak_days, best_streak_days, last_solved_on) = (3, 2, now())"),
+				arguments("streak without a day", "user_statistics_streak_possible",
+						"update user_statistics set (streak_days, best_streak_days) = (1, 1)"),
+				// Notifications
+				arguments("the same news twice", "notifications_once_per_source",
+						newNews + "(-1, 'REWARD', 'battle-1', '{}', now())"),
+				arguments("news without content", "notifications_payload_is_object",
+						newNews + "(-1, 'REWARD', 'battle-2', '[]', now())"),
 				// Results
 				arguments("deciding a battle twice", "battle_results_one_per_battle",
 						newResult + "(" + battle1 + ", -2, 'WIN', 'DEADLINE', now())"),
@@ -246,6 +269,7 @@ class DatabaseRulesTest {
 				arguments("battles_difficulty_known", Difficulty.values()),
 				arguments("battle_participants_state_known", ParticipantState.values()),
 				arguments("xp_transactions_source_type_known", XpSource.values()),
+				arguments("notifications_type_known", NotificationType.values()),
 				arguments("battle_results_outcome_known", BattleOutcome.values()),
 				arguments("battle_results_end_reason_known", EndReason.values()),
 				arguments("submissions_status_known", SubmissionStatus.values()),
