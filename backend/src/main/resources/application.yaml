@@ -9,6 +9,8 @@ spring:
     username: ${DATABASE_USERNAME:coderoyale}
     password: ${POSTGRES_PASSWORD:}
     hikari:
+      # A battle cannot wait half a minute to learn that the database is gone
+      connection-timeout: 5000
       data-source-properties:
         # Otherwise "already exists" errors write email addresses into the log
         logServerErrorDetail: false
@@ -45,8 +47,11 @@ server:
 
 code-royale:
   battles:
-    # How often the server looks for lobbies and ready checks that are over
+    # How often the server looks for lobbies and battles whose time has come
     check-every: 1s
+  live:
+    # How often the server closes live connections whose sign-in is over
+    check-every: 5s
   auth:
     # Signs the access tokens. Whoever knows it can sign in as anyone.
     jwt-secret: ${JWT_SECRET:}
@@ -60,6 +65,8 @@ code-royale:
     token: ${JUDGE0_TOKEN:}
     language: 1022
     workers: 2
+    # Code from a battle is not given up when the sandbox fails
+    try-again-every: 3s
 
 management:
   endpoints:
