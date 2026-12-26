@@ -5,6 +5,30 @@ import { expect, test } from 'vitest'
 import { ASHA, fakeServer, problem, session } from '../test/fakeServer.js'
 import { open } from '../test/open.jsx'
 
+const NUMBERS = { rating: 1016, wins: 3, losses: 2, draws: 1, xp: 460 }
+const record = () => [...document.querySelectorAll('.record div')].map((place) => place.textContent)
+
+test.each(['/players/asha', '/arena'])('your own results are up to date on %s', async (path) => {
+  fakeServer({
+    'POST /auth/refresh': session(),
+    'GET /players/asha': [200, { ...ASHA, ...NUMBERS }],
+    'GET /players/Asha': [200, { ...ASHA, ...NUMBERS }],
+    'GET /battles/current': [204, ''],
+  })
+  open(path)
+
+  expect(await screen.findByText('1016')).toBeInTheDocument()
+  expect(record()).toEqual(['Rating1016', 'Won3', 'Lost2', 'Drawn1', 'XP460'])
+})
+
+test('without the results, the rest of your profile is still there', async () => {
+  fakeServer({ 'POST /auth/refresh': session(), 'GET /players/Asha': problem(500, 'Something went wrong.') })
+  open('/players/Asha')
+
+  expect(await screen.findByText('The rating and results could not be loaded.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument()
+})
+
 test('your own profile can be edited', async () => {
   const server = fakeServer({
     'POST /auth/refresh': session(),
@@ -62,12 +86,16 @@ test('other profiles can be read but not edited, and their text is never run as 
   const bio = '<img src=x onerror="alert(1)">'
   fakeServer({
     'POST /auth/refresh': session(),
-    'GET /players/Ben': [200, { username: 'Ben', displayName: 'Ben', avatarKey: 'unknown', bio, memberSince: ASHA.memberSince }],
+    'GET /players/Ben': [
+      200,
+      { username: 'Ben', displayName: 'Ben', avatarKey: 'unknown', bio, memberSince: ASHA.memberSince, ...NUMBERS, draws: 0 },
+    ],
   })
   open('/players/Ben')
 
   expect(await screen.findByText(bio)).toBeInTheDocument()
   expect(screen.getByText('@Ben, playing since December 2026')).toBeInTheDocument()
+  expect(record()).toEqual(['Rating1016', 'Won3', 'Lost2', 'Drawn0', 'XP460'])
   expect(document.querySelector('img')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Edit profile' })).not.toBeInTheDocument()
 })

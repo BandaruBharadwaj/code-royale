@@ -45,14 +45,33 @@ const battle = (changes) => ({
   expiresAt: null,
   startsAt,
   deadlineAt,
+  clinchedAt: null,
   endedAt: null,
   serverTime: inSeconds(0),
   question: QUESTION,
   you: YOU,
   opponent: CHEN,
   work: { submissionsLeft: 20, nextSubmissionAt: null, lastSubmission: null },
+  result: null,
+  rematchOffered: false,
   ...changes,
 })
+const score = (correctness, time, efficiency, ratingBefore = null, ratingAfter = null) => ({
+  total: correctness + time + efficiency,
+  correctness,
+  time,
+  efficiency,
+  ratingBefore,
+  ratingAfter,
+})
+const ended = (result, changes) =>
+  battle({
+    status: 'COMPLETED',
+    revision: 7,
+    endedAt: inSeconds(-1),
+    result: { outcome: 'WIN', endReason: 'CLINCHED', you: score(800, 72, 80), opponent: score(400, 0, 0), xp: 0, ...result },
+    ...changes,
+  })
 const attempt = (secondsAfterStart, testsPassed) => ({
   receivedAt: new Date(Date.parse(startsAt) + secondsAfterStart * 1000).toISOString(),
   checked: testsPassed !== undefined,
@@ -494,18 +513,19 @@ test('at the deadline the last code is checked, and then the battle is over', as
   const socket = await connectLive()
 
   await pass(2.3)
-  expect(screen.getByRole('heading', { name: 'Time is up' })).toHaveFocus()
+  expect(screen.getByRole('heading', { name: 'The battle is over' })).toHaveFocus()
   expect(screen.getByText('The last code is still being checked…')).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Back to the arena' })).not.toBeInTheDocument()
 
-  await socket.push(battle({ ...over, revision: 7, status: 'COMPLETED' }))
+  await socket.push(ended({}, over))
+  expect(screen.getByRole('heading', { name: 'Victory' })).toBeInTheDocument()
   expect(within(screen.getByRole('region', { name: 'You' })).getByText('4 of 4 tests passed')).toBeInTheDocument()
   expect(within(screen.getByRole('region', { name: 'Opponent' })).getByText('0 of 4 tests passed')).toBeInTheDocument()
-  await waitFor(() => expect(openSockets()).toHaveLength(0))
 
   // Whoever wants to continue starts with the code from the battle
   await user().click(screen.getByRole('link', { name: 'Practise this question' }))
   expect(currentPath()).toBe('/practice/power-pair')
+  await waitFor(() => expect(openSockets()).toHaveLength(0))
   expect(localStorage.getItem('code-royale:code:Asha:power-pair')).toBe('mine')
 })
 
@@ -526,7 +546,7 @@ test('surrender asks first', async () => {
   const server = signedIn({
     [GET]: always(battle),
     [`POST /battles/${ID}/surrender`]: always(() =>
-      battle({ revision: 6, status: 'COMPLETED', endedAt: inSeconds(0), you: { ...YOU, state: 'SURRENDERED' } }),
+      ended({ outcome: 'LOSS', endReason: 'SURRENDER' }, { you: { ...YOU, state: 'SURRENDERED' } }),
     ),
   })
   await openBattle()
@@ -536,21 +556,182 @@ test('surrender asks first', async () => {
   expect(server.to(`POST /battles/${ID}/surrender`)).toHaveLength(0)
   await user().click(button('Surrender'))
 
-  expect(await screen.findByRole('heading', { name: 'You surrendered' })).toBeInTheDocument()
-  expect(screen.getByText('Chen wins this battle.')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Defeat' })).toBeInTheDocument()
+  expect(screen.getByText('You surrendered.')).toBeInTheDocument()
 })
 
+const SOLVED = score(800, 50, 80)
+const HALF = score(400, 0, 0)
+const NOTHING = score(0, 0, 0)
+const DEADLINE = 'DEADLINE'
+
 test.each([
-  ['You win!', 'Chen surrendered.', { opponent: { ...CHEN, state: 'SURRENDERED' } }],
-  ['Both of you solved it', 'Points and the winner are what we build next.', {}],
-  ['This battle does not count', /^The sandbox that checks code failed/, { status: 'VOID' }],
-])('the end says: %s', async (title, text, changes) => {
-  signedIn({ [GET]: always(() => battle({ status: 'COMPLETED', endedAt: inSeconds(-1), ...changes })) })
+  ['Victory', 'You solved it, and Chen can no longer catch up.', {}],
+  ['Defeat', 'Chen solved it, and you can no longer catch up.', { outcome: 'LOSS', you: HALF, opponent: SOLVED }],
+  ['Victory', 'Both of you solved it, and you have more points.', { opponent: SOLVED }],
+  ['Defeat', 'Both of you solved it, and Chen has more points.', { outcome: 'LOSS', you: SOLVED, opponent: score(800, 72, 80) }],
+  ['Victory', 'You both have the same points, but your solution arrived first.', { you: SOLVED, opponent: SOLVED }],
+  ['Defeat', 'You both have the same points, but the solution of Chen arrived first.', { outcome: 'LOSS', you: SOLVED, opponent: SOLVED }],
+  ['Victory', 'Time is up, and you have more points.', { endReason: DEADLINE, you: HALF, opponent: NOTHING }],
+  ['Defeat', 'Time is up, and Chen has more points.', { outcome: 'LOSS', endReason: DEADLINE, you: NOTHING, opponent: HALF }],
+  ['Draw', 'Time is up, and nobody has passed a test.', { outcome: 'DRAW', endReason: DEADLINE, you: NOTHING, opponent: NOTHING }],
+  ['Draw', 'Time is up, and you both have the same points.', { outcome: 'DRAW', endReason: DEADLINE, you: HALF, opponent: HALF }],
+  ['Draw', 'All submissions are used up, and you both have the same points.', { outcome: 'DRAW', you: HALF, opponent: HALF }],
+  ['Victory', 'Chen surrendered.', { endReason: 'SURRENDER', you: HALF, opponent: SOLVED }],
+])('the result says: %s. %s', async (title, text, result) => {
+  signedIn({ [GET]: always(() => ended(result)) })
   open(`/battle/${ID}`)
 
   expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
   expect(screen.getByText(text)).toBeInTheDocument()
+  await waitFor(() => expect(document.title).toBe(`${title} | Code Royale`))
   expect(screen.getByRole('link', { name: 'Back to the arena' })).toBeInTheDocument()
+})
+
+/** Without a result there are no points, no rewards and no wrong promise. */
+test.each([
+  ['This battle does not count', /^The sandbox that checks code failed/, { status: 'VOID' }],
+  ['You won', 'Chen surrendered.', { opponent: { ...CHEN, state: 'SURRENDERED' } }],
+  ['You surrendered', 'Chen won this battle.', { you: { ...YOU, state: 'SURRENDERED' } }],
+  ['The battle is over', 'It took place before there were points, so nobody has won.', {}],
+])('a battle without a result says: %s', async (title, text, changes) => {
+  signedIn({ [GET]: always(() => ended({}, { result: null, ...changes })) })
+  open(`/battle/${ID}`)
+
+  expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
+  expect(screen.getByText(text)).toBeInTheDocument()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.queryByText('Rating')).not.toBeInTheDocument()
+  expect(button('Rematch')).toBeInTheDocument()
+})
+
+test('the result shows where the points come from and what they change', async () => {
+  const result = { you: score(800, 72, 80, 1084, 1101), opponent: score(640, 0, 0, 1102, 1085), xp: 150 }
+  signedIn({ [GET]: always(() => ended(result)) })
+  open(`/battle/${ID}`)
+
+  expect(await screen.findByText('952 : 640')).toBeInTheDocument()
+  const rows = within(screen.getByRole('table', { name: 'Points' })).getAllByRole('row')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'YouChen',
+    '800Correctness of 800640',
+    '72Time of 1200',
+    '80Efficiency of 800',
+  ])
+  expect(screen.getByText('+150')).toBeInTheDocument()
+  expect(screen.getByText('(+17)').closest('dd')).toHaveTextContent('1084 → 1101 (+17)')
+})
+
+test.each([
+  [1000, 984, '(−16)'],
+  [1000, 1000, '(no change)'],
+])('a rating that goes from %i to %i', async (before, after, text) => {
+  signedIn({ [GET]: always(() => ended({ you: score(400, 0, 0, before, after) })) })
+  open(`/battle/${ID}`)
+
+  expect(await screen.findByText(text)).toBeInTheDocument()
+  expect(screen.getByText('+0')).not.toHaveClass('rewards__xp')
+})
+
+test('a battle that was only for fun says so', async () => {
+  signedIn({ [GET]: always(() => ended({})) })
+  open(`/battle/${ID}`)
+
+  expect(await screen.findByText(/You and Chen have already played three battles within 24 hours/)).toBeInTheDocument()
+  expect(screen.queryByText('Rating')).not.toBeInTheDocument()
+})
+
+// ---- Solved, but not over yet
+
+test('whoever has solved it waits, and sees when they are safe', async () => {
+  const solved = { you: { ...YOU, attempts: [attempt(50, 4)] } }
+  signedIn({ [GET]: always(() => battle(solved)) })
+  await openBattle('mine')
+  const socket = await connectLive()
+  expect(screen.getByText('You have solved it! Chen can still find a better solution until the time is up.')).toBeInTheDocument()
+  expect(button('Solved')).toHaveAttribute('aria-disabled', 'true')
+  expect(button('Run')).toHaveAttribute('aria-disabled', 'false')
+  expect(screen.queryByText(/submissions left/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/submits\./)).not.toBeInTheDocument()
+
+  await socket.push(battle({ ...solved, revision: 6, clinchedAt: inSeconds(90) }))
+  expect(screen.getByRole('timer')).toHaveTextContent('01:30')
+  expect(screen.getByText(/^You have solved it! You win if Chen finds no better solution/)).toBeInTheDocument()
+})
+
+test('whoever is behind sees how long they can still win', async () => {
+  const behind = { opponent: { ...CHEN, attempts: [attempt(50, 4)] } }
+  signedIn({ [GET]: always(() => battle(behind)) })
+  await openBattle('mine')
+  const socket = await connectLive()
+  expect(screen.getByText('Chen has solved it, but you can still win with a better solution.')).toBeInTheDocument()
+  expect(button('Submit')).toHaveAttribute('aria-disabled', 'false')
+
+  await socket.push(battle({ ...behind, revision: 6, clinchedAt: inSeconds(90) }))
+  expect(screen.getByRole('timer')).toHaveTextContent('01:30')
+  expect(screen.getByText('Chen has solved it. The clock now shows how long you can still win.')).toBeInTheDocument()
+})
+
+test('when nobody can catch up any more, the page asks for the result at once', async () => {
+  const clinchedAt = inSeconds(2)
+  const isSafe = () => Date.parse(inSeconds(0)) >= Date.parse(clinchedAt)
+  signedIn({ [GET]: always(() => (isSafe() ? ended({}, { clinchedAt }) : battle({ clinchedAt }))) })
+  await openBattle()
+  await connectLive()
+
+  await pass(1.5)
+  expect(screen.queryByRole('heading', { name: 'Victory' })).not.toBeInTheDocument()
+  await pass(0.8)
+  expect(screen.getByRole('heading', { name: 'Victory' })).toBeInTheDocument()
+})
+
+// ---- Rematch
+
+const REMATCH = `POST /battles/${ID}/rematch`
+const lobby = (changes) =>
+  battle({ id: 'b2', revision: 1, matchType: 'FRIEND', status: 'WAITING', inviteCode: 'ABC234', question: null, work: null, startsAt: null, deadlineAt: null, opponent: null, expiresAt: inSeconds(600), ...changes })
+
+test('a rematch opens a lobby, however often it is clicked', async () => {
+  const server = signedIn({
+    [GET]: always(() => ended({})),
+    [REMATCH]: always(lobby),
+    'GET /battles/current': always(lobby),
+    'GET /challenges/ABC234': problem(404, 'There is no open lobby with this code.'),
+  })
+  open(`/battle/${ID}`)
+
+  const rematch = await screen.findByRole('button', { name: 'Rematch' })
+  fireEvent.click(rematch)
+  fireEvent.click(rematch)
+
+  await waitFor(() => expect(currentPath()).toBe('/battle/lobby/ABC234'))
+  expect(server.to(REMATCH)).toHaveLength(1)
+})
+
+test('the offer of the opponent arrives without a reload', async () => {
+  signedIn({ [GET]: always(() => ended({})) })
+  open(`/battle/${ID}`)
+  await screen.findByRole('button', { name: 'Rematch' })
+  const socket = await connectLive()
+  expect(screen.queryByText('Chen wants to play again.')).not.toBeInTheDocument()
+
+  await socket.push(ended({}, { revision: 8, rematchOffered: true }))
+
+  expect(button('Accept the rematch')).toBeInTheDocument()
+  expect(screen.getByText('Chen wants to play again.')).toBeInTheDocument()
+})
+
+test('a refused rematch is explained and can be tried again', async () => {
+  const server = signedIn({
+    [GET]: always(() => ended({})),
+    [REMATCH]: problem(409, 'You are in another battle. Finish it first.'),
+  })
+  open(`/battle/${ID}`)
+
+  await user().click(await screen.findByRole('button', { name: 'Rematch' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('You are in another battle. Finish it first.')
+  await user().click(button('Rematch'))
+  await waitFor(() => expect(server.to(REMATCH)).toHaveLength(2))
 })
 
 test('the arena leads back to a running battle', async () => {
