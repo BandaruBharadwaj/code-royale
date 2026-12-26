@@ -51,8 +51,17 @@ public class QuestionService {
 	/** Drafts and archived questions look exactly like questions that do not exist. */
 	@Transactional(readOnly = true)
 	public QuestionDetails getPublished(String slug) {
-		CodingQuestion question = this.questions.findBySlugAndStatus(slug, QuestionStatus.PUBLISHED)
-			.orElseThrow(QuestionService::notFound);
+		return describe(this.questions.findBySlugAndStatus(slug, QuestionStatus.PUBLISHED)
+			.orElseThrow(QuestionService::notFound));
+	}
+
+	/** The question of a battle that has started. It may have been archived since then. */
+	@Transactional(readOnly = true)
+	public QuestionDetails getForBattle(Long id) {
+		return describe(this.questions.findById(id).orElseThrow(QuestionService::notFound));
+	}
+
+	private QuestionDetails describe(CodingQuestion question) {
 		List<Example> examples = this.tests.findByQuestionIdAndHiddenFalseOrderByPosition(question.getId())
 			.stream()
 			.map((test) -> toExample(question, test))

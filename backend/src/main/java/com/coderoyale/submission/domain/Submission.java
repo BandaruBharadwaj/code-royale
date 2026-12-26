@@ -83,13 +83,18 @@ public class Submission {
 		this.memoryKb = evaluation.memoryKb();
 	}
 
+	/** The sandbox failed, but it gets another chance. */
+	public void putBack() {
+		this.status = SubmissionStatus.QUEUED;
+	}
+
 	/** The sandbox failed. */
 	public void giveUp() {
 		this.status = SubmissionStatus.SYSTEM_ERROR;
 	}
 
 	public boolean isFinished() {
-		return this.status != SubmissionStatus.QUEUED && this.status != SubmissionStatus.RUNNING;
+		return this.status.isFinal();
 	}
 
 	public UUID getId() {

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.coderoyale.evaluation.domain.Evaluation;
 import com.coderoyale.evaluation.domain.Verdict;
+import com.coderoyale.evaluation.service.JudgeQueue.Urgency;
 import com.coderoyale.question.service.JudgedQuestion;
 import com.coderoyale.question.service.QuestionJudgingService;
 
@@ -33,7 +34,7 @@ public class ReferenceCheck {
 	/** Only for admins, because the result shows hidden tests. */
 	public Evaluation check(Long questionId, Long adminId) {
 		JudgedQuestion question = this.questions.get(questionId);
-		return this.queue.enter(adminId).runAndWait(() -> check(question));
+		return this.queue.enter(adminId, Urgency.PRACTICE).runAndWait(() -> check(question));
 	}
 
 	private Evaluation check(JudgedQuestion question) {
@@ -49,7 +50,7 @@ public class ReferenceCheck {
 	void measureNewQuestions() {
 		List<Long> ids = this.questions.findPublishedWithoutReferenceTime();
 		for (Long id : ids) {
-			this.queue.startInBackground(() -> {
+			this.queue.start(Urgency.BACKGROUND, () -> {
 				JudgedQuestion question = this.questions.get(id);
 				try {
 					Verdict verdict = check(question).verdict();
