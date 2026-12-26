@@ -14,8 +14,8 @@ export default function ArenaPage() {
         <h1>Ready, {user.displayName}?</h1>
         <StartBattle />
         <p className="arena__note">
-          You can already meet your opponent. The battle itself opens soon. Until then, get to
-          know the questions in the <Link to="/practice">practice arena</Link>.
+          Both of you get the same question at the same moment. To warm up, visit
+          the <Link to="/practice">practice arena</Link>.
         </p>
       </section>
       <section className="player-card" aria-label="Your player card">

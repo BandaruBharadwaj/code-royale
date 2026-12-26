@@ -1,0 +1,43 @@
+.progress__name,
+.progress__count {
+  margin: 0;
+}
+
+.progress__name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.progress__rating,
+.progress__count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.progress__bar {
+  height: 0.625rem;
+  margin: 0.5rem 0 0.375rem;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+
+.progress__bar span {
+  display: block;
+  height: 100%;
+  background: var(--you);
+  transform-origin: left;
+  transition: transform 400ms ease-out;
+}
+
+.progress--rival {
+  text-align: right;
+}
+
+/* Both bars grow towards the clock */
+.progress--rival .progress__bar span {
+  background: var(--rival);
+  transform-origin: right;
+}

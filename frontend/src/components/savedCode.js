@@ -4,6 +4,10 @@
  */
 const keyOf = (username, slug) => `code-royale:code:${username}:${slug}`
 
+const BATTLE = 'battle:'
+
+export const draftKeyOfBattle = (id) => BATTLE + id
+
 export function loadCode(username, slug) {
   try {
     return localStorage.getItem(keyOf(username, slug))
@@ -19,6 +23,18 @@ export function saveCode(username, slug, code) {
     return true
   } catch {
     return false
+  }
+}
+
+/** Deletes the code of all battles except one, because nobody can continue the old ones. */
+export function forgetOtherBattles(username, draftKey) {
+  try {
+    const others = Object.keys(localStorage).filter(
+      (key) => key.startsWith(keyOf(username, BATTLE)) && key !== keyOf(username, draftKey),
+    )
+    others.forEach((key) => localStorage.removeItem(key))
+  } catch {
+    // Then nothing was saved either
   }
 }
 

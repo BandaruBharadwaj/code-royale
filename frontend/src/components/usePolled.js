@@ -4,24 +4,33 @@ import { describeError } from '../api/errors.js'
 
 const NOTHING = { data: null, error: null, problem: null }
 
+function isOlder(answer, other) {
+  // Battles are numbered, so the clock decides only between two answers with the same number
+  if (answer.revision !== other.revision) return answer.revision < other.revision
+  return Date.parse(answer.serverTime) < Date.parse(other.serverTime)
+}
+
 /**
  * Asks the server again and again. Returns
  * - data: the newest answer
  * - error: why it stopped asking, for example because there is no such battle
  * - problem: why the last question had no answer. It keeps asking.
  * - update: shows an answer that came another way, for example from a click
+ * - askNow: does not wait until it is time to ask again
  *
  * `load` gets an abort signal. Wrap it in useCallback if it depends on something. `isLast` tells
  * whether an answer can still change. Declare it outside of the component.
  */
 export function usePolled(load, everyMs, isLast) {
   const [answer, setAnswer] = useState(NOTHING)
+  // Every new number starts with a question
+  const [round, setRound] = useState(0)
+  const askNow = useCallback(() => setRound((now) => now + 1), [])
 
   const update = useCallback((data) => {
     setAnswer((now) => {
       // An answer that was on its way during a click must not undo what the click changed
-      const isOld = now.data && Date.parse(data.serverTime) < Date.parse(now.data.serverTime)
-      return isOld ? { ...now, problem: null } : { ...NOTHING, data }
+      return now.data && isOlder(data, now.data) ? { ...now, problem: null } : { ...NOTHING, data }
     })
   }, [])
 
@@ -50,7 +59,7 @@ export function usePolled(load, everyMs, isLast) {
       abort.abort()
       clearTimeout(timer)
     }
-  }, [load, everyMs, isLast, update])
+  }, [load, everyMs, isLast, update, round])
 
-  return { ...answer, update }
+  return { ...answer, update, askNow }
 }

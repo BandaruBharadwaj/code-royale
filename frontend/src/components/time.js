@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 const TICK_MS = 200
 
@@ -20,8 +20,15 @@ export function useServerTime(clockAhead) {
   return now + clockAhead
 }
 
-/** Whole seconds until a time on the server's clock, never below 0. */
+function everyTick(onTick) {
+  const timer = setInterval(onTick, TICK_MS)
+  return () => clearInterval(timer)
+}
+
+/** Whole seconds until a time on the server's clock, never below 0. Without a time it is 0. */
 export function useSecondsUntil(time, clockAhead) {
-  const now = useServerTime(clockAhead)
-  return Math.max(0, Math.ceil((Date.parse(time) - now) / 1000))
+  // React draws again only when the number changes, so a clock does not slow down the editor
+  return useSyncExternalStore(everyTick, () =>
+    time ? Math.max(0, Math.ceil((Date.parse(time) - Date.now() - clockAhead) / 1000)) : 0,
+  )
 }

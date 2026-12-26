@@ -5,6 +5,7 @@ import QuestionForm from './components/QuestionForm.jsx'
 import AdminQuestionPage from './pages/AdminQuestionPage.jsx'
 import AdminQuestionsPage from './pages/AdminQuestionsPage.jsx'
 import ArenaPage from './pages/ArenaPage.jsx'
+import BattlePage from './pages/BattlePage.jsx'
 import FindMatchPage from './pages/FindMatchPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import LobbyPage from './pages/LobbyPage.jsx'
@@ -27,6 +28,8 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
         <Route element={<MembersOnly />}>
+          {/* Without the menu, because a battle needs the whole window */}
+          <Route path="/battle/:id" element={<BattlePage />} />
           <Route element={<MemberLayout />}>
             <Route path="/arena" element={<ArenaPage />} />
             <Route path="/battle/find" element={<FindMatchPage />} />

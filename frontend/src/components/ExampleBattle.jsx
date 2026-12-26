@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { battleAt, END_SECOND, FINAL_SCORE, TESTS } from './exampleBattle.js'
+import PlayerProgress from './PlayerProgress.jsx'
 import { formatClock } from './time.js'
 import './ExampleBattle.css'
 
@@ -39,9 +40,9 @@ export default function ExampleBattle() {
       <div className="battle__frame">
         <div className="battle__screen">
           <div className="battle__head">
-            <Player name="Asha" rating={1084} passed={battle.asha} side="you" />
+            <PlayerProgress name="Asha" rating={1084} passed={battle.asha} total={TESTS} side="you" />
             <p className="battle__clock">{formatClock(battle.secondsLeft)}</p>
-            <Player name="Ben" rating={1102} passed={battle.ben} side="rival" />
+            <PlayerProgress name="Ben" rating={1102} passed={battle.ben} total={TESTS} side="rival" />
           </div>
 
           <div className="battle__body">
@@ -77,28 +78,5 @@ export default function ExampleBattle() {
       </div>
       <figcaption>An example battle, played at high speed.</figcaption>
     </figure>
-  )
-}
-
-function Player({ name, rating, passed, side }) {
-  return (
-    <div className={`player player--${side}`}>
-      <p className="player__name">
-        {name} <span className="player__rating">{rating}</span>
-      </p>
-      <div
-        className="player__bar"
-        role="progressbar"
-        aria-label={`Tests passed by ${name}`}
-        aria-valuemin={0}
-        aria-valuemax={TESTS}
-        aria-valuenow={passed}
-      >
-        <span style={{ transform: `scaleX(${passed / TESTS})` }} />
-      </div>
-      <p className="player__count">
-        {passed}/{TESTS} tests
-      </p>
-    </div>
   )
 }

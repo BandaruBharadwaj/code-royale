@@ -1,0 +1,134 @@
+.room {
+  display: flex;
+  flex-direction: column;
+}
+
+.room__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+}
+
+.room__head .progress__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room__clock {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.room__clock--short {
+  animation: room-pulse 600ms ease-out;
+  color: var(--danger-text);
+}
+
+/* Only for screen readers. Everybody else sees the red clock. */
+.room__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.room__problem {
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  border-left: 3px solid var(--danger);
+  background: var(--bg-2);
+  font-size: 0.9375rem;
+}
+
+@keyframes room-pulse {
+  from {
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room__clock--short {
+    animation: none;
+  }
+}
+
+/* The players and the time stay visible while the page scrolls */
+@media (max-width: 63.99rem) {
+  .room__head {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .room__head {
+    gap: 0.75rem;
+    padding: 0.625rem 1.25rem;
+  }
+
+  .room__head .progress__rating {
+    display: none;
+  }
+
+  /* Three buttons next to each other */
+  .room .solve__actions .button {
+    min-width: 0;
+    padding-inline: 0.75rem;
+  }
+
+  .room .solve__actions .room__surrender {
+    flex: none;
+  }
+}
+
+/* Name and number in one line leave more space for the code */
+@media (min-width: 40rem) {
+  .room__head .progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.375rem 1rem;
+    align-items: baseline;
+  }
+
+  .room__head .progress--rival {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .room__head .progress__bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .room__head .progress--rival .progress__name {
+    grid-column: 2;
+  }
+
+  .room__head .progress--rival .progress__count {
+    grid-row: 1;
+    grid-column: 1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .room {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .room .solve__news,
+  .room .solve__tests {
+    max-height: 32dvh;
+  }
+}
