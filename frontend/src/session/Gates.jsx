@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router'
 
 import Brand from '../components/Brand.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
+import ProgressProvider from '../progress/ProgressProvider.jsx'
 import { useSession } from './session.js'
 import './Gates.css'
 
@@ -10,12 +11,19 @@ import './Gates.css'
  * logging out they start fresh, because the next person may be someone else.
  */
 export function MembersOnly() {
-  const { status, loggedOut } = useSession()
+  const { status, user, loggedOut } = useSession()
   const location = useLocation()
 
-  if (status === 'member') return <Outlet />
+  if (status === 'member') {
+    return (
+      // The key makes sure that nobody sees what another player has collected
+      <ProgressProvider key={user.username}>
+        <Outlet />
+      </ProgressProvider>
+    )
+  }
   if (status === 'guest') {
-    const state = loggedOut ? null : { from: location.pathname }
+    const state = loggedOut ? null : { from: location.pathname + location.search }
     return <Navigate to="/login" replace state={state} />
   }
   return <Waiting />

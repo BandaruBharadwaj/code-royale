@@ -8,13 +8,46 @@ const SIGN_IN_AGAIN = 4001
 
 const HEARTBEAT_MS = 10_000
 
+/** Everybody who is listening at the moment, as { channel, onMessage, onConnection }. */
+const listeners = new Set()
+
+/** The whole tab shares one connection. It is open as long as somebody is listening. */
+let connection = null
+
 /**
- * Opens a live connection. The server sends the whole battle whenever something changes in it.
- * After a loss it connects again by itself. `onConnection` gets true and false. Returns a function
- * that ends all of that.
+ * Sends every battle of this player to `onBattle` whenever something changes in it. `onConnection`
+ * gets true and false. Returns a function that stops listening.
  */
 export function listenToBattles(onBattle, onConnection) {
+  return listen('/user/queue/battles', (data) => onBattle(withClock({ data })), onConnection)
+}
+
+/** The same for the player's list of notifications. */
+export function listenToNotifications(onNews, onConnection) {
+  return listen('/user/queue/notifications', onNews, onConnection)
+}
+
+function listen(channel, onMessage, onConnection) {
+  const listener = { channel, onMessage, onConnection }
+  listeners.add(listener)
+  if (connection) connection.join(listener)
+  else connection = connect()
+  return () => {
+    listeners.delete(listener)
+    connection.leave()
+    if (listeners.size > 0) return
+    connection.end()
+    connection = null
+  }
+}
+
+/** Opens a live connection. After a loss it connects again by itself. */
+function connect() {
+  const subscriptions = new Map()
+  let isOpen = false
+  let isEnded = false
   let renew = false
+
   const client = new Client({
     brokerURL: `${location.origin.replace(/^http/, 'ws')}/ws`,
     connectionTimeout: 5000,
@@ -31,15 +64,47 @@ export function listenToBattles(onBattle, onConnection) {
       client.connectHeaders = { Authorization: `Bearer ${token}` }
     },
     onConnect() {
-      client.subscribe('/user/queue/battles', ({ body }) => onBattle(withClock({ data: JSON.parse(body) })))
-      onConnection(true)
+      isOpen = true
+      listeners.forEach(join)
     },
     onWebSocketClose({ code }) {
       renew = code === SIGN_IN_AGAIN
-      onConnection(false)
+      isOpen = false
+      subscriptions.clear()
+      if (!isEnded) listeners.forEach((listener) => listener.onConnection(false))
     },
   })
   client.activate()
-  // The polite way waits for an answer from the server, which may never come
-  return () => client.deactivate({ force: true })
+
+  function join({ channel, onConnection }) {
+    if (!isOpen) return
+    if (!subscriptions.has(channel)) {
+      subscriptions.set(channel, client.subscribe(channel, ({ body }) => pass(channel, JSON.parse(body))))
+    }
+    onConnection(true)
+  }
+
+  return {
+    join,
+    /** Ends the channels that nobody needs any more. */
+    leave() {
+      const needed = new Set([...listeners].map(({ channel }) => channel))
+      subscriptions.forEach((subscription, channel) => {
+        if (needed.has(channel)) return
+        subscription.unsubscribe()
+        subscriptions.delete(channel)
+      })
+    },
+    end() {
+      isEnded = true
+      // The polite way waits for an answer from the server, which may never come
+      client.deactivate({ force: true })
+    },
+  }
+}
+
+function pass(channel, message) {
+  listeners.forEach((listener) => {
+    if (listener.channel === channel) listener.onMessage(message)
+  })
 }

@@ -3,6 +3,11 @@ import { api, SANDBOX_TIMEOUT } from './client.js'
 const ASK_AGAIN_AFTER_MS = 500
 const UNFINISHED = ['QUEUED', 'RUNNING']
 
+/** The slugs of the questions that you have solved in practice. */
+export async function listSolved(signal) {
+  return (await api.get('/practice/solved', { signal })).data
+}
+
 /** Tries code on the public tests. */
 export async function runCode(slug, sourceCode, signal) {
   const path = `/questions/${encodeURIComponent(slug)}/run`
