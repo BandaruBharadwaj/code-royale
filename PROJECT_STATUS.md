@@ -1,7 +1,7 @@
 # Project status
 
-**Current phase:** 7, friend lobby and random matches. Finished, waiting for approval.
-**Last updated:** 25 December 2026
+**Current phase:** 8, live 1v1 battles. Finished, waiting for approval.
+**Last updated:** 26 December 2026
 
 | Phase | Status |
 |---|---|
@@ -11,13 +11,81 @@
 | 4. Authentication and profiles | Approved on 25 December 2026 |
 | 5. Question bank and editor | Approved on 25 December 2026 |
 | 6. Judge0 evaluation | Approved on 25 December 2026 |
-| 7. Matchmaking and lobby | **Done, waiting for approval** |
-| 8. Live 1v1 battles | Not started |
+| 7. Matchmaking and lobby | Approved on 26 December 2026 |
+| 8. Live 1v1 battles | **Done, waiting for approval** |
 | 9. Scoring and results (**MVP complete**) | Not started |
 | 10. XP, ranks, achievements, leaderboards | Not started |
 | 11. Learning missions and other modes | Not started |
 | 12. Hints and explanations | Not started |
 | 13. Security review and deployment | Not started |
+
+## Phase 8
+
+| Part | State |
+|---|---|
+| **The battle page:** question, editor, clock, progress of both players and a feed | Done, tested |
+| **Run** is private, **Submit** counts. The opponent sees at once how many tests passed | Done, tested |
+| The battle ends at the deadline, after a surrender, or when both have solved it | Done, tested |
+| Live connection (WebSocket) with sign-in. Everybody gets only what they may know | Done, tested |
+| Lost connection, reload, restart of the backend: the battle continues where it was | Done, tested |
+| Sandbox failure: code waits and is tried again. Without a sandbox, the battle does not count | Done, tested |
+| Code from battles is checked before practice code | Done, tested |
+
+**Scores and the winner are not part of this phase.** At the end, the page shows how many tests each player
+passed and says that points follow. Only after a surrender the winner is already clear.
+
+### Tested
+
+- **Two browsers finish a battle, including a dropped connection**, the goal of this phase. In a real
+  browser with two players, the real sandbox and the real server:
+  - From **Find a match** to the end, with wrong code, code that does not compile, and correct code. One
+    battle ended because of the time and one by a surrender. A script also played one against the same
+    server until both had solved it.
+  - The backend was stopped in the middle of a battle and started again 43 seconds later. Both players
+    were told, kept their code, and carried on without a reload.
+  - Sign-ins that last only 40 seconds: the live connection was renewed, and the player noticed nothing.
+  - Windows 375, 1100, 1211, 1280 and 1366 pixels wide.
+- **Against the running server as a dishonest player:** 42 checks. Strangers cannot see, run, submit or
+  listen. 30 submissions in the same moment: exactly one counts. Two surrenders in the same moment: only
+  one counts.
+- **Sandbox switched off during a battle:** the code waited, better code could be sent meanwhile, and both
+  verdicts were there 3.4 seconds after the sandbox came back. Without a sandbox, the battle did not count.
+- **Speed:** the opponent heard of a submission after about 0.14 seconds, and of the verdict after about
+  0.9 seconds.
+- Backend: 630 automated tests. Website: 126 automated tests and the code check (oxlint).
+- **Do the tests notice mistakes?** 36 faults were built into copies of the backend and 44 into copies of
+  the website. The tests first missed 5 of them. Those tests were improved, and now all 80 are found.
+
+### Found and fixed while testing
+
+- **Code could arrive a moment too late and still count.** The server looked at the clock twice during one
+  request, and the time could run out in between. Now one look decides everything.
+- The website gave up sending code after 30 seconds without a server. A restart took 43 seconds. It now
+  tries for 2 minutes and then lets the player decide.
+- After leaving the battle page, the live connection stayed open. It is now closed at once.
+- A player could not submit while **Run** was still working. Now **Submit** never waits for it.
+- In small windows, only two lines of the editor were left. The page now makes room for it.
+
+### Known limits
+
+- **Live connections are kept in the memory of one server.** That is right for this project. With several
+  servers, the messages would have to go through Redis.
+- **After a server restart,** the browser needs up to a few seconds to connect again. It asks for the state
+  of the battle every second meanwhile.
+- While the sandbox is off, the backend writes one line into its log every 3 seconds for each waiting
+  submission.
+- Code is kept only in the browser in which it was written. Changing the computer during a battle means
+  starting with an empty editor.
+- Two windows of the same player show the same battle, but each has its own editor.
+
+### To handle later
+
+- **Phase 9:** decide the winner where `BattleRoom.finishIfJudged` completes the battle, in the same
+  transaction, and write `battle_results`. Add the clinch rule to `BattleRoom.judged`. Battles that were
+  completed in Phase 8 have no result, so the result page must be able to say that. The end of a battle is
+  shown by `BattleOver.jsx`, and its text "Points and the winner are what we build next" must go.
+- **Phase 13:** the web server in front of the backend must pass on `/ws` and keep such connections open.
+  Limit how many connections without a sign-in one address can open.
 
 ## Phase 7
 
@@ -30,8 +98,7 @@
 | Nobody is ever in two battles, checked twice: by Redis and by PostgreSQL | Done, tested |
 | Website pages for searching and for the lobby, also after a reload | Done, tested |
 
-**The battle room is not part of this phase.** After the countdown, the website says so and the battle is
-closed. Everybody's rating is 1000 until Phase 9 calculates it.
+Everybody's rating is 1000 until Phase 9 calculates it.
 
 ### Tested
 
@@ -62,8 +129,9 @@ closed. Everybody's rating is 1000 until Phase 9 calculates it.
 
 ### Known limits
 
-- **Speed:** the website asks the server once a second. On this computer, an answer takes about 10
-  milliseconds. When 100 players click **Find a match** in the same moment, it takes about 2 seconds.
+- **Speed:** while searching, the website asks the server once a second. On this computer, an answer takes
+  about 10 milliseconds. When 100 players click **Find a match** in the same moment, it takes about 2
+  seconds.
 - **Someone who declines again and again** has no disadvantage yet.
 - A player who closes the browser while searching can still be found for up to 10 seconds. The opponent
   then waits 15 seconds and goes back to the line without losing time.
@@ -71,10 +139,6 @@ closed. Everybody's rating is 1000 until Phase 9 calculates it.
 
 ### To handle later
 
-- **Phase 8:** start the battle where `BattleService.closeIfDue` closes it now. Send changes through
-  WebSocket instead of asking every second. Finishing a battle must call `release` for both players,
-  otherwise they can never play again. Add the page `/battle/:id` and change the text at the end of
-  `Meeting.jsx`, on the arena and on the start page.
 - **Phase 9:** calculate the rating in `user_statistics`. Matching uses it already.
 - **Phase 13:** measure the speed on the real server, also while it is busy. On an overloaded computer, a
   program can need more than twice its normal time, and a good solution could then hit the time limit.
@@ -132,8 +196,6 @@ closed. Everybody's rating is 1000 until Phase 9 calculates it.
 
 ### To handle later
 
-- **Phase 8:** if the sandbox fails during a battle, try again before the battle
-  becomes `VOID`. Battles need their own limits: 10 seconds between submissions, 20 per battle.
 - **Phase 9:** `reference_time_ms` is measured for all questions. Both times include about 0.1 seconds
   for the start of Java, so tune the efficiency bands with real numbers.
 

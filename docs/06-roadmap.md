@@ -82,7 +82,7 @@ The computer has 15.7 GB of memory and 132 GB of free disk space, which is enoug
 | **One player with many accounts keeps the sandbox busy** | Medium | Each account has one place in the line and 20 programs per minute. More needs proof that an email is real, see Phase 13 |
 | Hidden tests can be guessed bit by bit, because a program can decide to fail when an input starts with "a" | Low | Every platform of this kind has this gap. In battles, 20 submissions are the limit. Exchange questions now and then |
 | Timing and double-finish bugs in live battles | High | One place changes battle state, with row locks, database constraints and tests that run many requests at once |
-| The backend needs 30 s to notice a lost database | Low | Shorten the connection timeout before live battles in Phase 8 |
+| The backend needs time to notice a lost database | Low | Done in Phase 8: a request now waits at most 5 seconds for a connection instead of 30 |
 | CPU time varies between runs | Medium | Score bands instead of milliseconds |
 | Empty matchmaking queue at launch | High | Friend challenge first, and practice while waiting |
 | Good questions take a lot of work | High | Start with 10. Each needs a reference solution, which the admin page checks, and known wrong solutions that must fail |

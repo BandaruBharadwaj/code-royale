@@ -63,7 +63,8 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 | `evaluation` | Judge0 client, waiting line, comparing answers, checking our own solutions | 6 |
 | `submission` | Run and Submit, saving submissions, rate limits, results | 6 |
 | `matchmaking` | Line for random matches, limits for friend challenges | 7 |
-| `battle` | Lobby, ready check, timers, choosing the question. From Phase 8 on also live events | 7 |
+| `battle` | Lobby, ready check, timers, choosing the question, the battle itself | 7, 8 |
+| `live` | WebSocket connections: who may connect, listen and for how long | 8 |
 | `scoring` | Score formula, winner decision | 9 |
 | `gamification` | XP, coins, ranks, achievements, streaks | 10 |
 | `leaderboard` | Rankings and seasons | 10 |
@@ -88,7 +89,7 @@ reports who was ready, and `matchmaking` puts them back into the line.
 | 2 | **Java 21 for the backend and for student code** | One version everywhere, with records, streams, text blocks and pattern matching. The Judge0 we host ourselves contains only JDK 13, so our image adds JDK 21. |
 | 3 | **Students write a `Solution` method**, not a full program | No time is lost on `Scanner` and `main`. Our own runner code calls the method. |
 | 4 | **One sandbox run per submission**, covering all its tests | Judge0 recompiles on every run. Ten tests in ten runs would mean ten compilations. |
-| 5 | **STOMP over WebSocket** | STOMP adds named channels and per-user messages, and Spring Security can check each subscription. |
+| 5 | **STOMP over WebSocket** | STOMP adds named channels and per-user messages. Our own `LiveAccess` checks every message that arrives. |
 | 6 | **PostgreSQL is the truth, Redis is disposable** | If Redis is wiped, players re-join the queue and nothing permanent is lost. |
 | 7 | **`CodeExecutor` interface** in front of Judge0 | Most tests use a simple local one for our own code, and Judge0 can be replaced without touching battle code. |
 | 8 | **Short access token + refresh cookie** | A 15-minute JWT is held in memory. The refresh token sits in an `HttpOnly` cookie that JavaScript cannot read, and is stored hashed. |
@@ -97,7 +98,10 @@ reports who was ready, and `matchmaking` puts them back into the line.
 | 11 | **Run and Submit differ in what the program gets** | Run sends only the public tests, so everything the program prints can be shown. Submit sends the hidden inputs too, so nothing it prints or returns is shown or saved, only passed or failed. |
 | 12 | **A question needs a passed check of our solution before publishing** | It proves that the right answers are right, and measures a fair time on the same sandbox. |
 | 13 | **"Nobody is in two battles" is guarded twice** | Redis takes both players out of the line in one step. If Redis or our code were ever wrong, a unique index in PostgreSQL refuses the second battle. |
-| 14 | **Before a battle, the website asks every second** | It is simple, and the same question shows that the page is still open. WebSocket follows with the battle room in Phase 8, where a second would be too slow. |
+| 14 | **While searching, the website asks every second** | It is simple, and the same question shows that the page is still open. From the lobby on, changes arrive over the live connection. |
+| 15 | **Every live message contains the whole battle** | A browser that missed something is right again with the next message, and reconnecting needs no special code. See [Live channels](03-battle-lifecycle.md#live-channels). |
+| 16 | **Players act through normal requests, not through the WebSocket** | Requests already have sign-in, limits, error messages and a safe way to repeat them. The live connection only brings news. |
+| 17 | **Every request lets the battle start or end if it is time** | Nobody has to wait for the timer that runs once a second. Code that arrives a moment too late is refused even if the timer is late too. |
 
 ## How signing in works
 
@@ -143,8 +147,8 @@ sequenceDiagram
   start to end without doing anything else in between. So two searches at the same moment can never
   take the same player.
 - **Without Redis** only random matches stop. Friends meet through PostgreSQL alone.
-- **All end times are in PostgreSQL.** `BattleTimer` looks every second which lobby, ready check or
-  countdown is over. A restart of the backend forgets nothing.
+- **All end times are in PostgreSQL.** `BattleTimer` looks every second which lobby, ready check,
+  countdown or battle is over. A restart of the backend forgets nothing.
 
 ## How a submission is evaluated
 
@@ -170,8 +174,11 @@ sequenceDiagram
     P->>B: Ask for the verdict
 ```
 
-In practice, the website asks twice a second until the verdict is there. In a battle (Phase 8),
-the backend will also check the participant and the deadline, and send the verdict as a live event.
+In practice, the website asks twice a second until the verdict is there. In a battle, the backend also
+checks the participant, the deadline and the limits, and sends the verdict over the live connection.
+
+Two programs run at the same time. **Code from battles goes first**, then practice, then checks in the
+background. Practice can be told that the line is full. A battle never is.
 
 `received_at` is the time that counts for scoring. A slow sandbox queue never costs a
 player points.
@@ -197,15 +204,18 @@ It reads the tests, calls the player's method once per test and prints one line 
 | CPU time per test | The question's limit, 0.5 to 5 seconds. Waiting without working: three times as long |
 | CPU time of the whole program | 2 seconds + 3 × the limit per test, at most 15 seconds |
 | Memory for Java | 256 MB |
-| Programs at the same time | 2. The others wait, at most 50 |
-| Programs per player | 1 at a time and 20 per minute, Run and Submit together |
+| Programs at the same time | 2. The others wait, at most 50 from practice |
+| Programs per player in practice | 1 at a time and 20 per minute, Run and Submit together |
+| In a battle | 20 runs per minute, 20 submissions per battle, 10 seconds apart |
 | Text shown to the player | Answer 1,000, printed text 2,000, compiler message 4,000 characters |
 
 ### When the sandbox fails
 
 - **Run** answers 503 and says that the code is not the problem.
-- **Submit** ends with the status `SYSTEM_ERROR`. It does not count, and the same code can be sent
-  again.
+- **Submit** in practice ends with the status `SYSTEM_ERROR`. It does not count, and the same code can be
+  sent again.
+- **Submit in a battle** is tried again until 3 minutes after the end. See
+  [When things go wrong](03-battle-lifecycle.md#when-things-go-wrong).
 - **The backend stops** while code is waiting: it is judged after the next start.
 
 ## Repository layout

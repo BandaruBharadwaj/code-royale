@@ -113,13 +113,19 @@ One large action, and everything else is smaller.
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-- The two progress bars grow towards the timer from both sides, like a fighting game.
+- The two progress bars grow towards the timer from both sides, like a fighting game. They show the best
+  code of each player, because that is what counts.
+- The page has no menu, so the whole window belongs to the battle.
 - **Run** checks public tests only and does not count. It shows the answer, the printed text and the
   error of every test. **Submit** runs all tests and shows only passed or not passed.
 - The practice page works the same way. On phones, Run and Submit stay at the bottom of the screen
   and open the tests.
-- In the last 60 seconds the timer turns red and pulses once per second.
+- In the last 60 seconds the timer turns red and pulses once per second. It does not pulse for people who
+  have reduced motion in their system settings. The title of the browser tab shows the time too.
 - Opponent events never cover the editor or take the keyboard focus.
+- If the connection is lost, a line below the timer says so. The editor keeps working.
+- The code of a battle is kept in the browser separately from practice. After the battle, **Practise this
+  question** continues with it, unless there is already code from practice.
 
 ## Result
 

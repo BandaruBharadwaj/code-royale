@@ -4,9 +4,10 @@ A competitive multiplayer coding platform. Two players get the same Java questio
 same moment, write a solution against the clock, and the server decides the winner fairly.
 Around the battles there are XP, ranks, practice and structured Java and DSA learning.
 
-> **Current state: Phase 7, finding an opponent.** You can practise with 12 Java questions, challenge a
-> friend with a link, or look for a random opponent. Both players get ready and see the countdown.
-> **There it ends for now:** the battle itself follows in Phase 8, scores and winners in Phase 9.
+> **Current state: Phase 8, live battles.** You can practise with 12 Java questions, challenge a friend with
+> a link or look for a random opponent, and then play a whole battle: same question, same clock, and you
+> see live how many tests your opponent has passed. **Still missing:** scores and the winner follow in
+> Phase 9.
 > See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Run it on Windows
@@ -59,6 +60,11 @@ window (or in a second browser), and sign in with a different account in each.
   the challenge there, then press **I am ready** in both.
 - **Find a match:** choose the same difficulty in both windows and click it in both. You have 15 seconds
   to press **I am ready**.
+
+After the countdown, both windows show the same question. **Run** is private. **Submit** counts, and the
+other window shows at once how many tests your code passed. The battle ends when the time is over, when
+somebody surrenders, or when both have solved it. You can reload the page or lose the connection at any
+time: the clock goes on, and your code is kept in the browser.
 
 The link starts with `localhost`, so it only works on your own computer. Friends on other computers can
 play after the release in Phase 13.
@@ -165,7 +171,7 @@ node --env-file=infra/.env infra/judge0/trial.mjs
 | [Project brief](docs/00-project-brief.md) | What was asked for |
 | [Architecture](docs/01-architecture.md) | How the parts fit together, and why |
 | [Database](docs/02-database.md) | Tables, relationships and safety rules |
-| [Battle lifecycle](docs/03-battle-lifecycle.md) | Matchmaking, timer, live events, failures |
+| [Battle lifecycle](docs/03-battle-lifecycle.md) | Matchmaking, timer, live connection, failures |
 | [Scoring](docs/04-scoring.md) | The formula, the winner rules, cheating |
 | [UI concept](docs/05-ui-concept.md) | Pages, colours, wireframes |
 | [Roadmap](docs/06-roadmap.md) | MVP, phases, software, risks |

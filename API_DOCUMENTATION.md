@@ -1,6 +1,6 @@
 # API documentation
 
-> **Accounts, questions, running code and finding an opponent work. The rest is planned.**
+> **Accounts, questions, running code, finding an opponent and live battles work. The rest is planned.**
 > Each phase changes its endpoints from "Planned" to "Working" after they are tested. While
 > the backend runs, http://localhost:8080/swagger-ui.html shows the working endpoints. To try
 > the protected ones there, log in, copy `accessToken` and paste it under **Authorize**.
@@ -271,12 +271,12 @@ There is no way to get the output of a submission, because it could contain hidd
 | GET | `/battles/challenges/{code}` | Who invites you, before you join | **Working** |
 | POST | `/battles/challenges/{code}/join` | Join by invite code | **Working** |
 | GET | `/battles/current` | The lobby or battle you are in, or 204 | **Working** |
-| GET | `/battles/{id}` | One of your battles, up to the countdown | **Working** |
+| GET | `/battles/{id}` | One of your battles, with everything you may know | **Working** |
 | POST | `/battles/{id}/ready` | Confirm ready | **Working** |
 | POST | `/battles/{id}/leave` | Close a lobby or decline a match | **Working** |
-| POST | `/battles/{id}/run` | Run public tests only | Planned |
-| POST | `/battles/{id}/submissions` | Submit code | Planned |
-| POST | `/battles/{id}/surrender` | Give up | Planned |
+| POST | `/battles/{id}/run` | Try code with the public tests. The opponent does not notice | **Working** |
+| POST | `/battles/{id}/submissions` | Submit code | **Working** |
+| POST | `/battles/{id}/surrender` | Give up. Doing it twice changes nothing | **Working** |
 | GET | `/battles/{id}/result` | Score breakdown | Planned |
 
 There is deliberately no endpoint for sending a score or finishing a battle.
@@ -309,44 +309,57 @@ be empty for a moment.
 #### Example: challenge a friend
 
 `POST /battles/challenges` with the same body answers 201 with the new lobby. All other endpoints of
-battles answer in the same form:
+battles, except `run`, answer in the same form:
 
 ```json
 {
   "id": "5d1f4f0e-8c0b-4b38-9c39-0f1f3a7f6f11",
+  "revision": 3,
   "matchType": "FRIEND",
   "status": "READY_CHECK",
   "difficulty": "MEDIUM",
   "inviteCode": "KP3CHYQCA9",
   "expiresAt": "2026-12-25T16:09:31.120Z",
   "startsAt": null,
+  "deadlineAt": null,
+  "endedAt": null,
   "serverTime": "2026-12-25T16:04:31.124Z",
+  "question": null,
   "you": {
     "username": "Asha",
     "displayName": "Asha R.",
     "avatarKey": "gem",
     "rating": 1000,
-    "state": "READY"
+    "state": "READY",
+    "attempts": []
   },
   "opponent": {
     "username": "Ben",
     "displayName": "Ben",
     "avatarKey": "bolt",
     "rating": 1000,
-    "state": "JOINED"
-  }
+    "state": "JOINED",
+    "attempts": []
+  },
+  "work": null
 }
 ```
+
+`revision` goes up with every change. If two answers overtake each other, the higher number is right.
+`deadlineAt`, `question` and `work` are empty until the battle starts.
 
 | Status | Meaning |
 |---|---|
 | `LOBBY` | Waiting for the friend until `expiresAt`. `opponent` is empty |
 | `READY_CHECK` | Both must press Ready before `expiresAt` |
-| `COUNTDOWN` | Both are ready. The battle starts at `startsAt` |
-| `CANCELLED` | Somebody left or the time was over. The `state` of the players shows who: `JOINED`, `READY` or `LEFT` |
+| `COUNTDOWN` | Both are ready. The battle starts at `startsAt`. Only then does the answer contain the question |
+| `IN_PROGRESS` | Both can send code until `deadlineAt` |
+| `EVALUATING` | The battle ended at `endedAt`, and the last code is being checked |
+| `COMPLETED` | The battle is over and counts. A player who gave up has the `state` `SURRENDERED` |
+| `VOID` | The sandbox did not work for 3 minutes after the end. The battle does not count |
+| `CANCELLED` | It did not take place. The `state` of the players shows why: `JOINED`, `READY` or `LEFT`. If both were `READY`, the server was off |
 
-Until Phase 8 adds the battle itself, every countdown ends with `CANCELLED`. The answer never contains
-the question.
+There are no scores and no winner yet. They follow in Phase 9.
 
 | Rule | Value |
 |---|---|
@@ -371,15 +384,52 @@ Idempotency-Key: 5f0c1f0e-7f0a-4d0e-9a53-0d7b0f6c2a11
 { "sourceCode": "class Solution { ... }" }
 ```
 
+The answer is 202 with the whole battle, as above. These parts tell how it is going, here a few seconds
+later, when the code has been checked:
+
 ```json
 {
-  "submissionId": "0b9f6a3e-2f1d-4c58-8a77-3f2b7a1c9d10",
-  "status": "QUEUED",
-  "receivedAt": "2027-01-10T12:04:31.120Z"
+  "you": {
+    "username": "Asha",
+    "attempts": [
+      { "receivedAt": "2026-12-26T05:25:33.446Z", "checked": true, "testsPassed": 8 }
+    ]
+  },
+  "opponent": {
+    "username": "Ben",
+    "attempts": [
+      { "receivedAt": "2026-12-26T05:25:40.120Z", "checked": false, "testsPassed": null }
+    ]
+  },
+  "work": {
+    "submissionsLeft": 19,
+    "nextSubmissionAt": "2026-12-26T05:25:43.446Z",
+    "lastSubmission": {
+      "id": "0b9f6a3e-2f1d-4c58-8a77-3f2b7a1c9d10",
+      "status": "WRONG_ANSWER",
+      "testsPassed": 8,
+      "testsTotal": 10
+    }
+  }
 }
 ```
 
-The verdict follows as a live event.
+- `attempts` is all that players learn about each other. If `checked` is true and `testsPassed` is empty, the
+  sandbox could not check that code. It does not use up a submission.
+- `work` is only for you. `lastSubmission` has the same form as in practice, see
+  [submit code](#example-submit-code).
+- `run` answers like [run code](#example-run-code) in practice.
+
+| Rule | Value |
+|---|---|
+| Submissions | 20 per battle, 10 seconds apart (429), one at a time (429) |
+| Runs | 20 per minute, otherwise 429 |
+| Exactly the same code again | 409. The best code counts, so nothing is lost |
+| The same `Idempotency-Key` again | 202 with the current battle. The code counts once, even if the battle is over |
+| Before the start and after the end | 409 |
+| End of the battle | The deadline, a surrender, or when both have solved it |
+| The question of a running battle in practice | `run` and `submissions` answer 409 |
+| The sandbox does not work | Submitted code is tried again. `run` answers 503 |
 
 ### Progress and learning (Phases 10 to 12)
 
@@ -447,17 +497,23 @@ every change. `verify` answers like `run`, together with `cpuMillis` and `memory
 | Changing a published question | 409. Archive it first |
 | Changing a question that players have already sent code for or had in a battle | 409. Create a new one |
 
-## Live events (Phase 8)
+## Live connection (Phase 8)
 
-WebSocket address: `/ws`, using STOMP. The channels are listed in
-[Battle lifecycle](docs/03-battle-lifecycle.md#live-channels).
+WebSocket address: `/ws`, on the same host and port, using STOMP 1.2. **It only brings news.** Players act
+through the endpoints above.
 
-| Event | Sent when |
+1. Open the connection. Only pages from the website's own address may do that.
+2. Send `CONNECT` with the header `Authorization: Bearer <access token>` within 10 seconds.
+3. Subscribe to `/user/queue/battles`. It is the only channel.
+
+After every change, both players get a message. It contains the whole battle in the same form as
+`GET /battles/{id}`, exactly as that player may see it. After a lost connection, ask `GET /battles/{id}` once.
+
+| The server closes with | Meaning |
 |---|---|
-| `MATCH_FOUND` | An opponent was found |
-| `COUNTDOWN` | Both players are ready |
-| `STARTED` | The battle begins. Contains the question |
-| `OPPONENT_SUBMITTED` | The opponent sent code |
-| `OPPONENT_PROGRESS` | Number of tests the opponent passed |
-| `SUBMISSION_JUDGED` | Your own verdict |
-| `COMPLETED` | The result is final |
+| 4001 | The token is missing, wrong or has expired. Get a new one and connect again |
+| 4003 | Not allowed: another channel, sending something, or more than 10 connections of one player |
+| 1009 | The message was larger than 8 KB |
+
+Both sides send a heartbeat every 10 seconds. The connection ends when the token expires, after at most
+15 minutes.

@@ -93,7 +93,9 @@ erDiagram
         timestamptz expires_at
         timestamptz starts_at
         timestamptz deadline_at
+        timestamptz ended_at
         timestamptz completed_at
+        int revision
     }
     BATTLE_PARTICIPANTS {
         bigint id PK
@@ -257,6 +259,7 @@ hold even then, because PostgreSQL refuses the second row.
 | The score adds up | `final_score` equals the sum of its parts | A manipulated total |
 | `ACCEPTED` means all tests | `tests_passed = tests_total`, and at least one test | A partly correct solution counted as correct |
 | A running battle is complete | Question, start and deadline are required after the ready check | A battle without an end |
+| A battle ends while it runs | `ended_at` lies between start and deadline, and is required once the battle is over | A battle that ended before it began, or later than it may |
 | Hidden tests stay out of messages | `compiler_message` only together with `COMPILE_ERROR` | Saving what a program printed, which could be a hidden test |
 | Names are unique in any spelling | Unique on `lower(email)` and `lower(username)` | "Asha" and "asha" as two players |
 
@@ -269,7 +272,12 @@ The rewards rules arrive with their tables in Phase 9 and 10. All others are in 
   neither has seen it. Until then the battle has to remember the chosen difficulty.
 - **`battles.expires_at`:** when a lobby or a ready check is over.
 - **`battle_participants.active`** is true until the battle is over. It repeats what the status of the
-  battle says, because a unique index can only look at its own table. Only `BattleService` changes both.
+  battle says, because a unique index can only look at its own table. Only `BattleService` and
+  `BattleRoom` change both.
+- **`battles.ended_at`** is when the fight was over: at the deadline or earlier. Checking the last code
+  can take longer.
+- **`battles.revision`** goes up with every change that a player can see, so the browser knows which of two
+  messages is newer.
 - **`user_statistics.rating`** starts at 1000 and must stay between 0 and 10,000.
 - **Links between modules are plain ids.** `Battle` holds a `questionId`, not a `CodingQuestion`,
   so the modules stay separate. PostgreSQL still checks that the question exists.

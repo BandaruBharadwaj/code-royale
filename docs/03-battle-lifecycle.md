@@ -11,9 +11,10 @@ stateDiagram-v2
     READY_CHECK --> COUNTDOWN: both press Ready
     READY_CHECK --> CANCELLED: somebody leaves or time is over
     COUNTDOWN --> IN_PROGRESS: server clock reaches starts_at
-    IN_PROGRESS --> EVALUATING: deadline, surrender or clinched
+    COUNTDOWN --> CANCELLED: server was off for the whole battle
+    IN_PROGRESS --> EVALUATING: deadline, surrender or both solved it
     EVALUATING --> COMPLETED: all received code is judged
-    EVALUATING --> VOID: sandbox outage
+    EVALUATING --> VOID: no sandbox for 3 minutes
     COMPLETED --> [*]
     CANCELLED --> [*]
     VOID --> [*]
@@ -24,10 +25,11 @@ judged before anyone is declared the winner.
 
 `VOID` means the sandbox failed, not the players. Nobody loses rating.
 
-## Finding an opponent
+All of this works since Phase 8. **Scores and the winner follow in Phase 9**, together with one more way to
+end a battle: as soon as the player who is behind can no longer win (see
+[Scoring](04-scoring.md)).
 
-The states up to `COUNTDOWN` work since Phase 7. Until Phase 8, the battle becomes `CANCELLED` at
-`starts_at`.
+## Finding an opponent
 
 ### Challenge a friend
 
@@ -80,22 +82,24 @@ sequenceDiagram
 
     A->>S: Ready
     B->>S: Ready
-    S-->>A: COUNTDOWN (starts_at, deadline_at, server time)
-    S-->>B: COUNTDOWN (starts_at, deadline_at, server time)
+    S-->>A: COUNTDOWN (starts_at, server time)
+    S-->>B: COUNTDOWN (starts_at, server time)
     Note over A,B: Both see 3, 2, 1. The question is not sent yet.
-    S-->>A: STARTED (question)
-    S-->>B: STARTED (question)
+    S-->>A: IN_PROGRESS (question, deadline_at)
+    S-->>B: IN_PROGRESS (question, deadline_at)
     A->>S: Submit code
     S-->>B: Opponent submitted
     S-->>A: Your result: 6 of 10 passed
     S-->>B: Opponent passed 6 of 10
     B->>S: Submit code
     S-->>B: Your result: all passed
-    S-->>A: Opponent solved it
-    Note over S: Deadline reached or battle clinched
-    S->>S: Judge remaining code, score, decide once
-    S-->>A: COMPLETED (both score breakdowns)
-    S-->>B: COMPLETED (both score breakdowns)
+    S-->>A: Opponent passed 10 of 10
+    Note over S: Deadline, surrender, or both solved it
+    S-->>A: EVALUATING
+    S-->>B: EVALUATING
+    S->>S: Judge remaining code
+    S-->>A: COMPLETED
+    S-->>B: COMPLETED
 ```
 
 ### What each player can see
@@ -119,24 +123,48 @@ sequenceDiagram
 
 | Situation | What happens |
 |---|---|
-| Connection drops | The timer continues. On reconnecting, the browser asks for the full battle state and carries on. |
+| Connection drops | The timer continues. The browser keeps the code, tries again and then asks for the full battle state. Code that was on its way is sent again for up to 2 minutes, and never counts twice. |
 | Player never returns | Their best submission so far counts at the deadline. |
 | Player surrenders | The opponent wins. |
-| Same code sent twice | The earlier result is returned. Nothing is judged again. |
+| Same code sent twice | Refused with a note. The best code counts anyway, so nothing is lost. |
 | Two submissions at once | One at a time per player, 10 s apart, 20 per battle. |
-| Backend restarts | Deadlines are in PostgreSQL. On start-up the server picks up unfinished battles. |
+| Backend restarts | Deadlines are in PostgreSQL. On start-up the server picks up unfinished battles and judges code that was waiting. |
+| Backend is off for the whole battle | The battle becomes `CANCELLED`. |
 | Judge0 is slow | The submission keeps its `received_at` time. |
-| Judge0 is down | Retried, then the battle becomes `VOID`. |
-| Two threads finish one battle | The battle row is locked and the unique constraint rejects a second result. |
+| Judge0 is down | The code is tried again every 3 seconds, and players can send better code meanwhile. If there is still no verdict 3 minutes after the end, the battle becomes `VOID`. After a surrender it is `COMPLETED`, because the winner is known. |
+| Only this code breaks the sandbox | It gets two chances and then counts as not checked. Otherwise a player who is losing could make every battle `VOID`. Our own solution shows whether the sandbox works. |
+| Two threads finish one battle | The battle row is locked, so one of them comes second and changes nothing. In Phase 9, a unique constraint also rejects a second result. |
 
 ## Live channels
 
 | Channel | Carries | Who may subscribe |
 |---|---|---|
-| `/user/queue/matchmaking` | Match found, ready check | The signed-in user only |
-| `/topic/battles/{id}` | Countdown, start, opponent progress, end | Participants of that battle |
-| `/user/queue/battles` | Your own verdicts | The signed-in user only |
-| `/user/queue/notifications` | Achievements, challenges | The signed-in user only |
+| `/user/queue/battles` | Your battle, exactly as you may see it, after every change | The signed-in player only |
+| `/user/queue/notifications` | Achievements, challenges (Phase 10) | The signed-in player only |
 
-The JWT is checked when connecting. Participation is checked on every subscription, not
-only in the page.
+**There is only one kind of message: the whole battle.** Our first plan had seven kinds, such as "started"
+or "opponent submitted". A browser that misses one of them would show something wrong. Now every message
+replaces everything before it, and `GET /battles/{id}` answers in the same form. So a page that was
+offline is correct again after one answer. Three rules make this safe:
+
+- **Every change raises the `revision` of the battle.** The browser ignores a message with a lower number,
+  which can happen when two messages overtake each other.
+- **The server builds a separate message for each player.** The code, verdict and compiler message of one
+  player are never in the message of the other.
+- **The live connection only brings news.** Players act through normal requests. A message from a player
+  over the live connection is refused.
+
+The website also asks every 5 seconds, in case a message was lost, and every second while the connection is
+down.
+
+### How the live connection is secured
+
+- The browser cannot send a token when it opens a WebSocket. So the connection opens without one, and the
+  first message must contain the access token. Without it, the server closes the connection after about
+  10 seconds.
+- The connection ends together with its token, after 15 minutes at most. The website gets a new token and
+  connects again. The player does not notice.
+- Only `/user/queue/battles` can be subscribed. Spring adds the player's id from the token to the name, so
+  nobody can listen to somebody else.
+- Only pages from our own address can connect. A player can have 10 connections, and a message from the
+  browser can have 8 KB.
