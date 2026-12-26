@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { ASHA, fakeServer, NO_ANSWER, problem, session } from '../test/fakeServer.js'
-import { connectLive, FakeSocket, openSockets } from '../test/fakeSocket.js'
+import { ASHA, fakeServer, NO_ANSWER, problem, progressOf, session } from '../test/fakeServer.js'
+import { connectLive, FakeSocket, listensToBattles, NOTIFICATIONS, openSockets } from '../test/fakeSocket.js'
 import { currentPath, open } from '../test/open.jsx'
 
 const ID = 'b1'
@@ -69,9 +69,17 @@ const ended = (result, changes) =>
     status: 'COMPLETED',
     revision: 7,
     endedAt: inSeconds(-1),
-    result: { outcome: 'WIN', endReason: 'CLINCHED', you: score(800, 72, 80), opponent: score(400, 0, 0), xp: 0, ...result },
+    result: { outcome: 'WIN', endReason: 'CLINCHED', you: score(800, 72, 80), opponent: score(400, 0, 0), reward: reward(), ...result },
     ...changes,
   })
+/** For example reward([['BATTLE', null, 100]], { newLevel: 2 }). */
+const reward = (lines = [], changes) => ({
+  xp: lines.reduce((sum, line) => sum + line[2], 0),
+  lines: lines.map(([source, name, xp]) => ({ source, name, xp })),
+  newLevel: null,
+  newRank: null,
+  ...changes,
+})
 const attempt = (secondsAfterStart, testsPassed) => ({
   receivedAt: new Date(Date.parse(startsAt) + secondsAfterStart * 1000).toISOString(),
   checked: testsPassed !== undefined,
@@ -162,7 +170,8 @@ test('a wrong address says so', async () => {
   open(`/battle/${ID}`)
 
   expect(await screen.findByRole('alert')).toHaveTextContent('There is no battle at this address.')
-  await waitFor(() => expect(openSockets()).toHaveLength(0))
+  await connectLive()
+  expect(listensToBattles()).toBe(false)
 })
 
 // ---- Live
@@ -173,7 +182,7 @@ test('shows what the opponent does as soon as the server says so', async () => {
   const socket = await connectLive()
   expect(socket.url).toBe('ws://localhost:3000/ws')
   expect(socket.token).toBe('Bearer token-1')
-  expect(socket.channel).toBe('/user/queue/battles')
+  expect(listensToBattles()).toBe(true)
   expect(screen.getByText('Nobody has submitted code yet.')).toBeInTheDocument()
   await waitFor(() => expect(server.to(GET).length).toBeGreaterThan(1))
   const asked = server.to(GET).length
@@ -525,7 +534,9 @@ test('at the deadline the last code is checked, and then the battle is over', as
   // Whoever wants to continue starts with the code from the battle
   await user().click(screen.getByRole('link', { name: 'Practise this question' }))
   expect(currentPath()).toBe('/practice/power-pair')
-  await waitFor(() => expect(openSockets()).toHaveLength(0))
+  await waitFor(() => expect(listensToBattles()).toBe(false))
+  // The notifications still need it
+  expect(openSockets()).toEqual([socket])
   expect(localStorage.getItem('code-royale:code:Asha:power-pair')).toBe('mine')
 })
 
@@ -606,7 +617,11 @@ test.each([
 })
 
 test('the result shows where the points come from and what they change', async () => {
-  const result = { you: score(800, 72, 80, 1084, 1101), opponent: score(640, 0, 0, 1102, 1085), xp: 150 }
+  const result = {
+    you: score(800, 72, 80, 1084, 1101),
+    opponent: score(640, 0, 0, 1102, 1085),
+    reward: reward([['BATTLE', null, 150]]),
+  }
   signedIn({ [GET]: always(() => ended(result)) })
   open(`/battle/${ID}`)
 
@@ -619,6 +634,7 @@ test('the result shows where the points come from and what they change', async (
     '80Efficiency of 800',
   ])
   expect(screen.getByText('+150')).toBeInTheDocument()
+  expect(screen.queryByText('Battle')).not.toBeInTheDocument()
   expect(screen.getByText('(+17)').closest('dd')).toHaveTextContent('1084 → 1101 (+17)')
 })
 
@@ -639,6 +655,73 @@ test('a battle that was only for fun says so', async () => {
 
   expect(await screen.findByText(/You and Chen have already played three battles within 24 hours/)).toBeInTheDocument()
   expect(screen.queryByText('Rating')).not.toBeInTheDocument()
+  expect(screen.queryByText('XP')).not.toBeInTheDocument()
+})
+
+test('also a battle for fun can bring the daily bonus', async () => {
+  signedIn({ [GET]: always(() => ended({ reward: reward([['DAILY', null, 20]]) })) })
+  open(`/battle/${ID}`)
+
+  expect(await screen.findByText(/This one was only for fun/)).toBeInTheDocument()
+  expect(screen.getByText('+20')).toHaveClass('rewards__xp')
+  expect(screen.getByText('Daily bonus').closest('li')).toHaveTextContent('Daily bonus +20 XP')
+})
+
+test('everything that a battle has brought is explained', async () => {
+  const lines = [['BATTLE', null, 100], ['DAILY', null, 10], ['ACHIEVEMENT', 'Flawless', 100]]
+  signedIn({ [GET]: always(() => ended({ reward: reward(lines, { newLevel: 3 }) })) })
+  open(`/battle/${ID}`)
+
+  const list = (await screen.findByText('Daily bonus')).closest('ul')
+  expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    'Battle +100 XP',
+    'Daily bonus +10 XP',
+    'Achievement: Flawless +100 XP',
+    'You are now level 3',
+  ])
+  expect(screen.getByText('+210')).toBeInTheDocument()
+})
+
+test('a new rank is celebrated on the result page, but never during the battle', async () => {
+  const best = reward([['BATTLE', null, 100]], { newLevel: 5, newRank: 'APPRENTICE' })
+  const news = { unread: 1, items: [{ id: 7, type: 'REWARD', payload: { battleId: 'b0', reward: best }, createdAt: inSeconds(0), read: false }], serverTime: inSeconds(5) }
+  const server = signedIn({ [GET]: always(battle) })
+  await openBattle('mine')
+  const socket = await connectLive()
+  await waitFor(() => expect(server.to('GET /notifications').length).toBeGreaterThan(1))
+
+  await socket.push(news, NOTIFICATIONS)
+  await pass(0.1)
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByText('+100 XP')).not.toBeInTheDocument()
+
+  await socket.push(ended({ reward: best }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Apprentice' }))
+  await user().click(dialog.getByRole('button', { name: 'Continue' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByText('Your new rank: Apprentice')).toBeInTheDocument()
+
+  // The arena must not show the same things once more
+  await user().click(screen.getByRole('link', { name: 'Back to the arena' }))
+  expect(await screen.findByRole('button', { name: 'Notifications, 1 new' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.queryByText('+100 XP')).not.toBeInTheDocument()
+})
+
+test('the numbers at the top are right after a battle, also without a live connection', async () => {
+  let xp = 90
+  const server = signedIn({
+    [GET]: always(() => (xp === 90 ? battle() : ended({}))),
+    'GET /users/me/progress': always(() => progressOf({ xp })),
+  })
+  await openBattle()
+  const before = server.to('GET /users/me/progress').length
+  xp = 190
+  await pass(1.2)
+
+  await user().click(await screen.findByRole('link', { name: 'Back to the arena' }))
+  expect(await screen.findByRole('link', { name: /190 XP, achievements$/ })).toBeInTheDocument()
+  expect(server.to('GET /users/me/progress')).toHaveLength(before + 1)
 })
 
 // ---- Solved, but not over yet

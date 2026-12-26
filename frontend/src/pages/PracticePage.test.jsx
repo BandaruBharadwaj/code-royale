@@ -42,6 +42,19 @@ test('questions can be filtered by difficulty and topic', async () => {
   expect(titles()).toHaveLength(3)
 })
 
+test('questions that you have solved are marked', async () => {
+  fakeServer({
+    'POST /auth/refresh': session(),
+    'GET /questions': [200, QUESTIONS],
+    'GET /practice/solved': [200, ['power-pair', 'an-archived-question']],
+  })
+  open('/practice')
+
+  expect(await screen.findByText('✓ Solved')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Power pair.*Solved/ })).toBeInTheDocument()
+  expect(titles()).toHaveLength(3)
+})
+
 test('the address remembers the filter', async () => {
   fakeServer({ 'POST /auth/refresh': session(), 'GET /questions': [200, QUESTIONS] })
   open('/practice?difficulty=HARD')

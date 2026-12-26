@@ -4,6 +4,9 @@ const CONNECTING = 0
 const OPEN = 1
 const CLOSED = 3
 
+export const BATTLES = '/user/queue/battles'
+export const NOTIFICATIONS = '/user/queue/notifications'
+
 /**
  * Takes the place of the browser's live connection and speaks as much STOMP as our website needs.
  * Nothing connects by itself, so tests without live news do not notice it.
@@ -13,7 +16,8 @@ export class FakeSocket {
 
   readyState = CONNECTING
   token = null
-  channel = null
+  /** The ids that the website has given to its channels. */
+  channels = new Map()
 
   constructor(url) {
     this.url = url
@@ -28,9 +32,11 @@ export class FakeSocket {
       this.token = headers.Authorization
       this.receive('CONNECTED\nversion:1.2\nheart-beat:0,0\n\n')
     }
-    if (command === 'SUBSCRIBE') {
-      this.channel = headers.destination
-      this.subscription = headers.id
+    if (command === 'SUBSCRIBE') this.channels.set(headers.destination, headers.id)
+    if (command === 'UNSUBSCRIBE') {
+      this.channels.forEach((id, channel) => {
+        if (id === headers.id) this.channels.delete(channel)
+      })
     }
   }
 
@@ -51,17 +57,18 @@ export class FakeSocket {
 
   // ---- For tests
 
-  /** The server sends a new state of the battle. */
-  async push(battle) {
+  /** The server sends something new, normally a battle. */
+  async push(message, channel = BATTLES) {
+    if (!this.channels.has(channel)) throw new Error(`The website is not listening to ${channel}`)
     await act(async () =>
       this.receive(
         [
           'MESSAGE',
-          `subscription:${this.subscription}`,
+          `subscription:${this.channels.get(channel)}`,
           'message-id:1',
-          `destination:${this.channel}`,
+          `destination:${channel}`,
           '',
-          JSON.stringify(battle),
+          JSON.stringify(message),
         ].join('\n'),
       ),
     )
@@ -85,9 +92,12 @@ export async function connectLive() {
     socket.onopen()
   })
   await waitFor(() => {
-    if (!socket.channel) throw new Error('The website is not listening')
+    if (socket.channels.size === 0) throw new Error('The website is not listening')
   })
   return socket
 }
 
 export const openSockets = () => FakeSocket.all.filter((socket) => socket.readyState !== CLOSED)
+
+/** Whether the website wants to hear about battles at the moment. */
+export const listensToBattles = () => openSockets().some((socket) => socket.channels.has(BATTLES))

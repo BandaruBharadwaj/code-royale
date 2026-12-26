@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import { getPlayer } from '../api/players.js'
 import { ASHA, fakeServer, NO_ANSWER, problem, session } from '../test/fakeServer.js'
-import { currentPath, open } from '../test/open.jsx'
+import { currentPath, currentSearch, open } from '../test/open.jsx'
 
 const SIGNED_OUT = problem(401, 'Please sign in.')
 const BEN = { username: 'Ben', displayName: 'Ben', avatarKey: 'star', bio: null, memberSince: ASHA.memberSince }
@@ -27,7 +27,7 @@ test('a guest signs in and arrives at the page they wanted', async () => {
     'POST /auth/login': session(),
     'GET /players/Ben': [200, BEN],
   })
-  open('/players/Ben')
+  open('/players/Ben?from=ranking')
 
   await fill({ Email: 'asha@example.com', Password: ' secret words ' })
   expect(currentPath()).toBe('/login')
@@ -35,6 +35,7 @@ test('a guest signs in and arrives at the page they wanted', async () => {
 
   expect(await screen.findByRole('heading', { name: 'Ben' })).toBeInTheDocument()
   expect(currentPath()).toBe('/players/Ben')
+  expect(currentSearch()).toBe('?from=ranking')
   expect(server.to('POST /auth/login')[0].body).toEqual({ email: 'asha@example.com', password: ' secret words ' })
   expect(server.to('GET /players/Ben')[0].token).toBe('Bearer token-1')
 })
