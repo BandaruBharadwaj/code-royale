@@ -1,5 +1,8 @@
 package com.coderoyale.submission;
 
+import static com.coderoyale.submission.EchoQuestion.RIGHT;
+import static com.coderoyale.submission.EchoQuestion.TELLTALE;
+import static com.coderoyale.submission.EchoQuestion.WRONG;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
@@ -40,21 +43,6 @@ class PracticeApiTest {
 
 	private static final String QUESTION = "/api/v1/questions/test-echo";
 
-	private static final String RIGHT = "class Solution { String echo(String word) { return word; } }";
-
-	/** Passes the public tests only. */
-	private static final String WRONG = "class Solution { String echo(String word) { return word.length() > 3 ? \"\" : word; } }";
-
-	/** Tries to tell the player what the hidden tests are, in every way that a program has. */
-	private static final String TELLTALE = """
-			class Solution {
-				String echo(String word) {
-					System.out.println(word);
-					if (word.endsWith("1")) throw new IllegalStateException(word);
-					return word + word;
-				}
-			}""";
-
 	@Autowired
 	private MockMvcTester mvc;
 
@@ -80,18 +68,7 @@ class PracticeApiTest {
 		this.asha.register("Asha");
 		this.ben = new Browser(this.mvc);
 		this.ben.register("Ben");
-		this.jdbc.sql("""
-				with question as (
-					insert into coding_questions (slug, title, statement, difficulty, topic, method_signature, starter_code,
-						reference_solution, battle_seconds, time_limit_ms, reference_time_ms, status)
-					values ('test-echo', 'Echo', 'Say it again', 'EASY', 'STRINGS',
-						'{"name": "echo", "returnType": "String", "parameters": [{"name": "word", "type": "String"}]}',
-						'code', 'SECRET', 600, 1000, 100, 'PUBLISHED') returning id)
-				insert into test_cases (question_id, position, is_hidden, input, expected_output)
-				select question.id, test.position, test.hidden, test.input::jsonb, test.answer::jsonb from question, (values
-					(1, false, '["one"]', '"one"'), (2, false, '["two"]', '"two"'),
-					(3, true, '["SECRET1"]', '"SECRET1"'), (4, true, '["SECRET2"]', '"SECRET2"'))
-					as test (position, hidden, input, answer)""").update();
+		EchoQuestion.create(this.jdbc);
 		Awaitility.await()
 			.atMost(Duration.ofSeconds(60))
 			.until(() -> this.jdbc.sql("select count(*) from coding_questions where reference_time_ms is null")
@@ -116,7 +93,7 @@ class PracticeApiTest {
 
 	@AfterAll
 	void remove() {
-		this.jdbc.sql("delete from coding_questions where slug = 'test-echo'").update();
+		EchoQuestion.remove(this.jdbc);
 		this.jdbc.sql("delete from users").update();
 		this.clock.reset();
 	}

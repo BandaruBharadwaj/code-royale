@@ -155,6 +155,10 @@ class DatabaseRulesTest {
 						"update battle_results set outcome = 'DRAW'"),
 				arguments("win without a winner", "battle_results_only_a_win_has_a_winner",
 						newResult + "(" + battle2 + ", null, 'WIN', 'DEADLINE', now())"),
+				arguments("battle that ends after its deadline", "battles_ended_while_it_ran",
+						"update battles set ended_at = deadline_at + interval '1 second' where id = " + battle1),
+				arguments("battle that is over without an end", "battles_over_has_end",
+						"update battles set status = 'VOID', ended_at = null where id = " + battle1),
 				// Submissions
 				arguments("double click", "submissions_one_per_request",
 						newSubmission + "-1, -1, -1, 'click-1', 'hash', 'code', 'QUEUED', now())"),

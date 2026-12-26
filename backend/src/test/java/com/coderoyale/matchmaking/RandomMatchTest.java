@@ -1,13 +1,14 @@
 package com.coderoyale.matchmaking;
 
-import static com.coderoyale.matchmaking.Player.json;
-import static com.coderoyale.matchmaking.Player.read;
+import static com.coderoyale.Player.json;
+import static com.coderoyale.Player.read;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.util.Map;
 
 import com.coderoyale.ApplicationTest;
+import com.coderoyale.Player;
 import com.coderoyale.TestClock;
 import com.coderoyale.battle.service.BattleTimer;
 

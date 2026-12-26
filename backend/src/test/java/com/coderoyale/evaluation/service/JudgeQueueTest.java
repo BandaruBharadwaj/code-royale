@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.coderoyale.common.web.ApiException;
 import com.coderoyale.evaluation.service.JudgeQueue.Place;
+import com.coderoyale.evaluation.service.JudgeQueue.Urgency;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -31,26 +32,26 @@ class JudgeQueueTest {
 	void fullQueueRefusesNewPrograms() {
 		List<Place> places = new ArrayList<>();
 		for (long user = 1; user <= 50; user++) {
-			places.add(this.queue.enter(user));
+			places.add(this.queue.enter(user, Urgency.PRACTICE));
 		}
 
-		assertThatExceptionOfType(ApiException.class).isThrownBy(() -> this.queue.enter(51L))
+		assertThatExceptionOfType(ApiException.class).isThrownBy(() -> this.queue.enter(51L, Urgency.PRACTICE))
 			.satisfies((ex) -> assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
 		places.getFirst().leave();
-		this.queue.enter(51L);
+		this.queue.enter(51L, Urgency.PRACTICE);
 	}
 
 	@Test
 	void leavingTwiceFreesOnlyOnePlace() {
 		for (long user = 2; user <= 50; user++) {
-			this.queue.enter(user);
+			this.queue.enter(user, Urgency.PRACTICE);
 		}
-		Place place = this.queue.enter(1L);
+		Place place = this.queue.enter(1L, Urgency.PRACTICE);
 		place.leave();
 		place.leave();
 
-		this.queue.enter(51L);
-		assertThatExceptionOfType(ApiException.class).isThrownBy(() -> this.queue.enter(52L));
+		this.queue.enter(51L, Urgency.PRACTICE);
+		assertThatExceptionOfType(ApiException.class).isThrownBy(() -> this.queue.enter(52L, Urgency.PRACTICE));
 	}
 
 	@Test
@@ -59,7 +60,7 @@ class JudgeQueueTest {
 		var most = new AtomicInteger();
 		var finished = new CountDownLatch(8);
 		for (long user = 1; user <= 8; user++) {
-			this.queue.enter(user).start(() -> {
+			this.queue.enter(user, Urgency.PRACTICE).start(() -> {
 				most.accumulateAndGet(running.incrementAndGet(), Math::max);
 				Thread.sleep(30);
 				running.decrementAndGet();

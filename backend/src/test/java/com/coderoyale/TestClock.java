@@ -15,16 +15,27 @@ public class TestClock extends Clock {
 
 	private volatile Duration ahead = Duration.ZERO;
 
-	public void advance(Duration duration) {
+	private volatile Duration perLook = Duration.ZERO;
+
+	public synchronized void advance(Duration duration) {
 		this.ahead = this.ahead.plus(duration);
+	}
+
+	/** From now on, this much time passes whenever somebody looks at the clock. */
+	public void advanceWithEveryLook(Duration duration) {
+		this.perLook = duration;
 	}
 
 	public void reset() {
 		this.ahead = Duration.ZERO;
+		this.perLook = Duration.ZERO;
 	}
 
 	@Override
 	public Instant instant() {
+		if (!this.perLook.isZero()) {
+			advance(this.perLook);
+		}
 		return Instant.now().plus(this.ahead).truncatedTo(ChronoUnit.MICROS);
 	}
 

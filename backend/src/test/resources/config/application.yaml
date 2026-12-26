@@ -5,3 +5,7 @@ code-royale:
   battles:
     # Tests move their own clock and then call BattleTimer themselves
     check-every: 1h
+  live:
+    check-every: 1h
+  sandbox:
+    try-again-every: 200ms

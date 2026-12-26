@@ -122,6 +122,28 @@ class EntityMappingTest {
 	}
 
 	@Test
+	void battleThatWasPlayed() {
+		Long question = saveQuestion().getId();
+		Battle battle = Battle.againstRandomPlayer(Difficulty.EASY, NOW, NOW.plusSeconds(15));
+		battle.startCountdown(question, NOW.plusSeconds(5), NOW.plusSeconds(605));
+		battle.start();
+		battle.stop(NOW.plusSeconds(300));
+		battle.complete(NOW.plusSeconds(302));
+		this.database.persist(battle);
+		forgetEverything();
+
+		Battle found = this.database.find(Battle.class, battle.getId());
+		assertThat(found.getStatus()).isEqualTo(BattleStatus.COMPLETED);
+		assertThat(found.getQuestionId()).isEqualTo(question);
+		assertThat(found.getExpiresAt()).isNull();
+		assertThat(found.getStartsAt()).isEqualTo(NOW.plusSeconds(5));
+		assertThat(found.getDeadlineAt()).isEqualTo(NOW.plusSeconds(605));
+		assertThat(found.getEndedAt()).isEqualTo(NOW.plusSeconds(300));
+		assertThat(found.getCompletedAt()).isEqualTo(NOW.plusSeconds(302));
+		assertThat(found.getRevision()).isEqualTo(4);
+	}
+
+	@Test
 	void practiceSubmissionWithVerdict() {
 		User asha = saveUser("Asha");
 		CodingQuestion question = saveQuestion();

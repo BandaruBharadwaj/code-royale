@@ -1,7 +1,7 @@
 package com.coderoyale.matchmaking;
 
-import static com.coderoyale.matchmaking.Player.json;
-import static com.coderoyale.matchmaking.Player.read;
+import static com.coderoyale.Player.json;
+import static com.coderoyale.Player.read;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
@@ -11,6 +11,7 @@ import java.util.Map;
 
 import com.coderoyale.ApplicationTest;
 import com.coderoyale.Browser;
+import com.coderoyale.Player;
 import com.coderoyale.TestClock;
 import com.coderoyale.battle.service.BattleTimer;
 
@@ -101,21 +102,26 @@ class ChallengeTest {
 			.query()
 			.singleRow();
 		assertThat(saved).containsEntry("difficulty", "MEDIUM").containsEntry("fair", true);
-		assertThat(Browser.text(this.asha.battle(id)) + Browser.text(this.asha.current()))
-			.doesNotContain(saved.get("slug").toString(), "question", "deadline");
+		for (var answer : List.of(this.asha.battle(id), this.asha.current(), this.ben.ready(id))) {
+			assertThat(json(answer)).containsEntry("question", null)
+				.containsEntry("deadlineAt", null)
+				.containsEntry("work", null);
+			assertThat(Browser.text(answer)).doesNotContain(saved.get("slug").toString());
+		}
 	}
 
 	@Test
 	void battleShowsOnlyWhatAnOpponentMayKnow() {
 		Map<String, Object> battle = json(this.ben.join(this.asha.challenge("EASY").get("inviteCode")));
 
-		assertThat(battle).containsOnlyKeys("id", "matchType", "status", "difficulty", "inviteCode", "expiresAt",
-				"startsAt", "serverTime", "you", "opponent");
+		assertThat(battle).containsOnlyKeys("id", "revision", "matchType", "status", "difficulty", "inviteCode",
+				"expiresAt", "startsAt", "deadlineAt", "endedAt", "serverTime", "question", "you", "opponent", "work");
 		for (String player : List.of("you", "opponent")) {
 			assertThat(battle).extractingByKey(player)
 				.asInstanceOf(InstanceOfAssertFactories.map(String.class, Object.class))
-				.containsOnlyKeys("username", "displayName", "avatarKey", "rating", "state")
-				.containsEntry("rating", 1000);
+				.containsOnlyKeys("username", "displayName", "avatarKey", "rating", "state", "attempts")
+				.containsEntry("rating", 1000)
+				.containsEntry("attempts", List.of());
 		}
 	}
 
@@ -253,18 +259,6 @@ class ChallengeTest {
 		this.timer.check();
 		assertThat(json(this.asha.battle(id))).containsEntry("status", "COUNTDOWN");
 		assertThat(this.asha.tryToChallenge("EASY")).hasStatus(HttpStatus.CONFLICT);
-	}
-
-	/** Phase 8 replaces this with the start of the battle. */
-	@Test
-	void untilPhase8TheBattleEndsAtItsStart() {
-		Object id = startCountdown();
-
-		this.clock.advance(Duration.ofSeconds(5));
-		this.timer.check();
-
-		assertThat(json(this.asha.battle(id))).containsEntry("status", "CANCELLED");
-		assertThat(this.asha.tryToChallenge("EASY")).hasStatus(HttpStatus.CREATED);
 	}
 
 	@Test

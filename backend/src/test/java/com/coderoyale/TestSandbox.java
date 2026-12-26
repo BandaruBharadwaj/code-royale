@@ -16,6 +16,8 @@ public class TestSandbox extends LocalSandbox {
 
 	private volatile boolean broken;
 
+	private volatile String deadly;
+
 	private volatile CountDownLatch gate = new CountDownLatch(0);
 
 	@Override
@@ -28,7 +30,7 @@ public class TestSandbox extends LocalSandbox {
 			Thread.currentThread().interrupt();
 			throw new SandboxUnavailableException("stopped", ex);
 		}
-		if (this.broken) {
+		if (this.broken || (this.deadly != null && program.source().contains(this.deadly))) {
 			throw new SandboxUnavailableException("broken", null);
 		}
 		return super.execute(program);
@@ -43,6 +45,11 @@ public class TestSandbox extends LocalSandbox {
 		this.broken = broken;
 	}
 
+	/** Programs with this text break their own sandbox. Others are not affected. */
+	public void setDeadly(String deadly) {
+		this.deadly = deadly;
+	}
+
 	/** Programs have to wait until the test calls open(). */
 	public void close() {
 		this.gate = new CountDownLatch(1);
@@ -55,6 +62,7 @@ public class TestSandbox extends LocalSandbox {
 	public void reset() {
 		open();
 		this.broken = false;
+		this.deadly = null;
 		this.programs.clear();
 	}
 

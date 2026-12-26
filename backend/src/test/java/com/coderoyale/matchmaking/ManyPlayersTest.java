@@ -21,6 +21,7 @@ import com.coderoyale.ApplicationTest;
 import com.coderoyale.TestClock;
 import com.coderoyale.battle.domain.BattleStatus;
 import com.coderoyale.battle.service.AlreadyInBattleException;
+import com.coderoyale.battle.service.BattleRoom;
 import com.coderoyale.battle.service.BattleService;
 import com.coderoyale.battle.service.BattleTimer;
 import com.coderoyale.battle.service.BattleView;
@@ -31,6 +32,7 @@ import com.coderoyale.matchmaking.service.SearchView.State;
 import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.user.service.UserService;
 
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -55,6 +57,9 @@ class ManyPlayersTest {
 	private BattleService battles;
 
 	@Autowired
+	private BattleRoom room;
+
+	@Autowired
 	private BattleTimer timer;
 
 	@Autowired
@@ -71,10 +76,16 @@ class ManyPlayersTest {
 
 	@AfterEach
 	void cleanUp() {
-		this.jdbc.sql("delete from battles").update();
-		this.jdbc.sql("delete from users").update();
-		this.redis.getConnection().serverCommands().flushAll();
-		this.clock.reset();
+		try {
+			waitForVerdicts();
+		}
+		finally {
+			this.jdbc.sql("delete from submissions").update();
+			this.jdbc.sql("delete from battles").update();
+			this.jdbc.sql("delete from users").update();
+			this.redis.getConnection().serverCommands().flushAll();
+			this.clock.reset();
+		}
 	}
 
 	@RepeatedTest(3)
@@ -181,10 +192,10 @@ class ManyPlayersTest {
 				() -> this.battles.ready(players.get(1), battle)));
 
 		assertThat(answers).allSatisfy((answer) -> assertThat(answer).isInstanceOf(BattleView.class));
-		assertThat(this.battles.get(players.get(0), battle).status()).isEqualTo(BattleStatus.COUNTDOWN);
+		assertThat(this.room.get(players.get(0), battle).status()).isEqualTo(BattleStatus.COUNTDOWN);
 		assertThat(answers.stream().map(BattleView.class::cast).map(BattleView::startsAt).distinct())
 			.hasSizeLessThanOrEqualTo(2)
-			.contains(this.battles.get(players.get(1), battle).startsAt());
+			.contains(this.room.get(players.get(1), battle).startsAt());
 	}
 
 	@RepeatedTest(10)
@@ -196,7 +207,7 @@ class ManyPlayersTest {
 		atTheSameMoment(List.of(() -> this.battles.ready(players.get(1), battle),
 				() -> this.battles.leave(players.get(0), battle)));
 
-		assertThat(this.battles.get(players.get(0), battle).status()).isIn(BattleStatus.COUNTDOWN,
+		assertThat(this.room.get(players.get(0), battle).status()).isIn(BattleStatus.COUNTDOWN,
 				BattleStatus.CANCELLED);
 		assertNoContradictions();
 	}
@@ -220,11 +231,20 @@ class ManyPlayersTest {
 		assertNoContradictions();
 		assertThat(count("select count(*) from battles")).isGreaterThan(30);
 		assertThat(count("select count(*) from battles where starts_at is not null")).isPositive();
-		// In the end, everybody can leave and is free
-		this.clock.advance(Duration.ofMinutes(20));
+		assertThat(count("select count(*) from submissions")).isPositive();
+		waitForVerdicts();
+		// In the end, everybody is free
+		this.clock.advance(Duration.ofHours(1));
 		this.timer.check();
 		assertThat(count("select count(*) from battle_participants where active")).isZero();
-		assertThat(count("select count(*) from battles where status <> 'CANCELLED'")).isZero();
+		assertThat(count("select count(*) from battles where status not in ('CANCELLED', 'COMPLETED')")).isZero();
+		assertThat(count("select count(*) from battles where status = 'COMPLETED'")).isPositive();
+	}
+
+	private void waitForVerdicts() {
+		Awaitility.await()
+			.atMost(Duration.ofSeconds(60))
+			.until(() -> count("select count(*) from submissions where status in ('QUEUED', 'RUNNING')") == 0);
 	}
 
 	/** Refusals are fine here, but nothing else. */
@@ -258,8 +278,12 @@ class ManyPlayersTest {
 			if (current.isEmpty()) {
 				return "no battle";
 			}
-			return (action < 95) ? this.battles.ready(player, current.get().id())
-					: this.battles.leave(player, current.get().id());
+			UUID battle = current.get().id();
+			if (current.get().status() == BattleStatus.IN_PROGRESS) {
+				return (action < 90) ? this.room.submit(player, battle, UUID.randomUUID().toString(), "x" + action)
+						: this.room.surrender(player, battle);
+			}
+			return (action < 95) ? this.battles.ready(player, battle) : this.battles.leave(player, battle);
 		}
 		catch (ApiException ex) {
 			return "refused";
@@ -291,7 +315,12 @@ class ManyPlayersTest {
 	private void assertNoContradictions() {
 		assertThat(count("""
 				select count(*) from battle_participants player join battles battle on battle.id = player.battle_id
-				where player.active = (battle.status = 'CANCELLED')""")).isZero();
+				where player.active = (battle.status in ('CANCELLED', 'COMPLETED', 'VOID'))""")).isZero();
+		assertThat(count("""
+				select count(*) from submissions submission join battle_participants player on player.id = participant_id
+				join battles battle on battle.id = player.battle_id
+				where submission.received_at not between battle.starts_at and battle.ended_at
+					or submission.question_id <> battle.question_id""")).isZero();
 		assertThat(count("""
 				select count(*) from battles battle where status <> 'LOBBY' and match_type = 'RANDOM'
 					and (select count(*) from battle_participants where battle_id = battle.id) <> 2""")).isZero();

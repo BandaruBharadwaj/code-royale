@@ -170,8 +170,9 @@ class BattleQuestionTest {
 		UUID battle = UUID.randomUUID();
 		this.jdbc.sql("""
 				insert into battles (id, mode, match_type, status, difficulty, question_id, created_at, starts_at,
-					deadline_at, completed_at)
-				select ?, 'ONE_VS_ONE', 'RANDOM', 'COMPLETED', 'EASY', ?, day, day, day + interval '10 minutes', day
+					deadline_at, ended_at, completed_at)
+				select ?, 'ONE_VS_ONE', 'RANDOM', 'COMPLETED', 'EASY', ?, day, day, day + interval '10 minutes', day,
+					day
 				from (select now() - ? * interval '1 day' as day) as days""")
 			.params(battle, question, daysAgo)
 			.update();
