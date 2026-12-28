@@ -8,11 +8,22 @@ export const ASHA = {
   displayName: 'Asha R.',
   avatarKey: 'gem',
   bio: 'Hello\nthere',
+  guest: false,
   roles: ['PLAYER'],
   memberSince: '2026-12-01T10:00:00Z',
 }
 
 export const BOSS = { ...ASHA, username: 'Boss', displayName: 'Boss', roles: ['ADMIN', 'PLAYER'] }
+
+/** Somebody without email and password. */
+export const GUEST = {
+  ...ASHA,
+  username: 'Guest-k3v9qx',
+  email: null,
+  displayName: 'Guest k3v9qx',
+  bio: null,
+  guest: true,
+}
 
 export const session = (user = ASHA, accessToken = 'token-1') => [200, { accessToken, expiresInSeconds: 900, user }]
 
@@ -38,6 +49,7 @@ export const progressOf = ({ coins = 0, streak, ...progress } = {}) => ({
 
 /** Every page for players asks for this, so tests only name it if it matters. */
 const EVERYWHERE = {
+  'GET /battles': [200, []],
   'GET /users/me/progress': [200, progressOf()],
   'GET /notifications': [200, { unread: 0, items: [], serverTime: '2026-12-26T10:00:00Z' }],
 }

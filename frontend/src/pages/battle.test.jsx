@@ -361,8 +361,8 @@ test('a reload continues the search and shows how it is going', async () => {
   expect(server.to(`POST ${QUEUE}`)).toHaveLength(0)
 })
 
-test('after a minute the page suggests a friend', async () => {
-  const since = inSeconds(-57)
+test('after a while the page suggests a friend', async () => {
+  const since = inSeconds(-17)
   signedIn({
     [`GET ${QUEUE}`]: always(() => waiting(0, { since })),
     [`DELETE ${QUEUE}`]: [204, ''],

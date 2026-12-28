@@ -17,6 +17,8 @@ HTMLDialogElement.prototype.close ??= function close() {
 }
 
 beforeEach(() => {
+  // jsdom has no place to scroll to
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   FakeSocket.all = []
   vi.stubGlobal('WebSocket', FakeSocket)
 })
