@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { createEditor } from '../test/fakeEditor.js'
 import Demo from './Demo.jsx'
 import { readBattle } from './recordedBattle.js'
 import recording from './recording.json'
@@ -150,9 +151,11 @@ describe('the battle', () => {
   it('goes on while the visitor looks at other pages', async () => {
     visit('/arena')
     await userEvent.click(await screen.findByRole('button', { name: 'Play the computer' }))
-    await waitFor(() => expect(location.pathname).toBe(`/battle/${battle.id}`))
+    const arena = { level: 1, name: `Ready, ${user.displayName}?` }
+    await waitFor(() => expect(screen.queryByRole('heading', arena)).not.toBeInTheDocument())
+    expect(location.pathname).toBe(`/battle/${battle.id}`)
     act(() => window.history.back())
-    await title(`Ready, ${user.displayName}?`)
+    await screen.findByRole('heading', arena)
     expect(await screen.findByText(/^Your battle against Royale Bot is running!/)).toBeInTheDocument()
     await follow('Go there')
     expect(location.pathname).toBe(`/battle/${battle.id}`)
@@ -208,7 +211,7 @@ describe('the other pages', () => {
 
 describe('the typing', () => {
   /** An editor on a page that belongs to a battle, or not. */
-  function createEditor({ isBattle, onDispose = () => {} }) {
+  function editorOn({ isBattle, onDispose = () => {} }) {
     let text = question.starterCode
     const room = document.createElement('div')
     room.className = isBattle ? 'room' : 'solve'
@@ -244,7 +247,7 @@ describe('the typing', () => {
 
   it('shows the code of the recording in the editor of the battle, which is read-only', async () => {
     await startBattle()
-    const editor = createEditor({ isBattle: true })
+    const editor = editorOn({ isBattle: true })
     editors.onCreate(editor)
     await waitFor(() => expect(editor.options?.readOnly).toBe(true))
     expect(editor.getText()).toBe(question.starterCode)
@@ -252,9 +255,26 @@ describe('the typing', () => {
     expect(editor.getText()).toBe(battle.replay.you.codes.at(-1).sourceCode)
   })
 
+  it('goes on in the simple editor when the full one cannot be loaded', async () => {
+    createEditor.mockImplementationOnce(() => {
+      throw new Error('No editor')
+    })
+    visit('/')
+    await pressPlay()
+    const field = await screen.findByRole('textbox', undefined, { timeout: 10_000 })
+    expect(screen.getByText(/The full editor could not be loaded/)).toBeInTheDocument()
+    await waitFor(() => expect(field).toHaveAttribute('readonly'))
+    expect(field).toHaveValue(question.starterCode)
+    // Nobody waits for the full editor any longer, so the typing goes on after the first letter
+    const { firstLetterAt } = read
+    await waitFor(() => expect(demo.playback.get().time).toBeGreaterThan(firstLetterAt + 500), { timeout: 10_000 })
+    expect(field.value).not.toBe(question.starterCode)
+    expect(field).toHaveValue(read.editorAt(demo.playback.get().time).code)
+  })
+
   it('leaves the editor of the practice page alone', async () => {
     await startBattle()
-    const editor = createEditor({ isBattle: false })
+    const editor = editorOn({ isBattle: false })
     editors.onCreate(editor)
     await new Promise((resolve) => setTimeout(resolve, 50))
     act(() => demo.playback.finish())

@@ -2,6 +2,9 @@ import { findChange } from './textChange.js'
 
 const LINE_FEED = 1
 
+/** The start page comes first. Then the editor, which is large, has until the first battle to arrive. */
+const LOAD_EDITOR_AFTER_MS = 1000
+
 const READ_ONLY = 'This is a recording. The code types itself.'
 
 /** The buttons that small windows show above the battle, in this order. */
@@ -10,22 +13,11 @@ const VIEWS = ['question', 'code', 'tests']
 /** Does what the player did: types the code, and on small windows opens the part where something happens. */
 export function startAutopilot({ battle, playback }) {
   let view = null
+  let editors = null
 
-  playback.listen(() => {
-    const { isRunning, time } = playback.get()
-    const next = isRunning ? battle.viewAt(time) : null
-    if (next === view) return
-    view = next
-    document.querySelectorAll('.room .solve__switch button')[VIEWS.indexOf(next)]?.click()
-  })
-
-  // The editor is large, so it is loaded when the first battle starts
-  let isLoading = false
-  playback.listen(() => {
-    if (isLoading || !playback.get().isRunning) return
-    isLoading = true
+  function loadEditor() {
     // Our own file brings all parts of the editor. They have to be there before anybody uses it.
-    import('../components/monaco.js')
+    editors ??= import('../components/monaco.js')
       .then(() => import('monaco-editor/editor.js'))
       .then(({ editor: monaco }) => {
         const take = (editor) => typeIn(editor, { battle, playback })
@@ -33,11 +25,27 @@ export function startAutopilot({ battle, playback }) {
         // At this moment, the editor is not on the page yet
         monaco.onDidCreateEditor((editor) => setTimeout(() => take(editor)))
       })
-      .catch(() => {
-        // The page itself says that the editor could not be loaded
-        isLoading = false
-        playback.editorIsReady()
-      })
+      .catch(() => (editors = null))
+  }
+  setTimeout(loadEditor, LOAD_EDITOR_AFTER_MS)
+
+  playback.listen(() => {
+    const { isRunning, time } = playback.get()
+    const next = isRunning ? battle.viewAt(time) : null
+    if (next === view) return
+    view = next
+    if (next) loadEditor()
+    document.querySelectorAll('.room .solve__switch button')[VIEWS.indexOf(next)]?.click()
+  })
+
+  // The website shows this simple editor when the full one does not arrive
+  playback.listen(() => {
+    const field = document.querySelector('.room .code-editor > textarea')
+    if (!field) return
+    const { code } = battle.editorAt(playback.get().time)
+    field.readOnly = true
+    if (field.value !== code) field.value = code
+    playback.editorIsReady()
   })
 }
 
