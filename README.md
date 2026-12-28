@@ -36,13 +36,13 @@ flowchart LR
     API["Spring Boot<br/>modular monolith"]
     PG[("PostgreSQL<br/>everything that lasts")]
     RD[("Redis<br/>line for random matches")]
-    J0["Judge0 sandbox<br/>runs players' code"]
+    J0["Judge0 sandbox<br/>runs players' code,<br/>never knows the answers"]
 
     UI -- "REST, JWT" --> API
     API -- "STOMP over WebSocket" --> UI
     API --> PG
     API --> RD
-    API -- "code and inputs, no answers" --> J0
+    API --> J0
 ```
 
 | Area | Technology |
