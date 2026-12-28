@@ -38,6 +38,21 @@ export function forgetOtherBattles(username, draftKey) {
   }
 }
 
+/** Guests get a new name when they sign up, and their unfinished solutions belong to it. */
+export function moveCode(from, to) {
+  try {
+    const start = keyOf(from, '')
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(start))
+      .forEach((key) => {
+        localStorage.setItem(keyOf(to, key.slice(start.length)), localStorage.getItem(key))
+        localStorage.removeItem(key)
+      })
+  } catch {
+    // Then the old solutions are missing, but nothing else
+  }
+}
+
 export function forgetCode(username, slug) {
   try {
     localStorage.removeItem(keyOf(username, slug))

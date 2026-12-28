@@ -1,0 +1,14 @@
+.guest-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 0.875rem 1.25rem;
+  border-left: 3px solid var(--you);
+  background: var(--bg-1);
+}
+
+.guest-hint p {
+  flex: 1 1 18rem;
+  margin: 0;
+}

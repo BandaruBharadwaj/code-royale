@@ -29,3 +29,30 @@
   color: var(--you);
   font-weight: 600;
 }
+
+.sign-in__guest {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.sign-in__guest .button {
+  width: 100%;
+  padding-block: 0.8125rem;
+  font-size: 1rem;
+}
+
+.sign-in__guest p {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.sign-in__guest .form-error {
+  margin: 0 0 1rem;
+}
+
+.sign-in__intro {
+  margin: -0.75rem 0 1.5rem;
+  color: var(--muted);
+}

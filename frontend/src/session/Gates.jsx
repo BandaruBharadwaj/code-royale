@@ -7,7 +7,7 @@ import { useSession } from './session.js'
 import './Gates.css'
 
 /**
- * Pages for players. Guests sign in first and then arrive where they wanted to go. After
+ * Pages for players, also for guests. Visitors sign in first and then arrive where they wanted to go. After
  * logging out they start fresh, because the next person may be someone else.
  */
 export function MembersOnly() {
@@ -22,7 +22,7 @@ export function MembersOnly() {
       </ProgressProvider>
     )
   }
-  if (status === 'guest') {
+  if (status === 'visitor') {
     const state = loggedOut ? null : { from: location.pathname + location.search }
     return <Navigate to="/login" replace state={state} />
   }
@@ -40,11 +40,11 @@ export function AdminsOnly() {
 }
 
 /** Sign-in pages. Someone who is signed in already goes straight on. */
-export function GuestsOnly() {
+export function VisitorsOnly() {
   const { status } = useSession()
   const location = useLocation()
 
-  if (status === 'guest') return <Outlet />
+  if (status === 'visitor') return <Outlet />
   if (status === 'member') return <Navigate to={location.state?.from ?? '/arena'} replace />
   return <Waiting />
 }

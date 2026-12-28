@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 
 import Brand from '../components/Brand.jsx'
 import Field from '../components/Field.jsx'
+import GuestEntry from '../components/GuestEntry.jsx'
 import { useForm } from '../components/useForm.js'
 import { useSession } from '../session/session.js'
 import './SignInPage.css'
@@ -9,7 +10,7 @@ import './SignInPage.css'
 export default function LoginPage() {
   const { login } = useSession()
   const location = useLocation()
-  // After signing in, GuestsOnly leads on to the arena or the page the player wanted
+  // After signing in, VisitorsOnly leads on to the arena or the page the player wanted
   const { errors, sending, onSubmit } = useForm(login)
 
   return (
@@ -41,6 +42,7 @@ export default function LoginPage() {
             Create an account
           </Link>
         </p>
+        <GuestEntry />
       </div>
     </main>
   )

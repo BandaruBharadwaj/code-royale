@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import * as auth from '../api/auth.js'
-import { setAccess, setRenewSession } from '../api/client.js'
+import { getAccessToken, setAccess, setRenewSession } from '../api/client.js'
+import { moveCode } from '../components/savedCode.js'
 import { SessionContext } from './session.js'
 
-const GUEST = { status: 'guest', user: null }
+const VISITOR = { status: 'visitor', user: null }
 
 export default function SessionProvider({ children }) {
   const [session, setSession] = useState({ status: 'loading', user: null })
@@ -17,9 +18,9 @@ export default function SessionProvider({ children }) {
     setSession({ status: 'member', user })
   }, [])
 
-  const leave = useCallback((guest) => {
+  const leave = useCallback((visitor) => {
     setAccess(null, null)
-    setSession(guest)
+    setSession(visitor)
   }, [])
 
   const renew = useCallback(async () => {
@@ -32,7 +33,7 @@ export default function SessionProvider({ children }) {
     } catch (error) {
       if (changes.current !== before) return false
       if (error.response?.status === 401) {
-        leave(GUEST)
+        leave(VISITOR)
       } else {
         // The sign-in may still be valid, so a member stays on the page
         setSession((now) => (now.status === 'member' ? now : { status: 'unreachable', user: null }))
@@ -69,11 +70,26 @@ export default function SessionProvider({ children }) {
         changes.current++
         enter(answer)
       },
+      async playAsGuest() {
+        // Whoever has signed in in another tab keeps that account
+        if (await renewOnce()) return
+        const answer = await auth.playAsGuest()
+        changes.current++
+        enter(answer)
+      },
+      /** Turns the guest who is signed in into a player with a password. */
+      async signUpGuest(account) {
+        const guest = session.user.username
+        const user = await auth.signUpGuest(account)
+        changes.current++
+        moveCode(guest, user.username)
+        enter({ accessToken: await getAccessToken({ renew: false }), user })
+      },
       /** Fails if the server cannot be reached, because then the cookie is still valid. */
       async logout() {
         await auth.logout()
         changes.current++
-        leave({ ...GUEST, loggedOut: true })
+        leave({ ...VISITOR, loggedOut: true })
       },
       setUser(user) {
         setSession({ status: 'member', user })
