@@ -1,6 +1,7 @@
 # Project status
 
-**Current phase:** 11, guests, a computer opponent, replays and automated tests on GitHub. Finished.
+**Current phase:** 11 is finished. From Phase 14, the recorded demo is online:
+https://bandarubharadwaj.github.io/code-royale/
 **Last updated:** 28 December 2026
 
 | Phase | Status |
@@ -18,11 +19,49 @@
 | 11. Guests, computer opponent, replays, tests on GitHub | **Done, 28 December 2026** |
 | 12. Learning missions and other modes | Not started |
 | 13. Hints and explanations | Not started |
-| 14. Security review and deployment | Not started |
+| 14. Security review and deployment | Started: the recorded demo is online |
 
 **About the history:** each phase was first saved in one or two large commits. They were divided by topic afterwards, so
 that they are easier to read. Every part has the date on which its phase was finished, not the date on which that part
 was written. Only the end of each phase was tested as a whole. The tags `phase-01` to `phase-11` mark these states.
+
+## The recorded demo
+
+A public server for the sandbox costs money every month. The demo shows the game without one: the real website, with a
+recording in place of the server. [Running the project](docs/07-running.md#the-demo-on-github-pages) explains how it
+works.
+
+| Part | State |
+|---|---|
+| **One click** plays a real battle against the computer in about 40 seconds, up to the result and the replay | Done, tested |
+| **All pages for players** with recorded data of eight players and a guest | Done, tested |
+| **A script records everything again** through the public API of a running server | Done, tested |
+| **GitHub publishes the demo** after every push, as soon as all tests have passed | Done, tested |
+
+### Tested
+
+- **In a real browser,** the finished demo: the whole battle and all pages in windows 320, 375 and 1366 pixels wide.
+  Nothing is wider than the window, there are no errors, and no request goes to another server.
+- Website: 48 new automated tests, 269 in total. One of them compares the clock of the page with the recording ten times
+  per second of the battle. Others check that the recording contains no tokens, email addresses or hidden tests, and that
+  every page has its data.
+- **Do the tests notice mistakes?** 24 faults were built into copies of the demo, and all of them are found.
+
+### Found and fixed while testing
+
+- **In the real website too:** the card of the opponent flies in from the right. On a phone, this made the page wider
+  than the screen for half a second.
+- The code editor reported an error, because the demo used it before all its parts were loaded. The tests replace the
+  editor, so only the real browser showed this.
+- One new test failed on a busy computer, because it expected the countdown of five seconds to be still there.
+
+### Known limits
+
+- Visitors only watch. Their own code cannot run without the sandbox, and every button that needs a server says so.
+- After a change in the API, the recording must be made again by hand. Tests fail if a page is missing in it, but they
+  cannot know whether an old answer would look different today.
+- GitHub Pages answers deep links such as `/arena` with status 404 and still shows the right page. Only search engines
+  notice that.
 
 ## Phase 11
 

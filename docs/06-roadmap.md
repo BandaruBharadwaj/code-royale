@@ -47,6 +47,8 @@ Each phase ends with tests, updated documents and a push to GitHub.
    better to know early whether it runs.
 2. **Phase 11 was added.** The game needed two people at the same time, so a visitor could not try it alone.
    Learning missions and the other modes moved to Phase 12.
+3. **A recorded demo came before the public server.** The sandbox needs a server that costs money every month. The
+   demo runs on GitHub Pages without one, so visitors can already see a real battle.
 
 ## Software
 
@@ -66,7 +68,7 @@ The project was developed on Windows 11 with these versions:
 
 | Service | Phase | Cost |
 |---|---|---|
-| GitHub | 1 | Free |
+| GitHub, with GitHub Pages for the demo | 1 | Free |
 | Judge0 | 2 | Free if self-hosted. The hosted plan's free tier was listed at 50 submissions a day; check the current price before relying on it |
 | Hosting | 14 | Judge0 needs a Linux server that allows privileged containers, which many simple hosting services do not |
 

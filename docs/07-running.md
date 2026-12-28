@@ -102,6 +102,34 @@ while it is not running. They measure real time, so nothing else that is heavy s
 .\scripts\frontend.cmd test
 ```
 
+## The demo on GitHub Pages
+
+https://bandarubharadwaj.github.io/code-royale/ shows the website without a server. Everything is the real website, and
+only the network is replaced ([frontend/src/demo](../frontend/src/demo)):
+
+- `demoServer.js` answers the requests of the website with recorded answers of the real server.
+- `DemoSocket.js` takes the place of the live connection and speaks the same protocol, STOMP.
+- `playback.js` plays the recorded battle. Waiting is shortened, and everything that happens is shown at its real speed.
+- `autopilot.js` types the recorded code into the editor.
+
+Visitors cannot run code or change anything there, and nothing they do is sent anywhere. The forms for signing in are left
+out, so nobody types a password into a page that cannot use it.
+
+GitHub publishes the demo after every push to `main`, as soon as all tests have passed. To see it on your computer, stop
+the website if it is running, start the demo with this command and open http://localhost:5173/code-royale/:
+
+```powershell
+.\scripts\frontend.cmd run dev -- --mode demo
+```
+
+**After a change in the API or in the pages, record it again.** The script needs a backend with an empty database. It
+creates eight players who practise and battle, then a guest who plays the computer, and it saves the answers in
+`recording.json`. That takes about ten minutes, and nothing else that is heavy should run next to it:
+
+```powershell
+node frontend/scripts/record-demo.mjs http://127.0.0.1:8080
+```
+
 ## Databases
 
 The backend script starts both by itself. **PostgreSQL** keeps everything that must last. **Redis** only

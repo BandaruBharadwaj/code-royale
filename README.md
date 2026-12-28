@@ -6,7 +6,12 @@
 solution against the clock. The server runs their code in an isolated sandbox, both see live how many tests the
 other one has passed, and the winner is decided by rules that nobody can argue with.
 
-![One click on Play now, a battle against the computer, the result and the replay](docs/images/demo.gif)
+### [▶ Open the demo](https://bandarubharadwaj.github.io/code-royale/)
+
+Watch a real battle in less than a minute, in the browser and without an account. The demo is the real website with a
+recording in place of the server, see [how it works](docs/07-running.md#the-demo-on-github-pages).
+
+[![One click on Play now, a battle against the computer, the result and the replay](docs/images/demo.gif)](https://bandarubharadwaj.github.io/code-royale/)
 
 *Recorded on the running application. Only waiting times are cut.*
 
@@ -76,6 +81,10 @@ as the result. 30 solutions and 30 rematches in the same moment changed nothing 
 that missed something is right again with the next one. The backend was stopped in the middle of a real battle
 and started 43 seconds later: both players kept their code and played on.
 
+**A demo without a server.** Only the network is replaced: a recording answers every request and speaks the protocol of
+the live connection, so visitors see the same code that players use. A script plays the battle on the real server and
+saves every change with its time.
+
 **The computer opponent does not cheat.** It sends real programs through the same sandbox and the same rules. Its
 plan is calculated from the id of the battle, so nothing has to be saved, and a restart changes nothing.
 
@@ -83,8 +92,8 @@ The reasons behind these decisions are in [Architecture](docs/01-architecture.md
 
 ## Tested like it matters
 
-- **976 backend tests** with a real PostgreSQL and Redis, and **221 website tests**.
-- **Do the tests notice mistakes?** 461 faults were built into copies of the code on purpose. The few that
+- **976 backend tests** with a real PostgreSQL and Redis, and **269 website tests**.
+- **Do the tests notice mistakes?** 485 faults were built into copies of the code on purpose. The few that
   went unnoticed led to better tests.
 - **Attacks:** scripts played the dishonest player against the running server, with forged scores, stolen ids,
   30 requests in the same moment and programs that try to escape.

@@ -88,6 +88,8 @@ How the project is built, and the rules that keep it fair and safe. For the reas
 - In website tests, `fakeSocket.js` takes the place of the live connection. Nothing connects unless the test
   calls `connectLive()`. `fakeServer.js` answers progress and notifications by itself.
 - The whole website shares one live connection (`api/live.js`). XP, coins and notifications come from `useProgress()`.
+- The demo (`src/demo`) replaces only the network and never changes the website. If a page asks for something new or an
+  answer changes, record again with `scripts/record-demo.mjs`, see [Running the project](docs/07-running.md).
 - Take the time from the injected `Clock`, never from `Instant.now()`. Tests use another clock than the
   server, so try new features on the running server too.
 - `TestSandbox` can report chosen times (`setTimes`), hold certain programs back (`hold`) and break
