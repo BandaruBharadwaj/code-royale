@@ -1,6 +1,8 @@
 package com.coderoyale.battle.repository;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,6 +14,8 @@ import org.springframework.data.jpa.repository.Query;
 public interface BattleResultRepository extends JpaRepository<BattleResult, Long> {
 
 	Optional<BattleResult> findByBattleId(UUID battleId);
+
+	List<BattleResult> findByBattleIdIn(Collection<UUID> battleIds);
 
 	/** Battles between two players that have changed their ratings. */
 	@Query("""

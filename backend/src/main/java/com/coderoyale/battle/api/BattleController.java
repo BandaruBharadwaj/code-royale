@@ -1,10 +1,14 @@
 package com.coderoyale.battle.api;
 
+import java.util.List;
 import java.util.UUID;
 
+import com.coderoyale.battle.service.BattleArchive;
+import com.coderoyale.battle.service.BattleReplay;
 import com.coderoyale.battle.service.BattleRoom;
 import com.coderoyale.battle.service.BattleService;
 import com.coderoyale.battle.service.BattleView;
+import com.coderoyale.battle.service.FinishedBattle;
 import com.coderoyale.submission.service.RunView;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,9 +36,18 @@ class BattleController {
 
 	private final BattleRoom room;
 
-	BattleController(BattleService battles, BattleRoom room) {
+	private final BattleArchive archive;
+
+	BattleController(BattleService battles, BattleRoom room, BattleArchive archive) {
 		this.battles = battles;
 		this.room = room;
+		this.archive = archive;
+	}
+
+	@GetMapping
+	@Operation(summary = "Your last 20 battles that have a result, the newest first")
+	List<FinishedBattle> showLast(@AuthenticationPrincipal Jwt token) {
+		return this.archive.findLast(userId(token));
 	}
 
 	@GetMapping("/current")
@@ -49,6 +62,12 @@ class BattleController {
 	@Operation(summary = "Everything you may know about one of your battles, at any time")
 	BattleView show(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
 		return this.room.get(userId(token), id);
+	}
+
+	@GetMapping("/{id}/replay")
+	@Operation(summary = "Everything that happened in one of your battles, with the code of both players")
+	BattleReplay showReplay(@PathVariable UUID id, @AuthenticationPrincipal Jwt token) {
+		return this.archive.getReplay(userId(token), id);
 	}
 
 	@PostMapping("/{id}/ready")

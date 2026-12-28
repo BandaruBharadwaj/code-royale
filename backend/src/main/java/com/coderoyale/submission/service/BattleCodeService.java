@@ -144,6 +144,16 @@ public class BattleCodeService {
 			.toList();
 	}
 
+	/** The same with the code itself. Only for battles that are over. */
+	@Transactional(readOnly = true)
+	public List<SentCode> findSentCode(Collection<Long> participantIds) {
+		return this.submissions.findByParticipantIdInOrderByReceivedAt(participantIds)
+			.stream()
+			.map((sent) -> new SentCode(sent.getParticipantId(), sent.getReceivedAt(), sent.getStatus(),
+					sent.getTestsPassed(), sent.getTestsTotal(), sent.getRuntimeMs(), sent.getSourceCode()))
+			.toList();
+	}
+
 	/** Only for the player who sent it. */
 	@Transactional(readOnly = true)
 	public Optional<SubmissionView> findLast(Long participantId) {

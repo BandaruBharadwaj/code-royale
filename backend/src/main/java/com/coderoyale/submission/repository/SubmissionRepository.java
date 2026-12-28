@@ -84,6 +84,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
 
 	Optional<Submission> findFirstByParticipantIdOrderByReceivedAtDesc(Long participantId);
 
+	List<Submission> findByParticipantIdInOrderByReceivedAt(Collection<Long> participantIds);
+
 	/** Without the code itself, because a battle can have a lot of it. */
 	@Query("""
 			select submission.participantId as participantId, submission.receivedAt as receivedAt,

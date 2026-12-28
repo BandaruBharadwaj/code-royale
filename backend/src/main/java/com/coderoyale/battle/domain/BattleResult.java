@@ -69,6 +69,10 @@ public class BattleResult {
 		return this.id;
 	}
 
+	public Battle getBattle() {
+		return this.battle;
+	}
+
 	/** Empty after a draw. */
 	public Long getWinnerUserId() {
 		return this.winnerUserId;
