@@ -3,6 +3,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(7rem, auto) minmax(0, 1fr);
   gap: 1rem;
   align-items: stretch;
+  /* The cards fly in from outside, which must not make the page wider on a phone */
+  overflow-x: clip;
 }
 
 .versus__card {
