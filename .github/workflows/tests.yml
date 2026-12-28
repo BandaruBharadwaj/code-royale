@@ -56,3 +56,42 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # The website with a recording in place of the server, for visitors who only want to have a look:
+  # https://bandarubharadwaj.github.io/code-royale/
+  demo:
+    name: Demo
+    needs: [backend, website]
+    if: >-
+      github.repository == 'BandaruBharadwaj/code-royale' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:demo
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist-demo
+      # Tests can overtake each other, and an older version must not replace a newer one
+      - id: newest
+        run: echo "commit=$(git ls-remote origin refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+      - id: deploy
+        if: steps.newest.outputs.commit == github.sha
+        uses: actions/deploy-pages@v5
