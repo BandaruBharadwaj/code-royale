@@ -1,0 +1,3814 @@
+{
+ "recordedAt": "2026-12-28T10:56:20.298022Z",
+ "user": {
+  "username": "Guest-GWGTAD",
+  "guest": true,
+  "email": null,
+  "displayName": "Guest-GWGTAD",
+  "avatarKey": "crown",
+  "bio": null,
+  "roles": [
+   "PLAYER"
+  ],
+  "memberSince": "2026-12-28T10:56:19.308269Z"
+ },
+ "battle": {
+  "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+  "states": [
+   {
+    "at": 0,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 1,
+     "matchType": "COMPUTER",
+     "status": "COUNTDOWN",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": null,
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:56:20.298022Z",
+     "question": null,
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": []
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": []
+     },
+     "work": null,
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 5137,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 2,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:56:25.435595Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": []
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": []
+     },
+     "work": {
+      "submissionsLeft": 20,
+      "nextSubmissionAt": null,
+      "lastSubmission": null
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 41518,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 3,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:57:01.816699Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": false,
+        "testsPassed": null
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": []
+     },
+     "work": {
+      "submissionsLeft": 19,
+      "nextSubmissionAt": "2026-12-28T10:57:11.513598Z",
+      "lastSubmission": {
+       "id": "67bc7e36-9d64-4858-9143-2203efcb38dd",
+       "question": "energy-refills",
+       "status": "QUEUED",
+       "receivedAt": "2026-12-28T10:57:01.513598Z",
+       "compilerMessage": null,
+       "testsPassed": null,
+       "testsTotal": null,
+       "runtimeMs": null,
+       "memoryKb": null,
+       "tests": []
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 43505,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 3,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:57:03.803294Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": false,
+        "testsPassed": null
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": []
+     },
+     "work": {
+      "submissionsLeft": 19,
+      "nextSubmissionAt": "2026-12-28T10:57:11.513598Z",
+      "lastSubmission": {
+       "id": "67bc7e36-9d64-4858-9143-2203efcb38dd",
+       "question": "energy-refills",
+       "status": "RUNNING",
+       "receivedAt": "2026-12-28T10:57:01.513598Z",
+       "compilerMessage": null,
+       "testsPassed": null,
+       "testsTotal": null,
+       "runtimeMs": null,
+       "memoryKb": null,
+       "tests": []
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 48768,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 4,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:57:09.066004Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": true,
+        "testsPassed": 8
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": []
+     },
+     "work": {
+      "submissionsLeft": 19,
+      "nextSubmissionAt": "2026-12-28T10:57:11.513598Z",
+      "lastSubmission": {
+       "id": "67bc7e36-9d64-4858-9143-2203efcb38dd",
+       "question": "energy-refills",
+       "status": "WRONG_ANSWER",
+       "receivedAt": "2026-12-28T10:57:01.513598Z",
+       "compilerMessage": null,
+       "testsPassed": 8,
+       "testsTotal": 10,
+       "runtimeMs": 1098,
+       "memoryKb": 42820,
+       "tests": [
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": false
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": false
+        }
+       ]
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 53654,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 5,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:57:13.952459Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": true,
+        "testsPassed": 8
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:13.796941Z",
+        "checked": false,
+        "testsPassed": null
+       }
+      ]
+     },
+     "work": {
+      "submissionsLeft": 19,
+      "nextSubmissionAt": "2026-12-28T10:57:11.513598Z",
+      "lastSubmission": {
+       "id": "67bc7e36-9d64-4858-9143-2203efcb38dd",
+       "question": "energy-refills",
+       "status": "WRONG_ANSWER",
+       "receivedAt": "2026-12-28T10:57:01.513598Z",
+       "compilerMessage": null,
+       "testsPassed": 8,
+       "testsTotal": 10,
+       "runtimeMs": 1098,
+       "memoryKb": 42820,
+       "tests": [
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": false
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": false
+        }
+       ]
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 59523,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 6,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:57:19.821048Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": true,
+        "testsPassed": 8
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:13.796941Z",
+        "checked": true,
+        "testsPassed": 5
+       }
+      ]
+     },
+     "work": {
+      "submissionsLeft": 19,
+      "nextSubmissionAt": "2026-12-28T10:57:11.513598Z",
+      "lastSubmission": {
+       "id": "67bc7e36-9d64-4858-9143-2203efcb38dd",
+       "question": "energy-refills",
+       "status": "WRONG_ANSWER",
+       "receivedAt": "2026-12-28T10:57:01.513598Z",
+       "compilerMessage": null,
+       "testsPassed": 8,
+       "testsTotal": 10,
+       "runtimeMs": 1098,
+       "memoryKb": 42820,
+       "tests": [
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": false
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": false
+        }
+       ]
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 105456,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 7,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:58:05.754618Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": true,
+        "testsPassed": 8
+       },
+       {
+        "receivedAt": "2026-12-28T10:58:05.484826Z",
+        "checked": false,
+        "testsPassed": null
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:13.796941Z",
+        "checked": true,
+        "testsPassed": 5
+       }
+      ]
+     },
+     "work": {
+      "submissionsLeft": 18,
+      "nextSubmissionAt": "2026-12-28T10:58:15.484826Z",
+      "lastSubmission": {
+       "id": "ccc67488-9e52-4866-85be-f9c89a4e4e24",
+       "question": "energy-refills",
+       "status": "RUNNING",
+       "receivedAt": "2026-12-28T10:58:05.484826Z",
+       "compilerMessage": null,
+       "testsPassed": null,
+       "testsTotal": null,
+       "runtimeMs": null,
+       "memoryKb": null,
+       "tests": []
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 111472,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 7,
+     "matchType": "COMPUTER",
+     "status": "IN_PROGRESS",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": null,
+     "endedAt": null,
+     "serverTime": "2026-12-28T10:58:11.770133Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": true,
+        "testsPassed": 8
+       },
+       {
+        "receivedAt": "2026-12-28T10:58:05.484826Z",
+        "checked": true,
+        "testsPassed": 10
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:13.796941Z",
+        "checked": true,
+        "testsPassed": 5
+       }
+      ]
+     },
+     "work": {
+      "submissionsLeft": 18,
+      "nextSubmissionAt": "2026-12-28T10:58:15.484826Z",
+      "lastSubmission": {
+       "id": "ccc67488-9e52-4866-85be-f9c89a4e4e24",
+       "question": "energy-refills",
+       "status": "ACCEPTED",
+       "receivedAt": "2026-12-28T10:58:05.484826Z",
+       "compilerMessage": null,
+       "testsPassed": 10,
+       "testsTotal": 10,
+       "runtimeMs": 1377,
+       "memoryKb": 42436,
+       "tests": [
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        }
+       ]
+      }
+     },
+     "result": null,
+     "rematchOffered": false
+    }
+   },
+   {
+    "at": 111957,
+    "battle": {
+     "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+     "revision": 10,
+     "matchType": "COMPUTER",
+     "status": "COMPLETED",
+     "difficulty": "EASY",
+     "inviteCode": null,
+     "expiresAt": null,
+     "startsAt": "2026-12-28T10:56:25.269555Z",
+     "deadlineAt": "2026-12-28T11:06:25.269555Z",
+     "clinchedAt": "2026-12-28T10:58:11.875280Z",
+     "endedAt": "2026-12-28T10:58:11.875280Z",
+     "serverTime": "2026-12-28T10:58:12.255127Z",
+     "question": {
+      "slug": "energy-refills",
+      "title": "Energy refills",
+      "difficulty": "EASY",
+      "topic": "LOOPS_AND_CONDITIONS",
+      "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+      "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+      "timeLimitMs": 2000,
+      "examples": [
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "9"
+         },
+         {
+          "name": "exchange",
+          "value": "3"
+         }
+        ],
+        "expected": "13"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "5"
+         },
+         {
+          "name": "exchange",
+          "value": "5"
+         }
+        ],
+        "expected": "6"
+       },
+       {
+        "arguments": [
+         {
+          "name": "full",
+          "value": "3"
+         },
+         {
+          "name": "exchange",
+          "value": "4"
+         }
+        ],
+        "expected": "3"
+       }
+      ],
+      "hiddenTests": 7
+     },
+     "you": {
+      "username": "Guest-GWGTAD",
+      "displayName": "Guest-GWGTAD",
+      "avatarKey": "crown",
+      "rating": 1000,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:01.513598Z",
+        "checked": true,
+        "testsPassed": 8
+       },
+       {
+        "receivedAt": "2026-12-28T10:58:05.484826Z",
+        "checked": true,
+        "testsPassed": 10
+       }
+      ]
+     },
+     "opponent": {
+      "username": "Royale-Bot",
+      "displayName": "Royale Bot",
+      "avatarKey": "robot",
+      "rating": null,
+      "state": "READY",
+      "attempts": [
+       {
+        "receivedAt": "2026-12-28T10:57:13.796941Z",
+        "checked": true,
+        "testsPassed": 5
+       }
+      ]
+     },
+     "work": {
+      "submissionsLeft": 18,
+      "nextSubmissionAt": "2026-12-28T10:58:15.484826Z",
+      "lastSubmission": {
+       "id": "ccc67488-9e52-4866-85be-f9c89a4e4e24",
+       "question": "energy-refills",
+       "status": "ACCEPTED",
+       "receivedAt": "2026-12-28T10:58:05.484826Z",
+       "compilerMessage": null,
+       "testsPassed": 10,
+       "testsTotal": 10,
+       "runtimeMs": 1377,
+       "memoryKb": 42436,
+       "tests": [
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": false,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        },
+        {
+         "hidden": true,
+         "passed": true
+        }
+       ]
+      }
+     },
+     "result": {
+      "outcome": "WIN",
+      "endReason": "CLINCHED",
+      "you": {
+       "total": 969,
+       "correctness": 800,
+       "time": 89,
+       "efficiency": 80,
+       "ratingBefore": null,
+       "ratingAfter": null
+      },
+      "opponent": {
+       "total": 380,
+       "correctness": 380,
+       "time": 0,
+       "efficiency": 0,
+       "ratingBefore": null,
+       "ratingAfter": null
+      },
+      "reward": {
+       "xp": 75,
+       "lines": [
+        {
+         "source": "PRACTICE",
+         "name": null,
+         "xp": 40
+        },
+        {
+         "source": "DAILY",
+         "name": null,
+         "xp": 10
+        },
+        {
+         "source": "ACHIEVEMENT",
+         "name": "First light",
+         "xp": 25
+        }
+       ],
+       "newLevel": null,
+       "newRank": null
+      }
+     },
+     "rematchOffered": false
+    }
+   }
+  ],
+  "news": [
+   {
+    "at": 112084,
+    "list": {
+     "unread": 1,
+     "items": [
+      {
+       "id": 59,
+       "type": "REWARD",
+       "payload": {
+        "reward": {
+         "xp": 75,
+         "lines": [
+          {
+           "xp": 40,
+           "name": "Energy refills",
+           "source": "PRACTICE"
+          },
+          {
+           "xp": 10,
+           "name": null,
+           "source": "DAILY"
+          },
+          {
+           "xp": 25,
+           "name": "First light",
+           "source": "ACHIEVEMENT"
+          }
+         ],
+         "newRank": null,
+         "newLevel": null
+        },
+        "battleId": "3196fbb7-8790-417d-8a8b-e14f66953e63"
+       },
+       "createdAt": "2026-12-28T10:58:12.170952Z",
+       "read": false
+      }
+     ],
+     "serverTime": "2026-12-28T10:58:12.382652Z"
+    }
+   }
+  ],
+  "replay": {
+   "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+   "matchType": "COMPUTER",
+   "difficulty": "EASY",
+   "question": "energy-refills",
+   "questionTitle": "Energy refills",
+   "startsAt": "2026-12-28T10:56:25.269555Z",
+   "endedAt": "2026-12-28T10:58:11.875280Z",
+   "deadlineAt": "2026-12-28T11:06:25.269555Z",
+   "outcome": "WIN",
+   "endReason": "CLINCHED",
+   "you": {
+    "username": "Guest-GWGTAD",
+    "displayName": "Guest-GWGTAD",
+    "avatarKey": "crown",
+    "points": 969,
+    "codes": [
+     {
+      "receivedAt": "2026-12-28T10:57:01.513598Z",
+      "status": "WRONG_ANSWER",
+      "testsPassed": 8,
+      "testsTotal": 10,
+      "runtimeMs": 1098,
+      "points": 617,
+      "sourceCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        int drinks = full;\n        int empty = full;\n        while (empty >= exchange) {\n            int fresh = empty / exchange;\n            drinks += fresh;\n            empty = fresh;\n        }\n        return drinks;\n    }\n}\n"
+     },
+     {
+      "receivedAt": "2026-12-28T10:58:05.484826Z",
+      "status": "ACCEPTED",
+      "testsPassed": 10,
+      "testsTotal": 10,
+      "runtimeMs": 1377,
+      "points": 969,
+      "sourceCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        int drinks = full;\n        int empty = full;\n        while (empty >= exchange) {\n            int fresh = empty / exchange;\n            drinks += fresh;\n            empty = empty % exchange + fresh;\n        }\n        return drinks;\n    }\n}\n"
+     }
+    ]
+   },
+   "opponent": {
+    "username": "Royale-Bot",
+    "displayName": "Royale Bot",
+    "avatarKey": "robot",
+    "points": 380,
+    "codes": [
+     {
+      "receivedAt": "2026-12-28T10:57:13.796941Z",
+      "status": "WRONG_ANSWER",
+      "testsPassed": 5,
+      "testsTotal": 10,
+      "runtimeMs": 1305,
+      "points": 380,
+      "sourceCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        return full + full / exchange;\n    }\n}\n"
+     }
+    ]
+   }
+  },
+  "typing": [
+   {
+    "from": 8971,
+    "to": 38971,
+    "offset": 93,
+    "remove": 45,
+    "insert": "int drinks = full;\n        int empty = full;\n        while (empty >= exchange) {\n            int fresh = empty / exchange;\n            drinks += fresh;\n            empty = fresh;\n        }\n        return drinks;"
+   },
+   {
+    "from": 96971,
+    "to": 102971,
+    "offset": 265,
+    "remove": 0,
+    "insert": "empty % exchange + "
+   }
+  ]
+ },
+ "pages": {
+  "/leaderboards?board=RATING": {
+   "board": "RATING",
+   "season": null,
+   "players": [
+    {
+     "place": 1,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1044
+    },
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1044
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1043
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1013
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 985
+    },
+    {
+     "place": 6,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 958
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 957
+    },
+    {
+     "place": 8,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 956
+    }
+   ],
+   "you": null
+  },
+  "/leaderboards?board=XP": {
+   "board": "XP",
+   "season": null,
+   "players": [
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1780
+    },
+    {
+     "place": 2,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1717
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1385
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1314
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1120
+    },
+    {
+     "place": 6,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 814
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 579
+    },
+    {
+     "place": 8,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 557
+    }
+   ],
+   "you": null
+  },
+  "/leaderboards?board=MONTH": {
+   "board": "MONTH",
+   "season": {
+    "month": "2026-12",
+    "endsAt": "2027-01-01T00:00:00Z",
+    "isOver": false,
+    "previous": null,
+    "next": null
+   },
+   "players": [
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1780
+    },
+    {
+     "place": 2,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1717
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1385
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1314
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1120
+    },
+    {
+     "place": 6,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 814
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 579
+    },
+    {
+     "place": 8,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 557
+    }
+   ],
+   "you": null
+  },
+  "/questions": [
+   {
+    "slug": "energy-refills",
+    "title": "Energy refills",
+    "difficulty": "EASY",
+    "topic": "LOOPS_AND_CONDITIONS"
+   },
+   {
+    "slug": "mirror-tag",
+    "title": "Mirror tag",
+    "difficulty": "EASY",
+    "topic": "STRINGS"
+   },
+   {
+    "slug": "power-pair",
+    "title": "Power pair",
+    "difficulty": "EASY",
+    "topic": "HASH_MAPS"
+   },
+   {
+    "slug": "winning-streak",
+    "title": "Winning streak",
+    "difficulty": "EASY",
+    "topic": "ARRAYS"
+   },
+   {
+    "slug": "battle-rooms",
+    "title": "Battle rooms",
+    "difficulty": "MEDIUM",
+    "topic": "SORTING"
+   },
+   {
+    "slug": "bracket-check",
+    "title": "Bracket check",
+    "difficulty": "MEDIUM",
+    "topic": "STACKS_AND_QUEUES"
+   },
+   {
+    "slug": "broken-stairs",
+    "title": "Broken stairs",
+    "difficulty": "MEDIUM",
+    "topic": "DYNAMIC_PROGRAMMING"
+   },
+   {
+    "slug": "longest-combo",
+    "title": "Longest combo",
+    "difficulty": "MEDIUM",
+    "topic": "HASH_MAPS"
+   },
+   {
+    "slug": "maze-exit",
+    "title": "Maze exit",
+    "difficulty": "MEDIUM",
+    "topic": "TREES_AND_GRAPHS"
+   },
+   {
+    "slug": "fewest-edits",
+    "title": "Fewest edits",
+    "difficulty": "HARD",
+    "topic": "DYNAMIC_PROGRAMMING"
+   },
+   {
+    "slug": "highlight-clip",
+    "title": "Highlight clip",
+    "difficulty": "HARD",
+    "topic": "STRINGS"
+   },
+   {
+    "slug": "castle-rain",
+    "title": "Rain on the castle",
+    "difficulty": "HARD",
+    "topic": "ARRAYS"
+   }
+  ],
+  "/users/me/progress": {
+   "progress": {
+    "xp": 0,
+    "level": 1,
+    "levelStartsAt": 0,
+    "nextLevelAt": 100,
+    "rank": "ROOKIE_CODER",
+    "nextRank": "APPRENTICE",
+    "nextRankAt": 1000
+   },
+   "coins": 0,
+   "streak": {
+    "days": 0,
+    "best": 0,
+    "countedToday": false,
+    "dayEndsAt": "2026-12-29T00:00:00Z"
+   }
+  },
+  "/users/me/avatars": {
+   "coins": 0,
+   "avatars": [
+    {
+     "key": "bolt",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "crown",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "shield",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "flame",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "star",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "gem",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "ghost",
+     "price": 25,
+     "owned": false
+    },
+    {
+     "key": "rocket",
+     "price": 50,
+     "owned": false
+    },
+    {
+     "key": "planet",
+     "price": 75,
+     "owned": false
+    },
+    {
+     "key": "robot",
+     "price": 100,
+     "owned": false
+    },
+    {
+     "key": "castle",
+     "price": 150,
+     "owned": false
+    },
+    {
+     "key": "dragon",
+     "price": 250,
+     "owned": false
+    }
+   ]
+  },
+  "/notifications": {
+   "unread": 0,
+   "items": [],
+   "serverTime": "2026-12-28T10:56:19.663413Z"
+  },
+  "/questions/bracket-check": {
+   "slug": "bracket-check",
+   "title": "Bracket check",
+   "difficulty": "MEDIUM",
+   "topic": "STACKS_AND_QUEUES",
+   "statement": "A code editor should warn when brackets do not match. `code` is a piece of text with the brackets `()`, `[]` and `{}` and any other characters.\n\nReturn `true` if every bracket has its partner:\n\n- Every opening bracket is closed later by a bracket of the same kind.\n- The bracket that was opened last is closed first.\n- Every closing bracket belongs to an opening one.\n\nOther characters do not matter.\n\nLimits: 0 to 10,000 characters.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    boolean isBalanced(String code) {\n        // Write your solution here\n        return false;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "code",
+       "value": "\"int[] a = {1, 2};\""
+      }
+     ],
+     "expected": "true"
+    },
+    {
+     "arguments": [
+      {
+       "name": "code",
+       "value": "\"if (x > 0 { }\""
+      }
+     ],
+     "expected": "false"
+    },
+    {
+     "arguments": [
+      {
+       "name": "code",
+       "value": "\"([)]\""
+      }
+     ],
+     "expected": "false"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/practice/solved": [],
+  "/matchmaking/queue": {
+   "state": "NOT_WAITING",
+   "difficulty": null,
+   "since": null,
+   "ratingFrom": null,
+   "ratingTo": null,
+   "serverTime": "2026-12-28T10:56:19.824678Z",
+   "battleId": null
+  },
+  "/achievements": [
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 0,
+    "xp": 25,
+    "unlockedAt": null
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 0,
+    "xp": 50,
+    "unlockedAt": null
+   },
+   {
+    "code": "SOLVED_10",
+    "title": "Problem solver",
+    "description": "Solve 10 different questions",
+    "goal": 10,
+    "progress": 0,
+    "xp": 150,
+    "unlockedAt": null
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 0,
+    "xp": 100,
+    "unlockedAt": null
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 0,
+    "xp": 100,
+    "unlockedAt": null
+   },
+   {
+    "code": "PERSISTENT",
+    "title": "Never give up",
+    "description": "Solve a question after 5 or more wrong submissions for it",
+    "goal": 1,
+    "progress": 0,
+    "xp": 75,
+    "unlockedAt": null
+   },
+   {
+    "code": "STREAK_3",
+    "title": "Good habit",
+    "description": "Solve a question on 3 days in a row",
+    "goal": 3,
+    "progress": 0,
+    "xp": 50,
+    "unlockedAt": null
+   },
+   {
+    "code": "STREAK_7",
+    "title": "One full week",
+    "description": "Solve a question on 7 days in a row",
+    "goal": 7,
+    "progress": 0,
+    "xp": 150,
+    "unlockedAt": null
+   },
+   {
+    "code": "STREAK_30",
+    "title": "Unstoppable",
+    "description": "Solve a question on 30 days in a row",
+    "goal": 30,
+    "progress": 0,
+    "xp": 500,
+    "unlockedAt": null
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 0,
+    "xp": 25,
+    "unlockedAt": null
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 0,
+    "xp": 50,
+    "unlockedAt": null
+   },
+   {
+    "code": "WINS_10",
+    "title": "Contender",
+    "description": "Win 10 battles",
+    "goal": 10,
+    "progress": 0,
+    "xp": 200,
+    "unlockedAt": null
+   },
+   {
+    "code": "WINS_50",
+    "title": "Champion",
+    "description": "Win 50 battles",
+    "goal": 50,
+    "progress": 0,
+    "xp": 500,
+    "unlockedAt": null
+   },
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 0,
+    "xp": 100,
+    "unlockedAt": null
+   },
+   {
+    "code": "GIANT_SLAYER",
+    "title": "Giant slayer",
+    "description": "Beat somebody whose rating is at least 100 points higher",
+    "goal": 1,
+    "progress": 0,
+    "xp": 150,
+    "unlockedAt": null
+   },
+   {
+    "code": "RATING_1200",
+    "title": "Rising star",
+    "description": "Reach a rating of 1200",
+    "goal": 1200,
+    "progress": 1000,
+    "xp": 200,
+    "unlockedAt": null
+   }
+  ],
+  "/battles": [],
+  "/questions/energy-refills": {
+   "slug": "energy-refills",
+   "title": "Energy refills",
+   "difficulty": "EASY",
+   "topic": "LOOPS_AND_CONDITIONS",
+   "statement": "You bring `full` cans of energy drink to a tournament. The shop takes back empty cans: for every `exchange` empty cans you get one new full can. You can do this again and again, also with the cans you got from the shop.\n\nReturn how many cans you can drink in total.\n\nLimits: `full` from 1 to 1,000,000 and `exchange` from 2 to 100.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int countDrinks(int full, int exchange) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "full",
+       "value": "9"
+      },
+      {
+       "name": "exchange",
+       "value": "3"
+      }
+     ],
+     "expected": "13"
+    },
+    {
+     "arguments": [
+      {
+       "name": "full",
+       "value": "5"
+      },
+      {
+       "name": "exchange",
+       "value": "5"
+      }
+     ],
+     "expected": "6"
+    },
+    {
+     "arguments": [
+      {
+       "name": "full",
+       "value": "3"
+      },
+      {
+       "name": "exchange",
+       "value": "4"
+      }
+     ],
+     "expected": "3"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/fewest-edits": {
+   "slug": "fewest-edits",
+   "title": "Fewest edits",
+   "difficulty": "HARD",
+   "topic": "DYNAMIC_PROGRAMMING",
+   "statement": "A player mistyped a command, and the game wants to suggest the right one. For that it has to know how different two words are.\n\nWith one edit you can do one of these things:\n\n- insert one letter anywhere\n- delete one letter\n- replace one letter with another\n\nReturn the smallest number of edits that turns `from` into `to`.\n\nLimits: both words have 0 to 500 small English letters.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int fewestEdits(String from, String to) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "value": "\"java\""
+      },
+      {
+       "name": "to",
+       "value": "\"lava\""
+      }
+     ],
+     "expected": "1"
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "value": "\"code\""
+      },
+      {
+       "name": "to",
+       "value": "\"coder\""
+      }
+     ],
+     "expected": "1"
+    },
+    {
+     "arguments": [
+      {
+       "name": "from",
+       "value": "\"loop\""
+      },
+      {
+       "name": "to",
+       "value": "\"pool\""
+      }
+     ],
+     "expected": "2"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/castle-rain": {
+   "slug": "castle-rain",
+   "title": "Rain on the castle",
+   "difficulty": "HARD",
+   "topic": "ARRAYS",
+   "statement": "A castle is a row of walls that stand side by side. `walls[i]` is the height of wall `i` in metres, and every wall is 1 metre wide. A height of 0 means open ground.\n\nAfter heavy rain, water stands wherever it cannot run off to the left or to the right. At every wall it rises until it reaches the lower one of these two heights: the highest wall further left and the highest wall further right. A wall that is at least that high stays dry.\n\nReturn how many square metres of water you see from the front.\n\nLimits: 0 to 10,000 walls, each 0 to 1,000 metres high.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int trappedWater(int[] walls) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "walls",
+       "value": "[3,0,2]"
+      }
+     ],
+     "expected": "2"
+    },
+    {
+     "arguments": [
+      {
+       "name": "walls",
+       "value": "[1,2,3]"
+      }
+     ],
+     "expected": "0"
+    },
+    {
+     "arguments": [
+      {
+       "name": "walls",
+       "value": "[4,1,3,0,2]"
+      }
+     ],
+     "expected": "4"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/broken-stairs": {
+   "slug": "broken-stairs",
+   "title": "Broken stairs",
+   "difficulty": "MEDIUM",
+   "topic": "DYNAMIC_PROGRAMMING",
+   "statement": "A tower has `steps` steps, numbered from 1 at the bottom to `steps` at the top. You stand on the ground in front of step 1. With every move you climb 1 or 2 steps.\n\nSome steps are broken, and you must not stand on them. `broken` holds their numbers.\n\nReturn in how many different ways you can reach the top step. If you cannot reach it, return 0.\n\nLimits: 1 to 80 steps. `broken` holds 0 to 80 different numbers from 1 to `steps`, in any order. The answer can be too large for an `int`.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    long waysUp(int steps, int[] broken) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "steps",
+       "value": "4"
+      },
+      {
+       "name": "broken",
+       "value": "[]"
+      }
+     ],
+     "expected": "5"
+    },
+    {
+     "arguments": [
+      {
+       "name": "steps",
+       "value": "4"
+      },
+      {
+       "name": "broken",
+       "value": "[2]"
+      }
+     ],
+     "expected": "1"
+    },
+    {
+     "arguments": [
+      {
+       "name": "steps",
+       "value": "3"
+      },
+      {
+       "name": "broken",
+       "value": "[1,2]"
+      }
+     ],
+     "expected": "0"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/battle-rooms": {
+   "slug": "battle-rooms",
+   "title": "Battle rooms",
+   "difficulty": "MEDIUM",
+   "topic": "SORTING",
+   "statement": "A tournament has many battles, and every battle needs a room of its own while it runs. `battles[i]` holds two numbers: the minute in which battle `i` starts and the minute in which it ends.\n\nA room is free again in the minute its battle ends. Another battle can start there in that same minute.\n\nReturn the smallest number of rooms that is enough for all battles.\n\nLimits: 0 to 10,000 battles, in any order. Minutes from 0 to 1,000,000, and every battle ends after it starts.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int roomsNeeded(int[][] battles) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "battles",
+       "value": "[[0,30],[5,10],[15,20]]"
+      }
+     ],
+     "expected": "2"
+    },
+    {
+     "arguments": [
+      {
+       "name": "battles",
+       "value": "[[7,10],[2,4]]"
+      }
+     ],
+     "expected": "1"
+    },
+    {
+     "arguments": [
+      {
+       "name": "battles",
+       "value": "[[1,5],[5,9]]"
+      }
+     ],
+     "expected": "1"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/leaderboards?board=MONTH&month=2026-12": {
+   "board": "MONTH",
+   "season": {
+    "month": "2026-12",
+    "endsAt": "2027-01-01T00:00:00Z",
+    "isOver": false,
+    "previous": null,
+    "next": null
+   },
+   "players": [
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1780
+    },
+    {
+     "place": 2,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1717
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1385
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1314
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1120
+    },
+    {
+     "place": 6,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 814
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 579
+    },
+    {
+     "place": 8,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 557
+    }
+   ],
+   "you": null
+  },
+  "/questions/longest-combo": {
+   "slug": "longest-combo",
+   "title": "Longest combo",
+   "difficulty": "MEDIUM",
+   "topic": "HASH_MAPS",
+   "statement": "In a fighting game, every letter in `moves` stands for one attack, in the order in which you made them. A combo is a row of attacks without a gap in which no attack appears twice.\n\nReturn the length of your longest combo.\n\n- Capital and small letters are different attacks.\n- Without any attack the answer is 0.\n\nLimits: 0 to 10,000 English letters.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int longestCombo(String moves) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "moves",
+       "value": "\"abcab\""
+      }
+     ],
+     "expected": "3"
+    },
+    {
+     "arguments": [
+      {
+       "name": "moves",
+       "value": "\"kkkk\""
+      }
+     ],
+     "expected": "1"
+    },
+    {
+     "arguments": [
+      {
+       "name": "moves",
+       "value": "\"punch\""
+      }
+     ],
+     "expected": "5"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/highlight-clip": {
+   "slug": "highlight-clip",
+   "title": "Highlight clip",
+   "difficulty": "HARD",
+   "topic": "STRINGS",
+   "statement": "You cut a highlight clip out of a recorded match. Every letter in `stream` is one event, in the order in which it happened. `needed` holds the events that your clip must show.\n\nA clip is a part of the stream without gaps. Return the length of the shortest clip that contains all needed events.\n\n- The order of the needed events does not matter.\n- If a letter appears twice in `needed`, the clip must contain it at least twice.\n- Capital and small letters are different events.\n- If no clip fits, return 0.\n\nLimits: 1 to 10,000 letters in `stream` and 1 to 100 in `needed`, all English.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int shortestClip(String stream, String needed) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "stream",
+       "value": "\"xaybzca\""
+      },
+      {
+       "name": "needed",
+       "value": "\"abc\""
+      }
+     ],
+     "expected": "4"
+    },
+    {
+     "arguments": [
+      {
+       "name": "stream",
+       "value": "\"aab\""
+      },
+      {
+       "name": "needed",
+       "value": "\"aa\""
+      }
+     ],
+     "expected": "2"
+    },
+    {
+     "arguments": [
+      {
+       "name": "stream",
+       "value": "\"abc\""
+      },
+      {
+       "name": "needed",
+       "value": "\"d\""
+      }
+     ],
+     "expected": "0"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/maze-exit": {
+   "slug": "maze-exit",
+   "title": "Maze exit",
+   "difficulty": "MEDIUM",
+   "topic": "TREES_AND_GRAPHS",
+   "statement": "You are lost in a maze. Every text in `maze` is one row, and every character is one field:\n\n- `S` is where you start.\n- `E` is the exit.\n- `#` is a wall.\n- `.` is a free field.\n\nWith one move you go to the next field above, below, left or right. You cannot walk through walls or leave the maze.\n\nReturn the smallest number of moves from `S` to `E`, or -1 if there is no way.\n\nLimits: 1 to 50 rows of equal length, with 1 to 50 characters each. There is exactly one `S` and one `E`.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int fewestMoves(String[] maze) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "maze",
+       "value": "[\"S.E\"]"
+      }
+     ],
+     "expected": "2"
+    },
+    {
+     "arguments": [
+      {
+       "name": "maze",
+       "value": "[\"S#E\",\"...\"]"
+      }
+     ],
+     "expected": "4"
+    },
+    {
+     "arguments": [
+      {
+       "name": "maze",
+       "value": "[\"S#E\"]"
+      }
+     ],
+     "expected": "-1"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/players/Asha/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:53:13.664475Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:53:13.643415Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:13.625302Z"
+   },
+   {
+    "code": "SOLVED_10",
+    "title": "Problem solver",
+    "description": "Solve 10 different questions",
+    "goal": 10,
+    "progress": 10,
+    "xp": 150,
+    "unlockedAt": "2026-12-28T10:52:37.361099Z"
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 5,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:29.345352Z"
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 5,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:51:29.329292Z"
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:12.898016Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:15.455148Z"
+   }
+  ],
+  "/players/Asha": {
+   "username": "Asha",
+   "displayName": "Asha R.",
+   "avatarKey": "bolt",
+   "bio": "Learning Java, one battle at a time.",
+   "memberSince": "2026-12-28T10:49:53.974673Z",
+   "rating": 1044,
+   "wins": 4,
+   "losses": 1,
+   "draws": 0,
+   "xp": 1780,
+   "level": 6,
+   "rank": "APPRENTICE",
+   "bestStreak": 1
+  },
+  "/players/Guest-GWGTAD/achievements": [],
+  "/players/Guest-GWGTAD": {
+   "username": "Guest-GWGTAD",
+   "displayName": "Guest-GWGTAD",
+   "avatarKey": "crown",
+   "bio": null,
+   "memberSince": "2026-12-28T10:56:19.308269Z",
+   "rating": 1000,
+   "wins": 0,
+   "losses": 0,
+   "draws": 0,
+   "xp": 0,
+   "level": 1,
+   "rank": "ROOKIE_CODER",
+   "bestStreak": 0
+  },
+  "/questions/mirror-tag": {
+   "slug": "mirror-tag",
+   "title": "Mirror tag",
+   "difficulty": "EASY",
+   "topic": "STRINGS",
+   "statement": "Some players choose a tag that reads the same from left to right and from right to left. Find out whether `tag` is such a mirror tag.\n\n- Only letters and digits count. Skip all other characters.\n- Capital and small letters are the same, so `A` equals `a`.\n- A tag without any letters or digits counts as a mirror tag.\n\nLimits: 0 to 10,000 characters. All letters are English.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    boolean isMirror(String tag) {\n        // Write your solution here\n        return false;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "tag",
+       "value": "\"Level 1 level\""
+      }
+     ],
+     "expected": "true"
+    },
+    {
+     "arguments": [
+      {
+       "name": "tag",
+       "value": "\"Pro_Gamer\""
+      }
+     ],
+     "expected": "false"
+    },
+    {
+     "arguments": [
+      {
+       "name": "tag",
+       "value": "\"x1x\""
+      }
+     ],
+     "expected": "true"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/power-pair": {
+   "slug": "power-pair",
+   "title": "Power pair",
+   "difficulty": "EASY",
+   "topic": "HASH_MAPS",
+   "statement": "A duo challenge needs a team of two players whose powers add up to exactly `target`. The player at position `i` has the power `powers[i]`. Positions start at 0, and a power can be negative.\n\nReturn the positions of the two players, the smaller position first.\n\n- You need two different players. Nobody can join twice.\n- There is always exactly one such pair.\n\nLimits: 2 to 10,000 players, powers from -1,000,000 to 1,000,000.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int[] findPair(int[] powers, int target) {\n        // Write your solution here\n        return new int[0];\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "powers",
+       "value": "[2,7,11,4]"
+      },
+      {
+       "name": "target",
+       "value": "9"
+      }
+     ],
+     "expected": "[0,1]"
+    },
+    {
+     "arguments": [
+      {
+       "name": "powers",
+       "value": "[5,1,8,3]"
+      },
+      {
+       "name": "target",
+       "value": "11"
+      }
+     ],
+     "expected": "[2,3]"
+    },
+    {
+     "arguments": [
+      {
+       "name": "powers",
+       "value": "[4,4]"
+      },
+      {
+       "name": "target",
+       "value": "8"
+      }
+     ],
+     "expected": "[0,1]"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/questions/winning-streak": {
+   "slug": "winning-streak",
+   "title": "Winning streak",
+   "difficulty": "EASY",
+   "topic": "ARRAYS",
+   "statement": "Your rating changes after every battle. `ratings` holds your rating after each battle, the oldest first.\n\nFind the longest row of battles in which your rating rose every time. Return how many ratings this row contains.\n\n- Two equal ratings in a row end the streak.\n- A single rating counts as a streak of 1.\n\nLimits: 1 to 10,000 ratings, each from 0 to 5,000.",
+   "starterCode": "import java.util.*;\n\nclass Solution {\n\n    int longestStreak(int[] ratings) {\n        // Write your solution here\n        return 0;\n    }\n}\n",
+   "timeLimitMs": 2000,
+   "examples": [
+    {
+     "arguments": [
+      {
+       "name": "ratings",
+       "value": "[1000,1010,1025,1020,1030]"
+      }
+     ],
+     "expected": "3"
+    },
+    {
+     "arguments": [
+      {
+       "name": "ratings",
+       "value": "[1500,1490,1480]"
+      }
+     ],
+     "expected": "1"
+    },
+    {
+     "arguments": [
+      {
+       "name": "ratings",
+       "value": "[1200,1200,1210]"
+      }
+     ],
+     "expected": "2"
+    }
+   ],
+   "hiddenTests": 7
+  },
+  "/players/Chen/achievements": [
+   {
+    "code": "SOLVED_10",
+    "title": "Problem solver",
+    "description": "Solve 10 different questions",
+    "goal": 10,
+    "progress": 10,
+    "xp": 150,
+    "unlockedAt": "2026-12-28T10:53:55.900395Z"
+   },
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:53:20.131557Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:53:20.079038Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:20.024314Z"
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 5,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:23.580450Z"
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 5,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:51:23.555475Z"
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:06.371065Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:07.285041Z"
+   }
+  ],
+  "/players/Diego": {
+   "username": "Diego",
+   "displayName": "Diego",
+   "avatarKey": "flame",
+   "bio": "Always up for a rematch.",
+   "memberSince": "2026-12-28T10:49:54.073074Z",
+   "rating": 1013,
+   "wins": 3,
+   "losses": 2,
+   "draws": 0,
+   "xp": 1314,
+   "level": 5,
+   "rank": "APPRENTICE",
+   "bestStreak": 1
+  },
+  "/players/Chen": {
+   "username": "Chen",
+   "displayName": "Chen W.",
+   "avatarKey": "shield",
+   "bio": "I read the question twice.",
+   "memberSince": "2026-12-28T10:49:53.947192Z",
+   "rating": 1044,
+   "wins": 4,
+   "losses": 1,
+   "draws": 0,
+   "xp": 1717,
+   "level": 6,
+   "rank": "APPRENTICE",
+   "bestStreak": 1
+  },
+  "/players/Farid/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:53:50.331063Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:53:50.296305Z"
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 5,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:53:50.260814Z"
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 5,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:53:50.250365Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:20.367329Z"
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:17.983192Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:27.726982Z"
+   }
+  ],
+  "/players/Farid": {
+   "username": "Farid",
+   "displayName": "Farid",
+   "avatarKey": "crown",
+   "bio": null,
+   "memberSince": "2026-12-28T10:49:54.068510Z",
+   "rating": 985,
+   "wins": 2,
+   "losses": 3,
+   "draws": 0,
+   "xp": 1120,
+   "level": 5,
+   "rank": "APPRENTICE",
+   "bestStreak": 1
+  },
+  "/players/Grace/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:55:07.289032Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:55:07.262116Z"
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:55:07.224122Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:13.681537Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:14.780647Z"
+   }
+  ],
+  "/players/Emma": {
+   "username": "Emma",
+   "displayName": "Emma K.",
+   "avatarKey": "star",
+   "bio": "Second-year student.",
+   "memberSince": "2026-12-28T10:49:54.147371Z",
+   "rating": 1043,
+   "wins": 4,
+   "losses": 1,
+   "draws": 0,
+   "xp": 1385,
+   "level": 5,
+   "rank": "APPRENTICE",
+   "bestStreak": 1
+  },
+  "/players/Diego/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:53:13.604113Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:53:13.582649Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:13.566437Z"
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 5,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:31.376257Z"
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 5,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:51:31.360026Z"
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:18.881742Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:28.167296Z"
+   }
+  ],
+  "/players/Emma/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:53:20.256089Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:53:20.206179Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:20.180118Z"
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 5,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:24.828219Z"
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 5,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:51:24.790573Z"
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:51:11.823997Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:07.954166Z"
+   }
+  ],
+  "/players/Hiro/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:54:24.161607Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:54:24.150719Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:20.285797Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:21.675646Z"
+   }
+  ],
+  "/players/Grace": {
+   "username": "Grace",
+   "displayName": "Grace O.",
+   "avatarKey": "bolt",
+   "bio": "Tests first, coffee second.",
+   "memberSince": "2026-12-28T10:49:54.149390Z",
+   "rating": 956,
+   "wins": 1,
+   "losses": 4,
+   "draws": 0,
+   "xp": 814,
+   "level": 4,
+   "rank": "ROOKIE_CODER",
+   "bestStreak": 1
+  },
+  "/players/Hiro": {
+   "username": "Hiro",
+   "displayName": "Hiro",
+   "avatarKey": "shield",
+   "bio": null,
+   "memberSince": "2026-12-28T10:49:54.166190Z",
+   "rating": 957,
+   "wins": 1,
+   "losses": 4,
+   "draws": 0,
+   "xp": 579,
+   "level": 3,
+   "rank": "ROOKIE_CODER",
+   "bestStreak": 1
+  },
+  "/players/Ivy/achievements": [
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": "2026-12-28T10:56:04.562084Z"
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": "2026-12-28T10:56:04.520264Z"
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:53:13.759619Z"
+   },
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:50:21.953983Z"
+   }
+  ],
+  "/players/Ivy": {
+   "username": "Ivy",
+   "displayName": "Ivy L.",
+   "avatarKey": "flame",
+   "bio": "New here!",
+   "memberSince": "2026-12-28T10:49:54.068510Z",
+   "rating": 958,
+   "wins": 1,
+   "losses": 4,
+   "draws": 0,
+   "xp": 557,
+   "level": 3,
+   "rank": "ROOKIE_CODER",
+   "bestStreak": 1
+  }
+ },
+ "pagesAfter": {
+  "/leaderboards?board=XP": {
+   "board": "XP",
+   "season": null,
+   "players": [
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1780
+    },
+    {
+     "place": 2,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1717
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1385
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1314
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1120
+    },
+    {
+     "place": 6,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 814
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 579
+    },
+    {
+     "place": 8,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 557
+    },
+    {
+     "place": 9,
+     "username": "Guest-GWGTAD",
+     "displayName": "Guest-GWGTAD",
+     "avatarKey": "crown",
+     "level": 1,
+     "rank": "ROOKIE_CODER",
+     "points": 75
+    }
+   ],
+   "you": {
+    "place": 9,
+    "username": "Guest-GWGTAD",
+    "displayName": "Guest-GWGTAD",
+    "avatarKey": "crown",
+    "level": 1,
+    "rank": "ROOKIE_CODER",
+    "points": 75
+   }
+  },
+  "/leaderboards?board=MONTH": {
+   "board": "MONTH",
+   "season": {
+    "month": "2026-12",
+    "endsAt": "2027-01-01T00:00:00Z",
+    "isOver": false,
+    "previous": null,
+    "next": null
+   },
+   "players": [
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1780
+    },
+    {
+     "place": 2,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1717
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1385
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1314
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1120
+    },
+    {
+     "place": 6,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 814
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 579
+    },
+    {
+     "place": 8,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 557
+    },
+    {
+     "place": 9,
+     "username": "Guest-GWGTAD",
+     "displayName": "Guest-GWGTAD",
+     "avatarKey": "crown",
+     "level": 1,
+     "rank": "ROOKIE_CODER",
+     "points": 75
+    }
+   ],
+   "you": {
+    "place": 9,
+    "username": "Guest-GWGTAD",
+    "displayName": "Guest-GWGTAD",
+    "avatarKey": "crown",
+    "level": 1,
+    "rank": "ROOKIE_CODER",
+    "points": 75
+   }
+  },
+  "/users/me/progress": {
+   "progress": {
+    "xp": 75,
+    "level": 1,
+    "levelStartsAt": 0,
+    "nextLevelAt": 100,
+    "rank": "ROOKIE_CODER",
+    "nextRank": "APPRENTICE",
+    "nextRankAt": 1000
+   },
+   "coins": 7,
+   "streak": {
+    "days": 1,
+    "best": 1,
+    "countedToday": true,
+    "dayEndsAt": "2026-12-29T00:00:00Z"
+   }
+  },
+  "/notifications": {
+   "unread": 1,
+   "items": [
+    {
+     "id": 59,
+     "type": "REWARD",
+     "payload": {
+      "reward": {
+       "xp": 75,
+       "lines": [
+        {
+         "xp": 40,
+         "name": "Energy refills",
+         "source": "PRACTICE"
+        },
+        {
+         "xp": 10,
+         "name": null,
+         "source": "DAILY"
+        },
+        {
+         "xp": 25,
+         "name": "First light",
+         "source": "ACHIEVEMENT"
+        }
+       ],
+       "newRank": null,
+       "newLevel": null
+      },
+      "battleId": "3196fbb7-8790-417d-8a8b-e14f66953e63"
+     },
+     "createdAt": "2026-12-28T10:58:12.170952Z",
+     "read": false
+    }
+   ],
+   "serverTime": "2026-12-28T10:58:12.565256Z"
+  },
+  "/users/me/avatars": {
+   "coins": 7,
+   "avatars": [
+    {
+     "key": "bolt",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "crown",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "shield",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "flame",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "star",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "gem",
+     "price": 0,
+     "owned": true
+    },
+    {
+     "key": "ghost",
+     "price": 25,
+     "owned": false
+    },
+    {
+     "key": "rocket",
+     "price": 50,
+     "owned": false
+    },
+    {
+     "key": "planet",
+     "price": 75,
+     "owned": false
+    },
+    {
+     "key": "robot",
+     "price": 100,
+     "owned": false
+    },
+    {
+     "key": "castle",
+     "price": 150,
+     "owned": false
+    },
+    {
+     "key": "dragon",
+     "price": 250,
+     "owned": false
+    }
+   ]
+  },
+  "/matchmaking/queue": {
+   "state": "NOT_WAITING",
+   "difficulty": null,
+   "since": null,
+   "ratingFrom": null,
+   "ratingTo": null,
+   "serverTime": "2026-12-28T10:58:12.625174Z",
+   "battleId": null
+  },
+  "/achievements": [
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:58:12.150587Z"
+   },
+   {
+    "code": "SOLVED_5",
+    "title": "Warmed up",
+    "description": "Solve 5 different questions",
+    "goal": 5,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": null
+   },
+   {
+    "code": "SOLVED_10",
+    "title": "Problem solver",
+    "description": "Solve 10 different questions",
+    "goal": 10,
+    "progress": 1,
+    "xp": 150,
+    "unlockedAt": null
+   },
+   {
+    "code": "ALL_ROUNDER",
+    "title": "All-rounder",
+    "description": "Solve questions from 5 different topics",
+    "goal": 5,
+    "progress": 1,
+    "xp": 100,
+    "unlockedAt": null
+   },
+   {
+    "code": "FIRST_HARD",
+    "title": "No fear",
+    "description": "Solve a hard question",
+    "goal": 1,
+    "progress": 0,
+    "xp": 100,
+    "unlockedAt": null
+   },
+   {
+    "code": "PERSISTENT",
+    "title": "Never give up",
+    "description": "Solve a question after 5 or more wrong submissions for it",
+    "goal": 1,
+    "progress": 0,
+    "xp": 75,
+    "unlockedAt": null
+   },
+   {
+    "code": "STREAK_3",
+    "title": "Good habit",
+    "description": "Solve a question on 3 days in a row",
+    "goal": 3,
+    "progress": 1,
+    "xp": 50,
+    "unlockedAt": null
+   },
+   {
+    "code": "STREAK_7",
+    "title": "One full week",
+    "description": "Solve a question on 7 days in a row",
+    "goal": 7,
+    "progress": 1,
+    "xp": 150,
+    "unlockedAt": null
+   },
+   {
+    "code": "STREAK_30",
+    "title": "Unstoppable",
+    "description": "Solve a question on 30 days in a row",
+    "goal": 30,
+    "progress": 1,
+    "xp": 500,
+    "unlockedAt": null
+   },
+   {
+    "code": "FIRST_BATTLE",
+    "title": "Into the arena",
+    "description": "Finish a battle against another player",
+    "goal": 1,
+    "progress": 0,
+    "xp": 25,
+    "unlockedAt": null
+   },
+   {
+    "code": "FIRST_WIN",
+    "title": "First victory",
+    "description": "Win a battle against another player",
+    "goal": 1,
+    "progress": 0,
+    "xp": 50,
+    "unlockedAt": null
+   },
+   {
+    "code": "WINS_10",
+    "title": "Contender",
+    "description": "Win 10 battles",
+    "goal": 10,
+    "progress": 0,
+    "xp": 200,
+    "unlockedAt": null
+   },
+   {
+    "code": "WINS_50",
+    "title": "Champion",
+    "description": "Win 50 battles",
+    "goal": 50,
+    "progress": 0,
+    "xp": 500,
+    "unlockedAt": null
+   },
+   {
+    "code": "CLEAN_WIN",
+    "title": "Flawless",
+    "description": "Beat another player by solving the question at the first try",
+    "goal": 1,
+    "progress": 0,
+    "xp": 100,
+    "unlockedAt": null
+   },
+   {
+    "code": "GIANT_SLAYER",
+    "title": "Giant slayer",
+    "description": "Beat somebody whose rating is at least 100 points higher",
+    "goal": 1,
+    "progress": 0,
+    "xp": 150,
+    "unlockedAt": null
+   },
+   {
+    "code": "RATING_1200",
+    "title": "Rising star",
+    "description": "Reach a rating of 1200",
+    "goal": 1200,
+    "progress": 1000,
+    "xp": 200,
+    "unlockedAt": null
+   }
+  ],
+  "/leaderboards?board=MONTH&month=2026-12": {
+   "board": "MONTH",
+   "season": {
+    "month": "2026-12",
+    "endsAt": "2027-01-01T00:00:00Z",
+    "isOver": false,
+    "previous": null,
+    "next": null
+   },
+   "players": [
+    {
+     "place": 1,
+     "username": "Asha",
+     "displayName": "Asha R.",
+     "avatarKey": "bolt",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1780
+    },
+    {
+     "place": 2,
+     "username": "Chen",
+     "displayName": "Chen W.",
+     "avatarKey": "shield",
+     "level": 6,
+     "rank": "APPRENTICE",
+     "points": 1717
+    },
+    {
+     "place": 3,
+     "username": "Emma",
+     "displayName": "Emma K.",
+     "avatarKey": "star",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1385
+    },
+    {
+     "place": 4,
+     "username": "Diego",
+     "displayName": "Diego",
+     "avatarKey": "flame",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1314
+    },
+    {
+     "place": 5,
+     "username": "Farid",
+     "displayName": "Farid",
+     "avatarKey": "crown",
+     "level": 5,
+     "rank": "APPRENTICE",
+     "points": 1120
+    },
+    {
+     "place": 6,
+     "username": "Grace",
+     "displayName": "Grace O.",
+     "avatarKey": "bolt",
+     "level": 4,
+     "rank": "ROOKIE_CODER",
+     "points": 814
+    },
+    {
+     "place": 7,
+     "username": "Hiro",
+     "displayName": "Hiro",
+     "avatarKey": "shield",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 579
+    },
+    {
+     "place": 8,
+     "username": "Ivy",
+     "displayName": "Ivy L.",
+     "avatarKey": "flame",
+     "level": 3,
+     "rank": "ROOKIE_CODER",
+     "points": 557
+    },
+    {
+     "place": 9,
+     "username": "Guest-GWGTAD",
+     "displayName": "Guest-GWGTAD",
+     "avatarKey": "crown",
+     "level": 1,
+     "rank": "ROOKIE_CODER",
+     "points": 75
+    }
+   ],
+   "you": {
+    "place": 9,
+    "username": "Guest-GWGTAD",
+    "displayName": "Guest-GWGTAD",
+    "avatarKey": "crown",
+    "level": 1,
+    "rank": "ROOKIE_CODER",
+    "points": 75
+   }
+  },
+  "/battles": [
+   {
+    "id": "3196fbb7-8790-417d-8a8b-e14f66953e63",
+    "matchType": "COMPUTER",
+    "difficulty": "EASY",
+    "questionTitle": "Energy refills",
+    "completedAt": "2026-12-28T10:58:11.875280Z",
+    "outcome": "WIN",
+    "points": 969,
+    "opponentPoints": 380,
+    "ratingChange": null,
+    "opponentUsername": "Royale-Bot",
+    "opponentName": "Royale Bot",
+    "opponentAvatarKey": "robot"
+   }
+  ],
+  "/players/Guest-GWGTAD/achievements": [
+   {
+    "code": "FIRST_SOLVE",
+    "title": "First light",
+    "description": "Solve your first question",
+    "goal": 1,
+    "progress": 1,
+    "xp": 25,
+    "unlockedAt": "2026-12-28T10:58:12.150587Z"
+   }
+  ],
+  "/players/Guest-GWGTAD": {
+   "username": "Guest-GWGTAD",
+   "displayName": "Guest-GWGTAD",
+   "avatarKey": "crown",
+   "bio": null,
+   "memberSince": "2026-12-28T10:56:19.308269Z",
+   "rating": 1000,
+   "wins": 0,
+   "losses": 0,
+   "draws": 0,
+   "xp": 75,
+   "level": 1,
+   "rank": "ROOKIE_CODER",
+   "bestStreak": 1
+  }
+ }
+}
