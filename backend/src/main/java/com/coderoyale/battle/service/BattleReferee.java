@@ -8,6 +8,7 @@ import com.coderoyale.battle.domain.Battle;
 import com.coderoyale.battle.domain.BattleParticipant;
 import com.coderoyale.battle.domain.BattleResult;
 import com.coderoyale.battle.domain.EndReason;
+import com.coderoyale.battle.domain.MatchType;
 import com.coderoyale.battle.domain.ParticipantState;
 import com.coderoyale.battle.repository.BattleResultRepository;
 import com.coderoyale.gamification.service.BattleReport;
@@ -84,7 +85,22 @@ class BattleReferee {
 		one.setScore(ofOne.score());
 		other.setScore(ofOther.score());
 		Outcome outcome = compare(one, ofOne, other, ofOther);
+		if (battle.getMatchType() == MatchType.COMPUTER) {
+			this.rewards.playedAgainstComputer(one.getUserId(), battle.getId(), battle.getQuestionId(), ofOne);
+		}
+		else {
+			rewardBoth(battle, one, ofOne, other, ofOther, outcome, now);
+		}
 		EndReason reason = findReason(battle, players);
+		this.results.save(switch (outcome) {
+			case WIN -> BattleResult.wonBy(one.getUserId(), battle, reason, now);
+			case DRAW -> BattleResult.draw(battle, reason, now);
+			case LOSS -> BattleResult.wonBy(other.getUserId(), battle, reason, now);
+		});
+	}
+
+	private void rewardBoth(Battle battle, BattleParticipant one, Standing ofOne, BattleParticipant other,
+			Standing ofOther, Outcome outcome, Instant now) {
 		this.statistics.keepForRewards(List.of(one.getUserId(), other.getUserId()));
 		Instant since = now.minus(RATED_WITHIN);
 		boolean counts = this.results.countRated(one.getUserId(), other.getUserId(), since) < RATED_BATTLES;
@@ -99,11 +115,17 @@ class BattleReferee {
 				battle.getDifficulty(), outcome, ofOne, counts, otherIsAhead));
 		this.rewards.battleDecided(other.getUserId(), new BattleReport(battle.getId(), battle.getQuestionId(),
 				battle.getDifficulty(), outcome.reverse(), ofOther, counts, -otherIsAhead));
-		this.results.save(switch (outcome) {
-			case WIN -> BattleResult.wonBy(one.getUserId(), battle, reason, now);
-			case DRAW -> BattleResult.draw(battle, reason, now);
-			case LOSS -> BattleResult.wonBy(other.getUserId(), battle, reason, now);
-		});
+	}
+
+	/** The points that a player had at each of these moments. */
+	@Transactional(propagation = Propagation.MANDATORY)
+	List<Integer> findPointsAt(Battle battle, BattleParticipant player, List<Instant> moments) {
+		ScoreRules rules = rules(battle);
+		List<JudgedCode> codes = this.code.findJudged(battle.getQuestionId(), player.getId());
+		return moments.stream()
+			.map((moment) -> codes.stream().filter((code) -> !code.receivedAt().isAfter(moment)).toList())
+			.map((codesUntilThen) -> rules.rate(codesUntilThen).score().total())
+			.toList();
 	}
 
 	/** Whoever surrenders loses, no matter who has more points. */
@@ -125,9 +147,13 @@ class BattleReferee {
 	}
 
 	private Side side(Battle battle, BattleParticipant player) {
-		ScoreRules rules = new ScoreRules(battle.getStartsAt(), battle.getDeadlineAt(), battle.getReferenceTimeMs());
+		ScoreRules rules = rules(battle);
 		List<JudgedCode> codes = this.code.findJudged(battle.getQuestionId(), player.getId());
 		return new Side(rules, rules.rate(codes), codes.size());
+	}
+
+	private static ScoreRules rules(Battle battle) {
+		return new ScoreRules(battle.getStartsAt(), battle.getDeadlineAt(), battle.getReferenceTimeMs());
 	}
 
 	/** What one player has done so far. */

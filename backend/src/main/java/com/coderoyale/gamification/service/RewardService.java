@@ -20,6 +20,7 @@ import com.coderoyale.notification.service.NotificationService;
 import com.coderoyale.question.service.QuestionLabel;
 import com.coderoyale.question.service.QuestionService;
 import com.coderoyale.scoring.domain.Outcome;
+import com.coderoyale.scoring.domain.Standing;
 import com.coderoyale.submission.service.PracticeSolvedEvent;
 import com.coderoyale.submission.service.SubmissionHistory;
 import com.coderoyale.user.service.StatisticsService;
@@ -79,12 +80,10 @@ public class RewardService {
 		Long userId = event.userId();
 		this.statistics.keepForRewards(List.of(userId));
 		Gifts gifts = new Gifts(userId, event.submissionId().toString());
-		QuestionLabel question = this.questions.getLabels(List.of(event.questionId())).getFirst();
-		gifts.give(XpSource.PRACTICE, question.id().toString(), question.title(),
-				BattleXp.multiply(PRACTICE, question.difficulty()));
+		gifts.giveForQuestion(event.questionId());
 		gifts.giveForDay(event.receivedAt());
 		gifts.giveAchievements(
-				this.achievements.collectFacts(userId, hadManyMistakes(userId, question.id()), false, false));
+				this.achievements.collectFacts(userId, hadManyMistakes(userId, event.questionId()), false, false));
 		Reward reward = gifts.toReward();
 		if (!reward.lines().isEmpty()) {
 			this.notifications.send(userId, NotificationType.REWARD, gifts.eventId, new RewardNews(null, reward));
@@ -115,6 +114,27 @@ public class RewardService {
 		if (reward.isSpecial()) {
 			this.notifications.send(userId, NotificationType.REWARD, gifts.eventId,
 					new RewardNews(battle.battleId(), reward));
+		}
+	}
+
+	/**
+	 * A battle against the computer is practice with an opponent. So every question brings its XP
+	 * only once, no matter where it was solved first, and playing all day long is no way to the top.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void playedAgainstComputer(Long userId, UUID battleId, Long questionId, Standing standing) {
+		if (!standing.hasSolved()) {
+			return;
+		}
+		this.statistics.keepForRewards(List.of(userId));
+		Gifts gifts = new Gifts(userId, battleId.toString());
+		gifts.giveForQuestion(questionId);
+		gifts.giveForDay(standing.solvedAt());
+		gifts.giveAchievements(
+				this.achievements.collectFacts(userId, hadManyMistakes(userId, questionId), false, false));
+		Reward reward = gifts.toReward();
+		if (reward.isSpecial()) {
+			this.notifications.send(userId, NotificationType.REWARD, gifts.eventId, new RewardNews(battleId, reward));
 		}
 	}
 
@@ -160,6 +180,12 @@ public class RewardService {
 			if (RewardService.this.xp.give(this.userId, source, sourceId, amount, this.eventId)) {
 				this.lines.add(new Line(source, name, amount));
 			}
+		}
+
+		private void giveForQuestion(Long questionId) {
+			QuestionLabel question = RewardService.this.questions.getLabels(List.of(questionId)).getFirst();
+			give(XpSource.PRACTICE, question.id().toString(), question.title(),
+					BattleXp.multiply(PRACTICE, question.difficulty()));
 		}
 
 		private void giveForDay(Instant solvedAt) {

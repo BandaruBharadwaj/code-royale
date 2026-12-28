@@ -31,6 +31,7 @@ public class BattleTimer {
 	public void check() {
 		this.battles.findExpired().forEach((battle) -> tryTo(this.battles::closeIfExpired, battle));
 		this.room.findDue().forEach((battle) -> tryTo(this.room::update, battle));
+		this.room.findComputersTurn().forEach((battle) -> tryTo(this.room::playForComputer, battle));
 	}
 
 	private static void tryTo(Consumer<UUID> change, UUID battle) {

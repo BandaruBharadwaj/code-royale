@@ -18,6 +18,7 @@ import com.coderoyale.common.web.ApiException;
 import com.coderoyale.notification.domain.NotificationType;
 import com.coderoyale.notification.service.NotificationService;
 import com.coderoyale.question.domain.Difficulty;
+import com.coderoyale.question.service.QuestionLabel;
 import com.coderoyale.question.service.QuestionService;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -52,6 +53,8 @@ public class BattleService {
 
 	private final QuestionChooser chooser;
 
+	private final ComputerPlayer computer;
+
 	private final BattleViews views;
 
 	private final NotificationService notifications;
@@ -61,12 +64,13 @@ public class BattleService {
 	private final Clock clock;
 
 	BattleService(BattleRepository battles, BattleParticipantRepository participants, QuestionService questions,
-			QuestionChooser chooser, BattleViews views, NotificationService notifications,
-			ApplicationEventPublisher events, Clock clock) {
+			QuestionChooser chooser, ComputerPlayer computer, BattleViews views,
+			NotificationService notifications, ApplicationEventPublisher events, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
 		this.questions = questions;
 		this.chooser = chooser;
+		this.computer = computer;
 		this.views = views;
 		this.notifications = notifications;
 		this.events = events;
@@ -88,7 +92,8 @@ public class BattleService {
 
 	/**
 	 * Lets the players of a battle that is over meet again. The first one opens a lobby and the
-	 * second one joins it. The lock on the old battle makes sure that they do not open two.
+	 * second one joins it. The lock on the old battle makes sure that they do not open two. The
+	 * computer needs no lobby.
 	 */
 	@Transactional
 	public BattleView rematch(Long userId, UUID id) {
@@ -97,6 +102,9 @@ public class BattleService {
 		BattleViews.find(players, userId);
 		if (before.getStatus() != BattleStatus.COMPLETED && before.getStatus() != BattleStatus.VOID) {
 			throw new ApiException(HttpStatus.CONFLICT, "This battle is not over yet.");
+		}
+		if (before.getMatchType() == MatchType.COMPUTER) {
+			return startAgainstComputer(userId, players.getLast().getUserId(), before.getDifficulty());
 		}
 		Instant now = this.clock.instant();
 		Optional<Battle> open = this.battles.findRematch(id).filter((battle) -> !battle.isExpiredAt(now));
@@ -170,6 +178,28 @@ public class BattleService {
 		join(battle, Math.max(player, opponent));
 	}
 
+	/** The countdown starts at once. In these battles, the player always comes first. */
+	@Transactional
+	public BattleView startAgainstComputer(Long userId, Long computerId, Difficulty difficulty) {
+		List<Long> choice = this.questions.getLabels(requireQuestion(difficulty))
+			.stream()
+			.filter((question) -> this.computer.knows(question.slug()))
+			.map(QuestionLabel::id)
+			.toList();
+		if (choice.isEmpty()) {
+			throw new ApiException(HttpStatus.CONFLICT, "The computer knows no question of this difficulty.");
+		}
+		Instant now = this.clock.instant();
+		Battle battle = this.battles.save(Battle.againstComputer(difficulty, now, now.plus(READY_CHECK)));
+		BattleParticipant player = join(battle, userId);
+		player.pressReady();
+		List<BattleParticipant> players = List.of(player,
+				this.participants.saveAndFlush(BattleParticipant.computer(battle, computerId)));
+		// The computer has met every question many times, so only the player matters
+		startCountdown(battle, choice, List.of(userId));
+		return this.views.of(battle, players, userId);
+	}
+
 	/**
 	 * Asking first whether a player is free would not be enough: somebody could join two lobbies at
 	 * the same moment. The database decides, and this only explains its answer.
@@ -214,15 +244,15 @@ public class BattleService {
 		me.pressReady();
 		battle.touch();
 		if (players.stream().allMatch((player) -> player.getState() == ParticipantState.READY)) {
-			startCountdown(battle, players);
+			startCountdown(battle, requireQuestion(battle.getDifficulty()),
+					players.stream().map(BattleParticipant::getUserId).toList());
 		}
 		changed(battle);
 		return this.views.of(battle, players, userId);
 	}
 
-	private void startCountdown(Battle battle, List<BattleParticipant> players) {
-		List<Long> choice = requireQuestion(battle.getDifficulty());
-		Long question = this.chooser.choose(choice, players.stream().map(BattleParticipant::getUserId).toList());
+	private void startCountdown(Battle battle, List<Long> choice, List<Long> userIds) {
+		Long question = this.chooser.choose(choice, userIds);
 		Duration battleTime = this.questions.keepForBattle(question);
 		Instant start = this.clock.instant().plus(COUNTDOWN);
 		battle.startCountdown(question, start, start.plus(battleTime));

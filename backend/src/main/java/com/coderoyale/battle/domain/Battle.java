@@ -96,6 +96,11 @@ public class Battle {
 		return new Battle(MatchType.RANDOM, BattleStatus.READY_CHECK, difficulty, null, createdAt, expiresAt);
 	}
 
+	/** The computer is always ready, so the player only has to be asked once. */
+	public static Battle againstComputer(Difficulty difficulty, Instant createdAt, Instant expiresAt) {
+		return new Battle(MatchType.COMPUTER, BattleStatus.READY_CHECK, difficulty, null, createdAt, expiresAt);
+	}
+
 	/** The friend has arrived. */
 	public void startReadyCheck(Instant expiresAt) {
 		changeStatus(BattleStatus.LOBBY, BattleStatus.READY_CHECK);
@@ -117,8 +122,10 @@ public class Battle {
 		touch();
 	}
 
-	/** From now on, the players know the question. */
-	/** @param referenceTimeMs how long our own solution needs. Empty if nobody has measured it */
+	/**
+	 * From now on, the players know the question.
+	 * @param referenceTimeMs how long our own solution needs. Empty if nobody has measured it
+	 */
 	public void start(Integer referenceTimeMs) {
 		changeStatus(BattleStatus.COUNTDOWN, BattleStatus.IN_PROGRESS);
 		this.referenceTimeMs = referenceTimeMs;

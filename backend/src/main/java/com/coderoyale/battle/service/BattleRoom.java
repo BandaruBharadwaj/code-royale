@@ -4,7 +4,10 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.coderoyale.battle.domain.Battle;
 import com.coderoyale.battle.domain.BattleParticipant;
@@ -14,6 +17,7 @@ import com.coderoyale.battle.repository.BattleParticipantRepository;
 import com.coderoyale.battle.repository.BattleRepository;
 import com.coderoyale.common.web.ApiException;
 import com.coderoyale.question.service.QuestionJudgingService;
+import com.coderoyale.submission.service.Attempt;
 import com.coderoyale.submission.service.BattleCodeJudgedEvent;
 import com.coderoyale.submission.service.BattleCodeService;
 import com.coderoyale.submission.service.RunView;
@@ -47,6 +51,8 @@ public class BattleRoom {
 
 	private final BattleReferee referee;
 
+	private final ComputerPlayer computer;
+
 	private final BattleViews views;
 
 	private final TransactionTemplate transaction;
@@ -56,13 +62,14 @@ public class BattleRoom {
 	private final Clock clock;
 
 	BattleRoom(BattleRepository battles, BattleParticipantRepository participants, BattleCodeService code,
-			QuestionJudgingService questions, BattleReferee referee, BattleViews views,
+			QuestionJudgingService questions, BattleReferee referee, ComputerPlayer computer, BattleViews views,
 			TransactionTemplate transaction, ApplicationEventPublisher events, Clock clock) {
 		this.battles = battles;
 		this.participants = participants;
 		this.code = code;
 		this.questions = questions;
 		this.referee = referee;
+		this.computer = computer;
 		this.views = views;
 		this.transaction = transaction;
 		this.events = events;
@@ -91,12 +98,52 @@ public class BattleRoom {
 		Room room = enter(userId, id);
 		if (!this.code.isKnownRequest(userId, idempotencyKey)) {
 			requireRunning(room.battle());
-			this.code.submit(userId, room.battle().getQuestionId(), room.find(userId).getId(), idempotencyKey,
-					sourceCode, room.now());
-			room.battle().touch();
-			changed(room.battle());
+			send(room, room.find(userId), idempotencyKey, sourceCode);
 		}
 		return this.views.of(room.battle(), room.players(), userId);
+	}
+
+	private void send(Room room, BattleParticipant player, String idempotencyKey, String sourceCode) {
+		this.code.submit(player.getUserId(), room.battle().getQuestionId(), player.getId(), idempotencyKey, sourceCode,
+				room.now());
+		room.battle().touch();
+		changed(room.battle());
+	}
+
+	/** The battles in which the computer has to do something now. */
+	@Transactional(readOnly = true)
+	List<UUID> findComputersTurn() {
+		Instant now = this.clock.instant();
+		List<BattleParticipant> seats = this.participants.findComputerAtWork();
+		Map<Long, List<Attempt>> sent = this.code.findAttempts(seats.stream().map(BattleParticipant::getId).toList())
+			.stream()
+			.collect(Collectors.groupingBy(Attempt::participantId));
+		return seats.stream()
+			.filter((seat) -> findMove(seat.getBattle(), sent.getOrDefault(seat.getId(), List.of()), now).isPresent())
+			.map((seat) -> seat.getBattle().getId())
+			.toList();
+	}
+
+	/** Sends the next program of the computer, if nothing has changed in the meantime. */
+	@Transactional
+	void playForComputer(UUID id) {
+		Room room = lock(id);
+		update(room);
+		if (room.battle().getStatus() != BattleStatus.IN_PROGRESS) {
+			return;
+		}
+		BattleParticipant seat = room.players().getLast();
+		List<Attempt> sent = this.code.findAttempts(List.of(seat.getId()));
+		findMove(room.battle(), sent, room.now()).ifPresent((move) -> {
+			String slug = this.questions.get(room.battle().getQuestionId()).slug();
+			send(room, seat, id + " " + sent.size(), this.computer.getProgram(slug, move));
+		});
+	}
+
+	private Optional<ComputerPlayer.Move> findMove(Battle battle, List<Attempt> sent, Instant now) {
+		Instant nextAt = this.code.limitsAfter(sent).nextAt();
+		return (nextAt != null && now.isBefore(nextAt)) ? Optional.empty()
+				: this.computer.findMove(battle, sent, now);
 	}
 
 	/** Surrendering twice changes nothing. */

@@ -28,15 +28,15 @@ public enum Achievement {
 
 	STREAK_30("Unstoppable", "Solve a question on 30 days in a row", 30, 500, Facts::bestStreak),
 
-	FIRST_BATTLE("Into the arena", "Finish your first battle", 1, 25, Facts::battles),
+	FIRST_BATTLE("Into the arena", "Finish a battle against another player", 1, 25, Facts::battles),
 
-	FIRST_WIN("First victory", "Win a battle", 1, 50, Facts::wins),
+	FIRST_WIN("First victory", "Win a battle against another player", 1, 50, Facts::wins),
 
 	WINS_10("Contender", "Win 10 battles", 10, 200, Facts::wins),
 
 	WINS_50("Champion", "Win 50 battles", 50, 500, Facts::wins),
 
-	CLEAN_WIN("Flawless", "Win a battle by solving the question at the first try", 100, Facts::wonWithoutMistake),
+	CLEAN_WIN("Flawless", "Beat another player by solving the question at the first try", 100, Facts::wonWithoutMistake),
 
 	GIANT_SLAYER("Giant slayer", "Beat somebody whose rating is at least 100 points higher", 150,
 			Facts::beatStrongerPlayer),

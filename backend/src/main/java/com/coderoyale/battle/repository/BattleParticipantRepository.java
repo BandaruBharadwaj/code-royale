@@ -17,6 +17,22 @@ public interface BattleParticipantRepository extends JpaRepository<BattlePartici
 	/** The player who came first is first. */
 	List<BattleParticipant> findByBattleIdOrderById(UUID battleId);
 
+	List<BattleParticipant> findByBattleIdInOrderById(Collection<UUID> battleIds);
+
+	/** The seats of the computer in all battles that are running. */
+	@Query("""
+			select player from BattleParticipant player join fetch player.battle battle
+			where battle.matchType = com.coderoyale.battle.domain.MatchType.COMPUTER
+				and battle.status = com.coderoyale.battle.domain.BattleStatus.IN_PROGRESS and not player.active""")
+	List<BattleParticipant> findComputerAtWork();
+
+	/** The last battles that a player has finished, the newest first. */
+	@Query("""
+			select player from BattleParticipant player join fetch player.battle battle
+			where player.userId = :userId and battle.status = com.coderoyale.battle.domain.BattleStatus.COMPLETED
+			order by battle.completedAt desc limit :count""")
+	List<BattleParticipant> findLastFinished(Long userId, int count);
+
 	@Query("select player.battle from BattleParticipant player where player.userId = :userId and player.active")
 	Optional<Battle> findActiveBattle(Long userId);
 

@@ -41,8 +41,11 @@ public record BattleView(UUID id, int revision, MatchType matchType, BattleStatu
 		Instant endedAt, Instant serverTime, QuestionDetails question, Player you, Player opponent, Work work,
 		Result result, boolean rematchOffered) {
 
-	/** @param attempts everything the player has sent in this battle, the oldest first */
-	public record Player(String username, String displayName, String avatarKey, int rating, ParticipantState state,
+	/**
+	 * @param rating empty for the computer
+	 * @param attempts everything the player has sent in this battle, the oldest first
+	 */
+	public record Player(String username, String displayName, String avatarKey, Integer rating, ParticipantState state,
 			List<Attempt> attempts) {
 
 		static Player of(PlayerCard card, ParticipantState state, List<Attempt> attempts) {
@@ -76,7 +79,10 @@ public record BattleView(UUID id, int revision, MatchType matchType, BattleStatu
 	public record Result(Outcome outcome, EndReason endReason, Points you, Points opponent, Reward reward) {
 	}
 
-	/** @param ratingBefore empty if the battle did not count, because you two have played too often */
+	/**
+	 * @param ratingBefore empty if the battle did not count, because you played against the computer or too often
+	 * against the same player
+	 */
 	public record Points(int total, int correctness, int time, int efficiency, Integer ratingBefore,
 			Integer ratingAfter) {
 

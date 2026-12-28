@@ -44,6 +44,14 @@ public class ChallengeService {
 		return this.battles.openLobby(userId, difficulty);
 	}
 
+	public BattleView startAgainstComputer(Long userId, Difficulty difficulty) {
+		this.limiter.count("challenge " + userId, CHALLENGES_PER_MINUTE, Duration.ofMinutes(1));
+		this.users.getActivePlayer(userId);
+		BattleView battle = this.battles.startAgainstComputer(userId, this.users.getComputerId(), difficulty);
+		this.line.leave(userId);
+		return battle;
+	}
+
 	public Challenge get(Long userId, String inviteCode) {
 		return countWrongCodes(userId, () -> this.battles.getChallenge(userId, clean(inviteCode)));
 	}

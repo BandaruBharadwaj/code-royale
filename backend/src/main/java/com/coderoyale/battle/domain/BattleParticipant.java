@@ -31,7 +31,10 @@ public class BattleParticipant {
 	@Enumerated(EnumType.STRING)
 	private ParticipantState state;
 
-	/** True until the battle is over. The database allows only one active battle per player. */
+	/**
+	 * True until the battle is over. The database allows only one active battle per player, so it is
+	 * never true for the computer.
+	 */
 	private boolean active;
 
 	private Integer finalScore;
@@ -54,6 +57,14 @@ public class BattleParticipant {
 		this.userId = userId;
 		this.state = ParticipantState.JOINED;
 		this.active = true;
+	}
+
+	/** The computer plays against many people at the same time. */
+	public static BattleParticipant computer(Battle battle, Long userId) {
+		BattleParticipant computer = new BattleParticipant(battle, userId);
+		computer.active = false;
+		computer.pressReady();
+		return computer;
 	}
 
 	public void pressReady() {
