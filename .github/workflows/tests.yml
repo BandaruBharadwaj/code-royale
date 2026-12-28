@@ -7,9 +7,10 @@ on:
 permissions:
   contents: read
 
-# A newer push makes the older run useless
+# A newer push makes the older run useless. On main, every commit is tested to the end: a cancelled run would look
+# like a failed one there
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

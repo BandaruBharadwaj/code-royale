@@ -1,6 +1,6 @@
 # Code Royale
 
-[![Tests](https://github.com/BandaruBharadwaj/code-royale/actions/workflows/tests.yml/badge.svg)](https://github.com/BandaruBharadwaj/code-royale/actions/workflows/tests.yml)
+[![Tests](https://github.com/BandaruBharadwaj/code-royale/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/BandaruBharadwaj/code-royale/actions/workflows/tests.yml)
 
 **Real-time 1v1 coding battles in Java.** Two players get the same question at the same moment and write a
 solution against the clock. The server runs their code in an isolated sandbox, both see live how many tests the
