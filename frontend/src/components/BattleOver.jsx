@@ -6,6 +6,7 @@ import { describeError } from '../api/errors.js'
 import { useProgress } from '../progress/progress.js'
 import { useSession } from '../session/session.js'
 import { bestOf, countTests, describeResult } from './battleEnd.js'
+import GuestHint from './GuestHint.jsx'
 import NewRank from './NewRank.jsx'
 import Rewards from './Rewards.jsx'
 import { draftKeyOfBattle, loadCode, saveCode } from './savedCode.js'
@@ -24,6 +25,7 @@ export default function BattleOver({ battle, problem }) {
   const total = countTests(question)
   const { refresh } = useProgress()
   const hasResult = Boolean(result)
+  const isPractice = battle.matchType === 'COMPUTER'
   useTitle(title)
 
   // The editor is gone, so the keyboard needs a new place
@@ -66,14 +68,20 @@ export default function BattleOver({ battle, problem }) {
       {result && (
         <>
           <ScoreTable you={result.you} opponent={result.opponent} name={opponent.displayName} />
-          <Rewards result={result} name={opponent.displayName} />
+          <Rewards result={result} name={opponent.displayName} isPractice={isPractice} />
           <NewRank />
+          <GuestHint />
         </>
       )}
       {status !== 'EVALUATING' && (
         <>
           <Rematch battle={battle} />
           <div className="meeting__actions">
+            {result && (
+              <Link className="button button--quiet" to={`/battle/${battle.id}/replay`}>
+                Watch the replay
+              </Link>
+            )}
             <Link className="button button--quiet" to="/battle/find">
               Next match
             </Link>
@@ -90,7 +98,10 @@ export default function BattleOver({ battle, problem }) {
   )
 }
 
-/** Whoever clicks first waits in a new lobby, and the other one joins with the same button. */
+/**
+ * Whoever clicks first waits in a new lobby, and the other one joins with the same button. The computer never
+ * needs a lobby.
+ */
 function Rematch({ battle: { id, opponent, rematchOffered } }) {
   const navigate = useNavigate()
   const [isSending, setIsSending] = useState(false)
@@ -101,8 +112,8 @@ function Rematch({ battle: { id, opponent, rematchOffered } }) {
     setIsSending(true)
     setError(null)
     try {
-      const lobby = await askForRematch(id)
-      navigate(`/battle/lobby/${lobby.inviteCode}`)
+      const next = await askForRematch(id)
+      navigate(next.inviteCode ? `/battle/lobby/${next.inviteCode}` : `/battle/${next.id}`)
     } catch (reason) {
       setError(describeError(reason).message)
       setIsSending(false)

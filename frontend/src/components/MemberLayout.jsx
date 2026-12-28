@@ -21,6 +21,8 @@ export default function MemberLayout() {
   const level = progress && `Level ${progress.progress.level}, ${formatNumber(progress.progress.xp)} XP`
 
   async function signOut() {
+    // Without a password, there is no way back into this account
+    if (user.guest && !window.confirm('Log out? You cannot come back to this guest account afterwards.')) return
     setError(null)
     try {
       await logout()

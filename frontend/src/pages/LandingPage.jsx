@@ -1,5 +1,8 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 
+import { startAgainstComputer } from '../api/battles.js'
+import { describeError } from '../api/errors.js'
 import Brand from '../components/Brand.jsx'
 import ExampleBattle from '../components/ExampleBattle.jsx'
 import ServerStatus from '../components/ServerStatus.jsx'
@@ -9,7 +12,7 @@ import './LandingPage.css'
 const STEPS = [
   {
     title: 'Find a rival',
-    text: 'Send a friend your challenge link, or get matched with someone at your level.',
+    text: 'Get matched with someone at your level, send a friend your link, or play the computer.',
   },
   {
     title: 'Start together',
@@ -21,7 +24,7 @@ const STEPS = [
   },
   {
     title: 'See why you won',
-    text: 'The result shows every point: correctness, time and efficiency.',
+    text: 'Every point is explained, and the replay shows the code of both sides, step by step.',
   },
 ]
 
@@ -50,17 +53,16 @@ export default function LandingPage() {
               Code Royale is live 1v1 Java battles for students. Beat your rival, climb the ranks,
               and get ready for real interviews on the way.
             </p>
-            <div className="hero__actions">
-              <Link className="button" to={isMember ? '/arena' : '/register'}>
-                {isMember ? 'Go to the arena' : 'Create your account'}
-              </Link>
-              <a className="hero__more" href="#how">
-                See how a battle works
-              </a>
-            </div>
-            <p className="hero__note">
-              Battles, ranks and leaderboards are open. We are still building tournaments.
-            </p>
+            {isMember ? (
+              <div className="hero__actions">
+                <Link className="button" to="/arena">
+                  Go to the arena
+                </Link>
+                <HowItWorks />
+              </div>
+            ) : (
+              <PlayNow />
+            )}
           </div>
           <ExampleBattle />
         </section>
@@ -90,15 +92,75 @@ export default function LandingPage() {
               <ScoreBar name="Asha" detail="all tests passed, sent at 08:00" score={942} correct />
               <ScoreBar name="Chen" detail="two tests failed, sent at 02:00" score={617} />
               <li className="fair__limit" aria-hidden="true">
-                <span>800 points</span>
+                800 points
               </li>
             </ul>
           </div>
         </section>
       </main>
 
-      <footer className="landing__foot wrap">Code Royale, a student project in development.</footer>
+      <footer className="landing__foot wrap">Code Royale, a student project.</footer>
     </div>
+  )
+}
+
+/** From the start page into a battle with one click, because nobody signs up just to have a look. */
+function PlayNow() {
+  const { status, playAsGuest } = useSession()
+  const navigate = useNavigate()
+  const [isSending, setIsSending] = useState(false)
+  const [error, setError] = useState(null)
+  // Until the server has answered, this could be a player who has an account
+  const isBusy = isSending || status === 'loading'
+
+  async function play() {
+    if (isBusy) return
+    setIsSending(true)
+    setError(null)
+    try {
+      await playAsGuest()
+    } catch (reason) {
+      setError(describeError(reason).message)
+      setIsSending(false)
+      return
+    }
+    try {
+      const battle = await startAgainstComputer('EASY')
+      navigate(`/battle/${battle.id}`)
+    } catch {
+      // For example because a battle is running in another tab. The arena shows the way there.
+      navigate('/arena')
+    }
+  }
+
+  return (
+    <>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="hero__actions">
+        <button className="button" type="button" aria-disabled={isBusy} onClick={play}>
+          {isSending ? 'Starting…' : 'Play now'}
+        </button>
+        <Link className="button button--quiet" to="/register">
+          Create your account
+        </Link>
+        <HowItWorks />
+      </div>
+      <p className="hero__note">
+        No account needed. Your first battle is against the computer: an easy question, ten minutes, real tests.
+      </p>
+    </>
+  )
+}
+
+function HowItWorks() {
+  return (
+    <a className="hero__more" href="#how">
+      See how a battle works
+    </a>
   )
 }
 

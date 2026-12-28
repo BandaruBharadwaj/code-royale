@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { createChallenge, startSearch } from '../api/battles.js'
+import { createChallenge, startAgainstComputer, startSearch } from '../api/battles.js'
 import { describeError } from '../api/errors.js'
 import CurrentBattle from './CurrentBattle.jsx'
 import Difficulty from './Difficulty.jsx'
@@ -9,9 +9,8 @@ import { DIFFICULTIES } from './questionLabels.js'
 import './StartBattle.css'
 
 /**
- * Choose a difficulty, then a random opponent or a friend. Or go back to a battle that is still
- * open. The page for searching passes
- * `onSearch`, all others lead there.
+ * Choose a difficulty, then a random opponent, a friend or the computer. Or go back to a battle that is still
+ * open. The page for searching passes `onSearch`, all others lead there.
  */
 export default function StartBattle({ onSearch }) {
   const navigate = useNavigate()
@@ -28,6 +27,9 @@ export default function StartBattle({ onSearch }) {
         const search = await startSearch(difficulty)
         if (onSearch) onSearch(search)
         else navigate('/battle/find')
+      } else if (kind === 'computer') {
+        const battle = await startAgainstComputer(difficulty)
+        navigate(`/battle/${battle.id}`)
       } else {
         const lobby = await createChallenge(difficulty)
         navigate(`/battle/lobby/${lobby.inviteCode}`)
@@ -73,6 +75,14 @@ export default function StartBattle({ onSearch }) {
           onClick={() => start('friend')}
         >
           {sending === 'friend' ? 'Opening…' : 'Challenge a friend'}
+        </button>
+        <button
+          className="button button--quiet"
+          type="button"
+          aria-disabled={Boolean(sending)}
+          onClick={() => start('computer')}
+        >
+          {sending === 'computer' ? 'Starting…' : 'Play the computer'}
         </button>
       </div>
     </div>

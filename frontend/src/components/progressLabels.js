@@ -19,7 +19,8 @@ export function describeSource({ source, name }) {
     case 'BATTLE':
       return 'Battle'
     case 'PRACTICE':
-      return `First solution of “${name}”`
+      // In the result of a battle everybody knows which question it is
+      return name ? `First solution of “${name}”` : 'First solution of this question'
     case 'DAILY':
       return 'Daily bonus'
     default:

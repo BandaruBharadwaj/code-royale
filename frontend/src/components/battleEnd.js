@@ -8,7 +8,7 @@ export function describeEnd({ you, opponent }) {
   return `${opponent.displayName} did not press Ready in time.`
 }
 
-const TITLES = { WIN: 'Victory', DRAW: 'Draw', LOSS: 'Defeat' }
+export const TITLES = { WIN: 'Victory', DRAW: 'Draw', LOSS: 'Defeat' }
 
 /** How a battle ended that did take place, as { title, text }. */
 export function describeResult({ status, you, opponent, result }) {

@@ -17,6 +17,15 @@
   justify-content: flex-end;
 }
 
+.hero__actions .button--quiet {
+  padding: 0.8125rem 1.5rem;
+  font-size: 1rem;
+}
+
+.hero .form-error {
+  margin-bottom: 1.25rem;
+}
+
 .hero__more {
   color: var(--text);
   font-weight: 600;
@@ -152,16 +161,13 @@
 }
 
 /* Names the line above it, centred on the same 80% */
+/* Ten letters, and their middle is at 80% */
 .fair__limit {
   margin-top: -0.75rem;
-  padding-left: 80%;
-}
-
-.fair__limit span {
-  display: inline-block;
-  transform: translateX(-50%);
+  padding-right: calc(20% - 5ch);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
+  text-align: right;
   white-space: nowrap;
 }
 

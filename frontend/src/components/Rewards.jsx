@@ -2,13 +2,14 @@ import RewardLines from './RewardLines.jsx'
 import './Rewards.css'
 
 /** What the battle has changed for you. */
-export default function Rewards({ result: { reward, you }, name }) {
+export default function Rewards({ result: { reward, you }, name, isPractice }) {
   return (
     <div>
       {you.ratingBefore === null && (
         <p className="rewards__none">
-          You and {name} have already played three battles within 24 hours. This one was only for fun: it changes neither
-          your rating nor your results.
+          {isPractice
+            ? 'Battles against the computer are practice, so they change neither your rating nor your results.'
+            : `You and ${name} have already played three battles within 24 hours. This one was only for fun: it changes neither your rating nor your results.`}
         </p>
       )}
       <dl className="rewards">

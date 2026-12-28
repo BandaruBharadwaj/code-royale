@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { createChallenge, getSearch, stopSearch } from '../api/battles.js'
+import { createChallenge, getSearch, startAgainstComputer, stopSearch } from '../api/battles.js'
 import { describeError } from '../api/errors.js'
 import { describeEnd } from '../components/battleEnd.js'
 import Difficulty from '../components/Difficulty.jsx'
@@ -15,7 +15,7 @@ import './FindMatchPage.css'
 const ASK_EVERY_MS = 1000
 
 /** After this time, the page suggests something else to do. */
-const LONG_WAIT_SECONDS = 60
+const LONG_WAIT_SECONDS = 20
 
 export default function FindMatchPage() {
   const [battleId, setBattleId] = useState(null)
@@ -118,6 +118,11 @@ function Waiting({ search, notice, update }) {
     navigate(`/battle/lobby/${lobby.inviteCode}`)
   }
 
+  async function playComputer() {
+    const battle = await startAgainstComputer(difficulty)
+    navigate(`/battle/${battle.id}`)
+  }
+
   return (
     <>
       <h1>Looking for an opponent</h1>
@@ -143,7 +148,15 @@ function Waiting({ search, notice, update }) {
       </div>
       {seconds >= LONG_WAIT_SECONDS && (
         <div className="find__long" role="status">
-          <p>Nobody else seems to be looking right now. You can keep waiting, or challenge a friend.</p>
+          <p>Nobody else seems to be looking right now. You can keep waiting, or play the computer at once.</p>
+          <button
+            className="button"
+            type="button"
+            aria-disabled={sending}
+            onClick={() => run(playComputer)}
+          >
+            Play the computer
+          </button>
           <button
             className="button button--quiet"
             type="button"

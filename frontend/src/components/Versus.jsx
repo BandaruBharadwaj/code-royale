@@ -36,7 +36,7 @@ function Card({ player, side, label, note, isReady }) {
       <Avatar avatarKey={player.avatarKey} size="large" />
       <div className="versus__who">
         <p className="versus__name">{player.displayName}</p>
-        <p className="versus__rating">Rating {player.rating}</p>
+        <p className="versus__rating">{player.rating === null ? 'Computer' : `Rating ${player.rating}`}</p>
         {note && (
           <p className="versus__state" data-ready={isReady}>
             {note}

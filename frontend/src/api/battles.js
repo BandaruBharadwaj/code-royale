@@ -69,7 +69,25 @@ export async function surrender(id) {
   return withClock(await api.post(`/battles/${id}/surrender`))
 }
 
-/** Opens a lobby for both players of a battle that is over, or joins it if the other one was faster. */
+/** Starts a battle against the computer. Its countdown is already running. */
+export async function startAgainstComputer(difficulty) {
+  return withClock(await api.post('/battles/computer', { difficulty }))
+}
+
+/** Your last battles that have a result, the newest first. */
+export async function getLastBattles(signal) {
+  return (await api.get('/battles', { signal })).data
+}
+
+/** What both players have sent in a battle that is over. */
+export async function getReplay(id, signal) {
+  return (await api.get(`/battles/${id}/replay`, { signal })).data
+}
+
+/**
+ * Opens a lobby for both players of a battle that is over, or joins it if the other one was faster.
+ * Against the computer, the next battle starts at once.
+ */
 export async function askForRematch(id) {
   return withClock(await api.post(`/battles/${id}/rematch`))
 }
