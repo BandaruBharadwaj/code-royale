@@ -34,15 +34,15 @@ other one has passed, and the winner is decided by rules that nobody can argue w
 flowchart LR
     UI["React website<br/>Monaco editor"]
     API["Spring Boot<br/>modular monolith"]
-    PG[("PostgreSQL<br/>everything that lasts")]
-    RD[("Redis<br/>line for random matches")]
     J0["Judge0 sandbox<br/>runs players' code,<br/>never knows the answers"]
+    PG[("PostgreSQL<br/>permanent data")]
+    RD[("Redis<br/>waiting line")]
 
     UI -- "REST, JWT" --> API
-    API -- "STOMP over WebSocket" --> UI
+    API -- "WebSocket" --> UI
+    API --> J0
     API --> PG
     API --> RD
-    API --> J0
 ```
 
 | Area | Technology |
