@@ -42,18 +42,25 @@ works.
 
 - **In a real browser,** the finished demo: the whole battle and all pages in windows 320, 375 and 1366 pixels wide.
   Nothing is wider than the window, there are no errors, and no request goes to another server.
-- Website: 48 new automated tests, 269 in total. One of them compares the clock of the page with the recording ten times
+- **With an editor that never arrives:** the browser held back its files, without an error. The battle still plays to
+  the end.
+- Website: 50 new automated tests, 271 in total. One of them compares the clock of the page with the recording ten times
   per second of the battle. Others check that the recording contains no tokens, email addresses or hidden tests, and that
   every page has its data.
-- **Do the tests notice mistakes?** 24 faults were built into copies of the demo, and all of them are found.
+- **Do the tests notice mistakes?** 30 faults were built into copies of the code, and all of them are found.
 
 ### Found and fixed while testing
 
+- **In the real website too:** the simple editor appeared only after an error. In 2 of about 35 visits to the published
+  demo, the full editor never arrived, but no error came either, so the page said "Loading the editor…" for ever. In a
+  real battle, a player would have had no editor at all. Now everybody gets the simple one after 10 seconds. Why these
+  downloads stopped is not known: many test browsers were open at that time.
 - **In the real website too:** the card of the opponent flies in from the right. On a phone, this made the page wider
   than the screen for half a second.
 - The code editor reported an error, because the demo used it before all its parts were loaded. The tests replace the
   editor, so only the real browser showed this.
-- One new test failed on a busy computer, because it expected the countdown of five seconds to be still there.
+- Two new tests failed on a busy computer. One expected the countdown of five seconds to be still there, and one went
+  back to the arena before the battle was visible.
 
 ### Known limits
 

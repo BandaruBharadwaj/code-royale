@@ -92,8 +92,8 @@ The reasons behind these decisions are in [Architecture](docs/01-architecture.md
 
 ## Tested like it matters
 
-- **976 backend tests** with a real PostgreSQL and Redis, and **269 website tests**.
-- **Do the tests notice mistakes?** 485 faults were built into copies of the code on purpose. The few that
+- **976 backend tests** with a real PostgreSQL and Redis, and **271 website tests**.
+- **Do the tests notice mistakes?** 491 faults were built into copies of the code on purpose. The few that
   went unnoticed led to better tests.
 - **Attacks:** scripts played the dishonest player against the running server, with forged scores, stolen ids,
   30 requests in the same moment and programs that try to escape.
