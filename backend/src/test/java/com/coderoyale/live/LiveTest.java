@@ -267,6 +267,7 @@ class LiveTest {
 
 	@Test
 	void silentConnectionsAreClosedAfterTenSeconds() {
+		this.clock.stop();
 		LiveBrowser silent = open();
 		LiveBrowser signedIn = listening(this.asha);
 

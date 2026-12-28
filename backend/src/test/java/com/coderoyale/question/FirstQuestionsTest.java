@@ -42,6 +42,8 @@ class FirstQuestionsTest {
 
 	private static final Path WRONG_SOLUTIONS = Path.of("src/test/resources/wrong-solutions");
 
+	private static final Path COMPUTER = Path.of("src/main/resources/computer");
+
 	private static final Evaluator EVALUATOR = new Evaluator(new LocalSandbox(), JsonMapper.shared());
 
 	static List<QuestionDraft> questions() throws IOException {
@@ -104,6 +106,24 @@ class FirstQuestionsTest {
 		assertThat(failed).isNotEmpty().hasSizeLessThan(wrong.question().tests().size());
 		assertThat(failed).as("found by a hidden test")
 			.anyMatch((position) -> wrong.question().tests().get(position - 1).hidden());
+	}
+
+	/** Players see these programs after a battle, so they must be what they claim to be. */
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("questions")
+	void computerFailsAtFirstAndSolvesItLater(QuestionDraft question) throws IOException {
+		String firstTry = Files.readString(COMPUTER.resolve(question.slug()).resolve("first-try.java"));
+		String solution = Files.readString(COMPUTER.resolve(question.slug()).resolve("solution.java"));
+
+		assertThat(failedTests(question, firstTry)).isNotEmpty().hasSizeLessThan(question.tests().size());
+		assertThat(failedTests(question, solution)).isEmpty();
+		assertThat(solution).isNotEqualTo(question.referenceSolution());
+	}
+
+	@Test
+	void computerHasNoProgramsForUnknownQuestions() throws IOException {
+		assertThat(list(COMPUTER)).extracting((folder) -> folder.getFileName().toString())
+			.containsExactlyInAnyOrderElementsOf(questions().stream().map(QuestionDraft::slug).toList());
 	}
 
 	/** The positions of the tests that it does not pass, starting at 1. */

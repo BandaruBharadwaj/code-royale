@@ -21,6 +21,7 @@ import com.coderoyale.question.domain.Difficulty;
 import com.coderoyale.question.domain.QuestionStatus;
 import com.coderoyale.question.domain.Topic;
 import com.coderoyale.submission.domain.SubmissionStatus;
+import com.coderoyale.user.domain.AccountKind;
 import com.coderoyale.user.domain.UserStatus;
 
 import org.flywaydb.core.Flyway;
@@ -43,10 +44,11 @@ class DatabaseRulesTest {
 	 * ids are negative, so they never meet an id that the database generates.
 	 */
 	private static final List<String> EXAMPLE_DATA = List.of("""
-			insert into users (id, email, username, password_hash, status, created_at) overriding system value values
-				(-1, 'asha@example.com', 'Asha', 'hash', 'ACTIVE', now()),
-				(-2, 'ben@example.com', 'Ben', 'hash', 'ACTIVE', now()),
-				(-3, 'chen@example.com', 'Chen', 'hash', 'ACTIVE', now())""",
+			insert into users (id, kind, email, username, password_hash, status, created_at) overriding system value values
+				(-1, 'PLAYER', 'asha@example.com', 'Asha', 'hash', 'ACTIVE', now()),
+				(-2, 'PLAYER', 'ben@example.com', 'Ben', 'hash', 'ACTIVE', now()),
+				(-3, 'PLAYER', 'chen@example.com', 'Chen', 'hash', 'ACTIVE', now()),
+				(-4, 'COMPUTER', null, 'Royale-Bot', null, 'ACTIVE', now())""",
 			"insert into user_statistics (user_id, rating) values (-1, 1000)", """
 			insert into refresh_tokens (user_id, token_hash, created_at, expires_at)
 			values (-1, 'token-1', now(), now() + interval '1 day')""", """
@@ -92,7 +94,7 @@ class DatabaseRulesTest {
 		String battle1 = "'00000000-0000-0000-0000-0000000000b1'";
 		String battle2 = "'00000000-0000-0000-0000-0000000000b2'";
 		String submission = "'00000000-0000-0000-0000-0000000000c1'";
-		String newUser = "insert into users (email, username, password_hash, status, created_at) values ";
+		String newUser = "insert into users (kind, email, username, password_hash, status, created_at) values ";
 		String newSignIn = "insert into refresh_tokens (user_id, token_hash, created_at, expires_at) values ";
 		String newTest = "insert into test_cases (question_id, position, is_hidden, input, expected_output) values ";
 		String newPlayer = "insert into battle_participants (battle_id, user_id, state, active) values ";
@@ -106,11 +108,25 @@ class DatabaseRulesTest {
 		return Stream.of(
 				// Accounts
 				arguments("same email in capitals", "users_email_unique",
-						newUser + "('ASHA@example.com', 'Dev', 'hash', 'ACTIVE', now())"),
+						newUser + "('PLAYER', 'ASHA@example.com', 'Dev', 'hash', 'ACTIVE', now())"),
 				arguments("same username in capitals", "users_username_unique",
-						newUser + "('dev@example.com', 'ASHA', 'hash', 'ACTIVE', now())"),
+						newUser + "('PLAYER', 'dev@example.com', 'ASHA', 'hash', 'ACTIVE', now())"),
 				arguments("username with a space", "users_username_format",
-						newUser + "('dev@example.com', 'De v', 'hash', 'ACTIVE', now())"),
+						newUser + "('PLAYER', 'dev@example.com', 'De v', 'hash', 'ACTIVE', now())"),
+				arguments("player who looks like a guest", "users_username_format",
+						newUser + "('PLAYER', 'dev@example.com', 'Guest-ABC234', 'hash', 'ACTIVE', now())"),
+				arguments("guest who looks like a player", "users_username_format",
+						newUser + "('GUEST', null, 'Dev', null, 'ACTIVE', now())"),
+				arguments("guest with an email", "users_only_players_sign_in",
+						newUser + "('GUEST', 'dev@example.com', 'Guest-ABC234', null, 'ACTIVE', now())"),
+				arguments("guest with a password", "users_only_players_sign_in",
+						newUser + "('GUEST', null, 'Guest-ABC234', 'hash', 'ACTIVE', now())"),
+				arguments("player without a password", "users_only_players_sign_in",
+						newUser + "('PLAYER', 'dev@example.com', 'Dev', null, 'ACTIVE', now())"),
+				arguments("player without an email", "users_only_players_sign_in",
+						newUser + "('PLAYER', null, 'Dev', 'hash', 'ACTIVE', now())"),
+				arguments("second computer", "users_one_computer",
+						newUser + "('COMPUTER', null, 'Other-Bot', null, 'ACTIVE', now())"),
 				arguments("the same role twice", "roles_name_unique", "insert into roles (name) values ('ADMIN')"),
 				arguments("the same sign-in twice", "refresh_tokens_hash_unique", newSignIn + "(-2, 'token-1', now(), "
 						+ "now() + interval '1 day')"),
@@ -259,7 +275,8 @@ class DatabaseRulesTest {
 	}
 
 	static Stream<Arguments> listsOfValues() {
-		return Stream.of(arguments("users_status_known", UserStatus.values()),
+		return Stream.of(arguments("users_kind_known", AccountKind.values()),
+				arguments("users_status_known", UserStatus.values()),
 				arguments("coding_questions_difficulty_known", Difficulty.values()),
 				arguments("coding_questions_status_known", QuestionStatus.values()),
 				arguments("coding_questions_topic_known", Topic.values()),

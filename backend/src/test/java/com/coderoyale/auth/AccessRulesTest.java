@@ -43,7 +43,7 @@ class AccessRulesTest {
 
 	/** Every other endpoint must need a sign-in. Think twice before adding one here. */
 	private static final List<String> OPEN = List.of("GET /api/v1/status", "POST /api/v1/auth/register",
-			"POST /api/v1/auth/login", "POST /api/v1/auth/refresh", "POST /api/v1/auth/logout");
+			"POST /api/v1/auth/guest", "POST /api/v1/auth/login", "POST /api/v1/auth/refresh", "POST /api/v1/auth/logout");
 
 	@Autowired
 	private MockMvcTester mvc;

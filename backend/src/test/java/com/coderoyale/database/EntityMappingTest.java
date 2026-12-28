@@ -255,7 +255,7 @@ class EntityMappingTest {
 			.setParameter("name", RoleName.PLAYER)
 			.getSingleResult();
 		return this.database
-			.persist(new User(username.toLowerCase() + "@example.com", username, "hash", player, NOW));
+			.persist(User.player(username.toLowerCase() + "@example.com", username, "hash", player, NOW));
 	}
 
 	private CodingQuestion saveQuestion() {

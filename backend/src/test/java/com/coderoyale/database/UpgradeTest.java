@@ -83,6 +83,18 @@ class UpgradeTest {
 				+ "from xp_transactions where amount = 40").query(Boolean.class).single()).isTrue();
 	}
 
+	@Test
+	void everybodyFromBeforePhase11IsAPlayer() {
+		flyway().target("11").load().migrate();
+		this.players.sql("""
+				insert into users (email, username, password_hash, status, created_at)
+				values ('asha@example.com', 'Asha', 'hash', 'ACTIVE', now())""").update();
+
+		flyway().load().migrate();
+
+		assertThat(this.players.sql("select kind from users").query(String.class).single()).isEqualTo("PLAYER");
+	}
+
 	private FluentConfiguration flyway() {
 		return Flyway.configure().dataSource(this.old).locations("classpath:db/migration");
 	}

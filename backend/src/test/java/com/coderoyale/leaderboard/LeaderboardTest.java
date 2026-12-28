@@ -211,8 +211,8 @@ class LeaderboardTest {
 	private void addPlayers(String... names) {
 		for (String name : names) {
 			this.jdbc.sql("""
-					with player as (insert into users (email, username, password_hash, status, created_at)
-							values (:name || '@example.com', :name, 'hash', 'ACTIVE', now()) returning id),
+					with player as (insert into users (kind, email, username, password_hash, status, created_at)
+							values ('PLAYER', :name || '@example.com', :name, 'hash', 'ACTIVE', now()) returning id),
 						profile as (insert into user_profiles (user_id, display_name, avatar_key)
 							select id, :name, 'bolt' from player)
 					insert into user_statistics (user_id, rating) select id, 1000 from player""")

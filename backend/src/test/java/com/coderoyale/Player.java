@@ -75,6 +75,20 @@ public class Player extends Browser {
 		return post(BATTLES + id + "/rematch", null);
 	}
 
+	/** Starts a battle against the computer. */
+	public MvcTestResult playComputer(String difficulty) {
+		return post(BATTLES + "computer", Map.of("difficulty", difficulty));
+	}
+
+	public MvcTestResult replay(Object id) {
+		return get(BATTLES + id + "/replay");
+	}
+
+	/** The last battles, the newest first. */
+	public List<Map<String, Object>> lastBattles() {
+		return JsonPath.read(text(get("/api/v1/battles")), "$");
+	}
+
 	public MvcTestResult tryToSearch(String difficulty) {
 		return post(QUEUE, Map.of("difficulty", difficulty));
 	}
