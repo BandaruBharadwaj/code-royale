@@ -8,7 +8,7 @@ The design is shown as two diagrams because one would be unreadable.
 ## Diagram A: accounts, questions and battles
 
 These tables exist since Phase 3. `REFRESH_TOKENS` followed in Phase 4 together with the login.
-`expires_at` and `active` followed in Phase 7.
+`expires_at` and `active` followed in Phase 7, and `kind` in Phase 11.
 
 ```mermaid
 erDiagram
@@ -32,6 +32,7 @@ erDiagram
         varchar email UK
         varchar username UK
         varchar password_hash
+        varchar kind
         varchar status
         timestamptz created_at
     }
@@ -151,7 +152,7 @@ means: a user plays in many battles, once in each.
 
 ## Diagram B: progress, rewards and learning
 
-The three `LEARNING` tables follow in Phase 11. All others exist.
+The three `LEARNING` tables follow in Phase 12. All others exist.
 
 ```mermaid
 erDiagram
@@ -258,10 +259,17 @@ hold even then, because PostgreSQL refuses the second row.
 | Hidden tests stay out of messages | `compiler_message` only together with `COMPILE_ERROR` | Saving what a program printed, which could be a hidden test |
 | Names are unique in any spelling | Unique on `lower(email)` and `lower(username)` | "Asha" and "asha" as two players |
 
+| Only players can sign in | `email` and `password_hash` are filled for the `kind` `PLAYER`, and empty for `GUEST` and `COMPUTER` | A guest or the computer with a password |
+| Names show who is who | Only guests and the computer have a hyphen in their `username` | A player who pretends to be the computer |
+| There is one computer | `UNIQUE (kind)` on `users`, only for `COMPUTER` | Two accounts for the same opponent |
+
 All of them are in place, and `DatabaseRulesTest` tries to break each one.
 
 ## Design notes
 
+- **`users.kind`** is `PLAYER`, `GUEST` or `COMPUTER`. When a guest signs up, only this row changes. All battles,
+  rewards and settings belong to the same id and stay where they are.
+- **Replays have no table.** They are read from `submissions`, `battles` and `battle_results`.
 - **`battles.difficulty`:** the question is chosen only when both players are known, so that
   neither has seen it. Until then the battle has to remember the chosen difficulty.
 - **`battles.expires_at`:** when a lobby or a ready check is over.
@@ -314,9 +322,9 @@ All of them are in place, and `DatabaseRulesTest` tries to break each one.
 |---|---|
 | `seasons`, `season_rankings` | 10 |
 | `avatar_items`, `user_avatar_items` | 10 |
-| `tournaments`, `tournament_rounds`, `tournament_entries` | 11 |
-| `battle_rounds` (several questions per battle, for Battle Royale) | 11 |
-| `hints` | 12 |
+| `tournaments`, `tournament_rounds`, `tournament_entries` | 12 |
+| `battle_rounds` (several questions per battle, for Battle Royale) | 12 |
+| `hints` | 13 |
 
 Phase 3 created the core that every battle needs. From here on, each phase creates only the
 tables it uses, so there are no empty tables that later turn out to be wrong.

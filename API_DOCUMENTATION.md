@@ -68,11 +68,13 @@ Outside `/api/v1` there is also `GET /actuator/health` for monitoring. It answer
 | Method | Path | Purpose | Status |
 |---|---|---|---|
 | POST | `/auth/register` | Create an account and sign in | **Working** |
+| POST | `/auth/guest` | Play without an account | **Working** |
 | POST | `/auth/login` | Get an access token and refresh cookie | **Working** |
 | POST | `/auth/refresh` | Get a new access token with the cookie | **Working** |
 | POST | `/auth/logout` | Cancel the refresh token of this browser | **Working** |
 | GET | `/users/me` | Own profile | **Working** |
 | PATCH | `/users/me` | Change display name, bio, avatar | **Working** |
+| POST | `/users/me/account` | Turn a guest into a player with an email and a password | **Working** |
 | GET | `/players/{username}` | Public profile, without the email address | **Working** |
 
 #### Register and log in
@@ -92,6 +94,7 @@ POST /api/v1/auth/register
   "expiresInSeconds": 900,
   "user": {
     "username": "Asha",
+    "guest": false,
     "email": "asha@example.com",
     "displayName": "Asha",
     "avatarKey": "crown",
@@ -113,7 +116,16 @@ JavaScript cannot read. It is valid for 14 days or until logout.
 | Email or password wrong | 401, without saying which one |
 | Account blocked | 403, only after the right password |
 | Logins from one address | 10 wrong ones for one email, 100 wrong ones in total, per 15 minutes |
-| Sign-ups from one address | 100 per hour |
+| Sign-ups from one address | 100 per hour, guests included |
+
+#### Play as a guest
+
+`POST /auth/guest` needs no body and answers like `register`, with status 201. The name is chosen by the server,
+for example `Guest-7KQ2XM`, `guest` is true and `email` is empty. A guest may do everything that a player may.
+There is no password, so the account can only be used in the browser that has the cookie.
+
+`POST /users/me/account` takes the same body as `/auth/register` and answers with the new profile. Everything the
+guest has earned stays, and the player remains signed in. An account that is not a guest gets 409.
 
 #### Change the profile
 
@@ -285,7 +297,7 @@ did not pass.
 
 There is no way to get the output of a submission, because it could contain hidden tests.
 
-### Matchmaking and battles (Phases 7 to 9)
+### Matchmaking and battles (Phases 7 to 9, and 11)
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|
@@ -295,6 +307,8 @@ There is no way to get the output of a submission, because it could contain hidd
 | POST | `/battles/challenges` | Open a lobby for a friend | **Working** |
 | GET | `/battles/challenges/{code}` | Who invites you, before you join | **Working** |
 | POST | `/battles/challenges/{code}/join` | Join by invite code | **Working** |
+| POST | `/battles/computer` | Start a battle against the computer | **Working** |
+| GET | `/battles` | Your last 20 finished battles, the newest first | **Working** |
 | GET | `/battles/current` | The lobby or battle you are in, or 204 | **Working** |
 | GET | `/battles/{id}` | One of your battles, with everything you may know | **Working** |
 | POST | `/battles/{id}/ready` | Confirm ready | **Working** |
@@ -303,6 +317,7 @@ There is no way to get the output of a submission, because it could contain hidd
 | POST | `/battles/{id}/submissions` | Submit code | **Working** |
 | POST | `/battles/{id}/surrender` | Give up. Doing it twice changes nothing | **Working** |
 | POST | `/battles/{id}/rematch` | Meet the same opponent again | **Working** |
+| GET | `/battles/{id}/replay` | Everything both players sent in a finished battle | **Working** |
 
 There is deliberately no endpoint for sending a score or finishing a battle. The result is part of the battle
 itself, see [the result](#example-the-result).
@@ -375,7 +390,7 @@ battles, except `run`, answer in the same form:
 ```
 
 `revision` goes up with every change. If two answers overtake each other, the higher number is right.
-`deadlineAt`, `question` and `work` are empty until the battle starts, and `result` until it is `COMPLETED`.
+`matchType` is `FRIEND`, `RANDOM` or `COMPUTER`. `deadlineAt`, `question` and `work` are empty until the battle starts, and `result` until it is `COMPLETED`.
 
 | Status | Meaning |
 |---|---|
@@ -399,11 +414,18 @@ player sends wrong code.
 | If a random match fails | Whoever was ready goes back to the line with the time already waited |
 | Leaving | Possible until the countdown starts, then 409 |
 | At the same time | One lobby or battle per player. Otherwise 409 |
-| Limits per minute | 20 searches, 10 lobbies, 20 wrong invite codes. Otherwise 429 |
+| Limits per minute | 20 searches, 10 lobbies and battles against the computer together, 20 wrong invite codes. Otherwise 429 |
 | Battles of other players | 404, like unknown ones |
 | Closed or unknown invite codes | 404. Somebody else was faster: 409 |
 | Blocked accounts | 403 |
 | Redis does not answer | 503 for random matches. Lobbies still work |
+
+#### Example: play the computer
+
+`POST /battles/computer` with `{ "difficulty": "EASY" }` answers 201 with a battle that is already in its
+countdown. Nobody has to press Ready. The opponent is `Royale-Bot` with an empty `rating`, and everything else
+works like a battle between two people. The result has no ratings, and its `reward` has the lines of practice
+instead of `BATTLE`. A search for a random opponent ends.
 
 #### Example: submit code in a battle
 
@@ -502,6 +524,9 @@ When the battle is `COMPLETED`, its `result` shows who won and why:
 
 Battles from Phase 8 have no `result`, because there were no points yet.
 
+After a battle against the computer, `ratingBefore` and `ratingAfter` are empty, and `reward.lines` can have the
+source `PRACTICE` (the first solution of this question).
+
 #### Example: rematch
 
 `POST /battles/{id}/rematch` needs no body and answers with the new lobby. The first player opens it, and the
@@ -513,6 +538,60 @@ battle is true.
 | Which battles | `COMPLETED` or `VOID`, otherwise 409 |
 | Difficulty | The same as before |
 | Everything else | Like a friend challenge: 10 per minute, one battle at a time, open for 10 minutes |
+| Against the computer | There is no lobby. The answer is a new battle in its countdown |
+
+#### Example: the last battles
+
+`GET /battles` lists only battles with a result:
+
+```json
+[
+  {
+    "id": "cff4ca88-2916-4c14-8eae-57eafa12d2fc",
+    "matchType": "COMPUTER", "difficulty": "EASY", "questionTitle": "Energy refills",
+    "completedAt": "2026-12-28T07:31:08.412Z",
+    "outcome": "WIN", "points": 970, "opponentPoints": 380, "ratingChange": null,
+    "opponentUsername": "Royale-Bot", "opponentName": "Royale Bot", "opponentAvatarKey": "robot"
+  }
+]
+```
+
+`ratingChange` is empty if the battle did not change the rating.
+
+#### Example: a replay
+
+`GET /battles/{id}/replay` shows what both players sent, and how many points each code was worth at that moment:
+
+```json
+{
+  "id": "cff4ca88-2916-4c14-8eae-57eafa12d2fc",
+  "matchType": "COMPUTER", "difficulty": "EASY",
+  "question": "energy-refills", "questionTitle": "Energy refills",
+  "startsAt": "2026-12-28T07:29:24.901Z",
+  "endedAt": "2026-12-28T07:31:07.950Z",
+  "deadlineAt": "2026-12-28T07:39:24.901Z",
+  "outcome": "WIN", "endReason": "CLINCHED",
+  "you": {
+    "username": "Asha", "displayName": "Asha R.", "avatarKey": "gem", "points": 970,
+    "codes": [
+      {
+        "receivedAt": "2026-12-28T07:29:50.633Z", "status": "WRONG_ANSWER",
+        "testsPassed": 5, "testsTotal": 10, "runtimeMs": 212, "points": 380,
+        "sourceCode": "class Solution { ... }"
+      }
+    ]
+  },
+  "opponent": { "username": "Royale-Bot", "displayName": "Royale Bot", "avatarKey": "robot", "points": 380, "codes": [] }
+}
+```
+
+| Rule | Value |
+|---|---|
+| Battles of other players, and unknown ones | 404 |
+| The battle is still running, or its last code is being checked | 409. Nobody can read the opponent's code before the result is certain |
+| Battles that did not take place or did not count | 409 |
+| `testsPassed` | Empty if the sandbox could not check this code |
+| Hidden tests | Never part of the answer, only how many were passed |
 
 ### Progress and rewards (Phase 10)
 
@@ -628,7 +707,7 @@ coins:
 new list. Newer ones stay unread, so nothing that arrives at the same moment is missed. Notifications are kept for
 30 days.
 
-### Learning and hints (Phases 11 and 12)
+### Learning and hints (Phases 12 and 13)
 
 | Method | Path | Purpose | Status |
 |---|---|---|---|

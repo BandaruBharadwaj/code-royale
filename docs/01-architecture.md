@@ -57,19 +57,19 @@ Package root: `com.coderoyale`. Each module has the same inside shape:
 
 | Module | Owns | Phase |
 |---|---|---|
-| `auth` | Login, registration, JWT, refresh tokens | 4 |
+| `auth` | Login, registration, guests, JWT, refresh tokens | 4, 11 |
 | `user` | Accounts, roles, profiles, statistics, levels, ranks, coins and avatars | 4, 10 |
 | `question` | Questions, test cases, starter code | 5 |
 | `evaluation` | Judge0 client, waiting line, comparing answers, checking our own solutions | 6 |
 | `submission` | Run and Submit, saving submissions, rate limits, results | 6 |
 | `matchmaking` | Line for random matches, limits for friend challenges | 7 |
-| `battle` | Lobby, ready check, timers, choosing the question, the battle itself | 7, 8 |
+| `battle` | Lobby, ready check, timers, choosing the question, the battle itself, the computer opponent, last battles and replays | 7, 8, 11 |
 | `live` | WebSocket connections: who may connect, listen and for how long | 8 |
 | `scoring` | Score formula, early end, Elo rating. Only calculates and knows no database | 9 |
 | `gamification` | Who gets which reward: XP, daily bonus, achievements | 9, 10 |
 | `leaderboard` | Rankings of the month, by rating and of all time. Has no tables of its own | 10 |
-| `learning` | Worlds, missions, quizzes | 11 |
-| `hints` | Hints and explanations | 12 |
+| `learning` | Worlds, missions, quizzes | 12 |
+| `hints` | Hints and explanations | 13 |
 | `notification` | The list behind the bell, and sending it to open pages | 10 |
 | `admin` | Moderation of players. Questions are managed inside `question` | Later |
 
@@ -113,6 +113,10 @@ the new rating. So `BattleReferee` calls `user` and `gamification` directly.
 | 23 | **The ranking of a month is calculated from the ledger** | No monthly job that could fail, no copies that could be wrong, and old months stay as they were. |
 | 24 | **Achievements are written in Java, not in a table** | Each one is a rule, and rules need tests. A new one needs one line of code and no migration. |
 | 25 | **The website never asks for a reward** | There is no such request, so nobody can repeat or forge one. |
+| 26 | **A guest is a normal account** without an email and a password | No second kind of player anywhere in the code, and signing up later keeps everything because it is still the same account. |
+| 27 | **The computer sends real programs** | Its code goes through the same sandbox, the same limits and the same scoring as the code of a player. Nothing about its points is invented. |
+| 28 | **The plan of the computer comes from the id of the battle** | The moments look random but can be calculated again at any time. So nothing has to be saved, and after a restart it carries on. |
+| 29 | **A replay is not recorded** | It is built from the submissions, which are kept anyway. The points at every moment come from the same formula as the result, so the two cannot disagree. |
 
 ## How signing in works
 
@@ -160,6 +164,18 @@ sequenceDiagram
 - **Without Redis** only random matches stop. Friends meet through PostgreSQL alone.
 - **All end times are in PostgreSQL.** `BattleTimer` looks every second which lobby, ready check,
   countdown or battle is over. A restart of the backend forgets nothing.
+
+## How the computer plays
+
+The computer has one account, `Royale-Bot`, that nobody can sign in to. For every one of the 12 questions it has
+two programs of its own: a first try with a typical mistake, and a correct solution.
+
+1. After between 8 and 15 percent of the time, it sends the first try.
+2. After between 45 and 75 percent of the time, it sends the solution.
+
+`BattleTimer` looks every second whether it is the computer's turn, and `BattleRoom` sends the program exactly
+like code from a player. So the opponent sees the same news as in every battle, and the result comes from the same
+rules. Automated tests run all 24 programs: each first try fails, and each solution passes.
 
 ## How a submission is evaluated
 
@@ -238,6 +254,7 @@ code-royale/
 ├── infra/              Docker Compose files
 ├── scripts/            Start and test commands for Windows
 ├── docs/               Design documents
+├── .github/workflows/  Automated tests on GitHub
 ├── README.md
 ├── PROJECT_STATUS.md
 └── API_DOCUMENTATION.md

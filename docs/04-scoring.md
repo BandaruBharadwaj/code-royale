@@ -141,7 +141,7 @@ solving questions are still possible, because the player has really solved somet
 | Loss, but solved correctly | 60 × difficulty |
 | Loss, some tests passed | 25 × difficulty |
 | Draw or loss without a single passed test | 0 |
-| First solution of a question in practice | 40 × difficulty |
+| First solution of a question in practice or against the computer | 40 × difficulty |
 | First solution of the day, in practice or in a battle | 10 × days in a row, at most 50 |
 | Achievement | See below, each one once |
 
@@ -154,6 +154,10 @@ the other.
 
 A question that was solved in a battle before still brings its XP for practice, because the player
 has to write it again without the clock.
+
+**Battles against the computer count as practice.** They have the same points and the same winner rules, but
+they change neither rating nor wins, and losing one costs nothing. A question pays once, whether it was solved in
+practice or against the computer first.
 
 ### Levels and ranks
 
@@ -209,16 +213,17 @@ only change how a player looks, never the chances in a battle.
 | Good habit | Solve a question on 3 days in a row | 50 |
 | One full week | Solve a question on 7 days in a row | 150 |
 | Unstoppable | Solve a question on 30 days in a row | 500 |
-| Into the arena | Finish your first battle | 25 |
-| First victory | Win a battle | 50 |
+| Into the arena | Finish a battle against another player | 25 |
+| First victory | Win a battle against another player | 50 |
 | Contender | Win 10 battles | 200 |
 | Champion | Win 50 battles | 500 |
-| Flawless | Win a battle by solving the question at the first try | 100 |
+| Flawless | Beat another player by solving the question at the first try | 100 |
 | Giant slayer | Beat somebody whose rating is at least 100 points higher | 150 |
 | Rising star | Reach a rating of 1200 | 200 |
 
 Half of them need no victory, because learning counts as much as winning. The server checks them
-whenever a question is solved or a battle ends. Battles for fun do not count as battles or wins.
+whenever a question is solved or a battle ends. Battles for fun and battles against the computer do not count as
+battles or wins.
 
 ### Leaderboards
 
@@ -243,6 +248,8 @@ with the XP.
 | Spending the same coins twice | The player's row is locked while buying, and a constraint forbids spending more than was earned |
 | Moving the own clock to keep a streak | Only the clock of the server counts |
 | Solving the same question again and again | It brings XP once. Later it only counts for the day |
+| Beating the computer again and again | It brings XP once per question, like practice, and never rating |
+| Reading the opponent's code early | A replay exists only after the result is saved |
 | Two friends trading wins | Rewards only for the first 3 battles within 24 hours against the same person |
 | Hard-coding public answers | Hidden tests carry 80% of the correctness points |
 | Printing hidden inputs | After **Submit**, nothing that the program printed or returned is shown |

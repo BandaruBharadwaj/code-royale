@@ -1,7 +1,7 @@
 # 0. Project brief
 
-The requirements as given by the project owner, lightly condensed. Changes agreed later
-are listed at the end.
+The requirements at the start of the project, lightly condensed. Later changes are listed at the
+end.
 
 ## Vision
 
@@ -103,17 +103,17 @@ submission restrictions.
 
 ## Way of working
 
-- Work in 13 phases, never everything at once.
-- After each phase: explain, run tests, fix errors, update `README.md`, `PROJECT_STATUS.md`
-  and `API_DOCUMENTATION.md`, explain how to run it, and **wait for approval**.
-- Do not delete or overwrite existing files without permission.
-- Do not invent test results or claim an untested integration works.
-- Explain technical decisions in beginner-friendly language.
+- Work in phases, never everything at once. The [roadmap](06-roadmap.md) lists them.
+- A phase is finished when its tests pass, the documents are updated, and it was tried on the running
+  application.
+- Results of tests are never invented, and nothing counts as working before it was tested.
+- Technical decisions are written down with their reasons, in simple language.
 
-## Agreed changes
+## Changes
 
 | Date | Change |
 |---|---|
 | 25 December 2026 | Spring Boot 4.2.x instead of 3.x, because free support for 3.5 ended on 30 June 2026 |
 | 25 December 2026 | A new private repository instead of an existing one |
 | 25 December 2026 | Renamed from Interview Battle Arena to **Code Royale** |
+| 28 December 2026 | Guests, a computer opponent and replays, so that one visitor alone can try everything |

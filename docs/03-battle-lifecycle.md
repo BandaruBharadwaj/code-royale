@@ -6,6 +6,7 @@
 stateDiagram-v2
     [*] --> LOBBY: friend challenge created
     [*] --> READY_CHECK: random match found
+    [*] --> COUNTDOWN: battle against the computer
     LOBBY --> READY_CHECK: friend joins
     LOBBY --> CANCELLED: closed or 10 min pass
     READY_CHECK --> COUNTDOWN: both press Ready
@@ -49,9 +50,9 @@ flowchart TD
     A["Player presses Find Match"] --> B["Added to Redis queue,<br/>sorted by rating"]
     B --> C{"Someone within<br/>the rating range?"}
     C -- "No" --> D["Widen the range<br/>by 50 every 5 s"]
-    D --> E{"Waited 60 s?"}
+    D --> E{"Waited 20 s?"}
     E -- "No" --> C
-    E -- "Yes" --> F["Offer: keep waiting,<br/>challenge a friend, or practice"]
+    E -- "Yes" --> F["Suggest the computer, a friend<br/>or practice, and go on searching"]
     C -- "Yes" --> G["Remove both players<br/>in one atomic step"]
     G --> H["Create battle,<br/>start 15 s ready check"]
 ```
@@ -63,6 +64,13 @@ flowchart TD
   10 seconds the place is lost.
 - If one player misses the ready check or declines, the other goes back to the queue, and the time already
   waited still counts.
+
+### Play the computer
+
+One click starts the countdown, because the computer is always ready. It counts as practice: XP for the first
+solution of a question, but no rating, no wins and no battle XP. Otherwise, somebody could climb the ranking
+without ever meeting a person. How it plays is explained in
+[Architecture](01-architecture.md#how-the-computer-plays).
 
 ### Choosing the question
 
@@ -112,6 +120,12 @@ Both players can press **Rematch**. The first one opens a lobby that belongs to 
 one sees "wants to play again" on the result page. With the same button, they join that lobby. If both press
 at the same moment, there is still only one lobby.
 
+### The replay
+
+Both players can watch a finished battle again: who sent which code at which moment, how many tests it passed and
+how the points developed. It exists from the moment the result is saved, never earlier. A battle can still be
+won while the last code is being checked, so until then the server refuses it.
+
 ### What each player can see
 
 | Information | You | Opponent |
@@ -120,7 +134,7 @@ at the same moment, there is still only one lobby.
 | Points, and where they come from | After the battle | After the battle |
 | Input and output of failed **public** tests | Yes, with **Run** | No |
 | Details of **hidden** tests | Never, only pass or fail | Never |
-| Your code | Yes | Only after the battle, if you share it |
+| Your code | Yes | Only in the replay, once the result is certain |
 
 ## Timer rules
 

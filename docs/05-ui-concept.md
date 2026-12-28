@@ -43,16 +43,19 @@ am I facing, how much time is left, and who is ahead.
 | 6 | Live battle | `/battle/:id` | Participants | 8 |
 | 7 | Battle result | `/battle/:id`, after the end | Participants | 9 |
 | 8 | Practice arena | `/practice`, `/practice/:slug` | Player | 5 |
-| 9 | Learning worlds | `/learn`, `/learn/:world` | Player | 11 |
+| 9 | Learning worlds | `/learn`, `/learn/:world` | Player | 12 |
 | 10 | Leaderboard | `/leaderboard` | Player | 10 |
 | 11 | Player profile | `/players/:username` | Player | 4 |
 | 12 | Achievements | `/achievements` | Player | 10 |
-| 13 | Tournaments | `/tournaments` | Player | 11 |
-| 14 | Admin | `/admin`, `/admin/questions/new`, `/admin/questions/:id` | Admin | 5 onwards |
+| 13 | Tournaments | `/tournaments` | Player | 12 |
+| 14 | Replay | `/battle/:id/replay` | Participants | 11 |
+| 15 | Keep the progress of a guest | `/account` | Guests | 11 |
+| 16 | Admin | `/admin`, `/admin/questions/new`, `/admin/questions/:id` | Admin | 5 onwards |
 
 ```mermaid
 flowchart LR
     L["Landing"] --> R["Register / Login"]
+    L -- "Play now, as a guest" --> B
     R --> D["Dashboard"]
     D --> F["Find match"]
     D --> C["Friend lobby"]
@@ -63,6 +66,8 @@ flowchart LR
     F --> B["Live battle"]
     C --> B
     B --> RS["Result"]
+    RS --> RP["Replay"]
+    D --> RP
     RS -- "Rematch" --> C
     RS -- "Next match" --> F
     RS -- "Study this topic" --> W
@@ -157,7 +162,31 @@ earned.
 - A battle that did not count says why, instead of showing a rating that has not changed.
 - Below the XP, a list explains where they come from: battle, daily bonus, achievements, a new level or rank. It is
   left out if the battle is the only source.
-- The topic to study (Phase 11) will follow here.
+- Guests see a short note that their progress exists only in this browser, with a button to sign up.
+- The topic to study (Phase 12) will follow here.
+
+## Replay
+
+```text
+┌──────────────────────────────────────────────────────────────────┐
+│  Energy refills          Victory against Royale Bot, 970 : 380   │
+│                                                                  │
+│  1000 │                                              ●───        │
+│       │           ●──────────────────────────◆───────┤           │
+│     0 │───────────┘──────────────────────────┘                   │
+│       ├──────────────────────○───────────────────────┤           │
+│  [ Play ] [ Previous step ] [ Next step ]            00:52       │
+│                                                                  │
+│  ASHA   Code 1 of 2   380     │  ROYALE BOT   no code yet   0    │
+│  class Solution { ...         │                                  │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+- The chart shows the points of both players over time. The two differ by colour **and** by the shape of their
+  marks, because blue and violet look alike to some people.
+- Playing always takes 20 seconds, however long the battle was. The slider, the buttons, the arrow keys and a click
+  on a mark all move the same clock.
+- Lines that are new in a code are marked, so it is easy to see what solved the problem.
 
 ## Rewards
 

@@ -1,23 +1,90 @@
 # Project status
 
-**Current phase:** 10, XP, ranks, achievements and leaderboards. Finished, waiting for approval.
-**Last updated:** 26 December 2026
+**Current phase:** 11, guests, a computer opponent, replays and automated tests on GitHub. Finished.
+**Last updated:** 28 December 2026
 
 | Phase | Status |
 |---|---|
-| 1. Requirements, architecture, database, UI concept, roadmap | Approved on 25 December 2026 |
-| 2. Project setup and Judge0 trial | Approved on 25 December 2026 |
-| 3. PostgreSQL, entities, migrations | Approved on 25 December 2026 |
-| 4. Authentication and profiles | Approved on 25 December 2026 |
-| 5. Question bank and editor | Approved on 25 December 2026 |
-| 6. Judge0 evaluation | Approved on 25 December 2026 |
-| 7. Matchmaking and lobby | Approved on 26 December 2026 |
-| 8. Live 1v1 battles | Approved on 26 December 2026 |
-| 9. Scoring and results (**MVP complete**) | Approved on 26 December 2026 |
-| 10. XP, ranks, achievements, leaderboards | **Done, waiting for approval** |
-| 11. Learning missions and other modes | Not started |
-| 12. Hints and explanations | Not started |
-| 13. Security review and deployment | Not started |
+| 1. Requirements, architecture, database, UI concept, roadmap | Done, 25 December 2026 |
+| 2. Project setup and Judge0 trial | Done, 25 December 2026 |
+| 3. PostgreSQL, entities, migrations | Done, 25 December 2026 |
+| 4. Authentication and profiles | Done, 25 December 2026 |
+| 5. Question bank and editor | Done, 25 December 2026 |
+| 6. Judge0 evaluation | Done, 25 December 2026 |
+| 7. Matchmaking and lobby | Done, 26 December 2026 |
+| 8. Live 1v1 battles | Done, 26 December 2026 |
+| 9. Scoring and results (**MVP complete**) | Done, 26 December 2026 |
+| 10. XP, ranks, achievements, leaderboards | Done, 26 December 2026 |
+| 11. Guests, computer opponent, replays, tests on GitHub | **Done, 28 December 2026** |
+| 12. Learning missions and other modes | Not started |
+| 13. Hints and explanations | Not started |
+| 14. Security review and deployment | Not started |
+
+## Phase 11
+
+The game needed two people at the same time, so a visitor could not try it alone. Now one click is enough.
+
+| Part | State |
+|---|---|
+| **Play now:** one click on the start page leads into a battle, without an account | Done, tested |
+| **Guests** can do everything that players can, and keep all of it when they sign up later | Done, tested |
+| **The computer as an opponent** on all three difficulties, with real programs in the real sandbox | Done, tested |
+| **Replays:** both codes, every submission and the points over time | Done, tested |
+| **Your last battles** in the arena, with rating change and a link to the replay | Done, tested |
+| **Automated tests on GitHub** for every push | Done, tested |
+
+### Tested
+
+- **Real battles against the computer** on the real server with the real sandbox: a script played all three
+  difficulties with a win, a defeat, a surrender and a late win, and compared points, XP, list and replay. One battle
+  ran in untouched real time for almost 8 minutes, and the computer moved exactly when it should. All 24 programs of the
+  computer went through the sandbox: every first try failed, every solution passed.
+- **Against the running server as a dishonest player:** 73 checks. Replays of strangers and of running battles, a
+  guest who wants to become an admin, 30 new battles or 10 sign-ups of one guest in the same moment, signing in as
+  the computer, and 110 guests from one address. Nobody got anything they should not have. The attacks of Phase 10
+  still fail too.
+- **In a real browser:** from the first click on **Play now** through battle, result and replay to the new account, also
+  with the keyboard only. Windows 320, 375, 768, 1000, 1100 and 1366 pixels wide.
+- **Updating:** the new version updated a copy of the real development database, which was in the state of Phase 10. The
+  account and its battles kept everything, and a guest could play on it at once.
+- Backend: 976 automated tests. Website: 221 automated tests and the code check (oxlint).
+- **On GitHub:** the first run failed, because an older test did not know the new field `guest` in the profile. Now
+  everything passes there, in about 7 minutes. 10 tests with hostile programs need the sandbox, so they are skipped on
+  GitHub and run only on the development computer.
+- **Do the tests notice mistakes?** 24 faults were built into copies of the backend and 26 into copies of the
+  website. The tests first missed 5 of them. Those tests were improved, and now all 50 are found.
+
+### Found and fixed while testing
+
+- **A new page opened at the scroll position of the old one**, so it could begin somewhere in the middle. This was wrong
+  since Phase 4. Every page now starts at its top, and going back returns to the old place.
+- One of the tests for live connections gave the computer only one second of real time, so it failed when the computer
+  was busy. It now stops the clock.
+- On phones 320 pixels wide, the start page could be moved 2 pixels to the side.
+- In a replay, `>=` looked like one special sign, because the font joins the two.
+- The computer was shown with a rating of 1000, although it has none.
+- Three achievements said "a battle", but battles against the computer do not count for them. They now say "against
+  another player".
+- After 60 seconds of searching, the page suggested something else. For somebody alone on the server, that is far too
+  long. Now it takes 20 seconds, and the computer is the first suggestion.
+
+### Known limits
+
+- **A guest exists in one browser only.** Whoever deletes the cookies or logs out loses the progress. The page
+  warns before logging out.
+- **Guest accounts are never deleted automatically**, and guests with enough points appear in the leaderboards.
+- **At most 100 new accounts and guests per hour from one address.** A whole class behind one address could reach
+  this limit.
+- The computer knows only the first 12 questions. New ones need two programs of its own. Until then, battles
+  against the computer leave them out.
+- After a battle, both players can read each other's code. A question that one of them has solved is then no
+  longer a secret for the other one.
+- The tests with hostile programs need the sandbox and do not run on GitHub.
+
+### To handle later
+
+- **Phase 14:** delete guests who have not played for a long time, and read the real address behind a proxy, because the
+  limit for new accounts depends on it.
 
 ## Phase 10
 
@@ -84,9 +151,9 @@
 
 ### To handle later
 
-- **Phase 11:** missions bring XP through `RewardService` with a source of their own, so that the database
+- **Phase 12:** missions bring XP through `RewardService` with a source of their own, so that the database
   refuses the same mission twice.
-- **Phase 13:** measure the leaderboards again on the real server.
+- **Phase 14:** measure the leaderboards again on the real server.
 
 ## Phase 9
 
@@ -149,7 +216,7 @@
 
 ### To handle later
 
-- **Phase 13:** look for pairs of accounts that only play against each other.
+- **Phase 14:** look for pairs of accounts that only play against each other.
 
 ## Phase 8
 
@@ -212,11 +279,7 @@ passed and says that points follow. Only after a surrender the winner is already
 
 ### To handle later
 
-- **Phase 9:** decide the winner where `BattleRoom.finishIfJudged` completes the battle, in the same
-  transaction, and write `battle_results`. Add the clinch rule to `BattleRoom.judged`. Battles that were
-  completed in Phase 8 have no result, so the result page must be able to say that. The end of a battle is
-  shown by `BattleOver.jsx`, and its text "Points and the winner are what we build next" must go.
-- **Phase 13:** the web server in front of the backend must pass on `/ws` and keep such connections open.
+- **Phase 14:** the web server in front of the backend must pass on `/ws` and keep such connections open.
   Limit how many connections without a sign-in one address can open.
 
 ## Phase 7
@@ -229,8 +292,6 @@ passed and says that points follow. Only after a surrender the winner is already
 | The server chooses a question that neither player knows, and keeps it secret | Done, tested |
 | Nobody is ever in two battles, checked twice: by Redis and by PostgreSQL | Done, tested |
 | Website pages for searching and for the lobby, also after a reload | Done, tested |
-
-Everybody's rating is 1000 until Phase 9 calculates it.
 
 ### Tested
 
@@ -271,8 +332,7 @@ Everybody's rating is 1000 until Phase 9 calculates it.
 
 ### To handle later
 
-- **Phase 9:** calculate the rating in `user_statistics`. Matching uses it already.
-- **Phase 13:** measure the speed on the real server, also while it is busy. On an overloaded computer, a
+- **Phase 14:** measure the speed on the real server, also while it is busy. On an overloaded computer, a
   program can need more than twice its normal time, and a good solution could then hit the time limit.
   Consider a pause after declining several matches.
 
@@ -325,11 +385,6 @@ Everybody's rating is 1000 until Phase 9 calculates it.
 - The website shows only the last result. There is no list of earlier submissions yet.
 - The time of a single test is measured inside the program and could be faked. It is only shown to the
   player and must never decide a score.
-
-### To handle later
-
-- **Phase 9:** `reference_time_ms` is measured for all questions. Both times include about 0.1 seconds
-  for the start of Java, so tune the efficiency bands with real numbers.
 
 ## Phase 5
 
@@ -397,11 +452,11 @@ Everybody's rating is 1000 until Phase 9 calculates it.
 
 - **No email check and no password reset yet.** Nobody proves that an email is theirs, and a
   forgotten password can only be changed in the database. Both need a service that sends
-  email. Decide before the public launch, at the latest in Phase 13.
+  email. Decide before the public launch, at the latest in Phase 14.
 - Signing up reveals whether an email already has an account.
 - After blocking an account or changing its role, it takes up to 15 minutes until it counts.
 - Logging out in one tab leaves other open tabs usable for up to 15 minutes.
-- The limits count per internet address. For Phase 13: read the real address behind a proxy,
+- The limits count per internet address. For Phase 14: read the real address behind a proxy,
   limit successful logins and the request size, and switch off the Swagger page.
 
 ## Phase 3
@@ -448,12 +503,12 @@ There are no new API endpoints. Nothing writes to the tables yet except the migr
 ## Decided
 
 - Spring Boot 4.2.x instead of 3.x, because free support for 3.5 ended on 30 June 2026.
-- The GitHub repository is private.
 - The project is called Code Royale (first named Interview Battle Arena). Other projects use
   this name too, so check it again before a public launch.
 - The Phase 1 design, including the scoring formula, the clinch rule, and friend challenges
   before random matchmaking.
-- The project lives in `C:\Users\banda\dev\code-royale`, outside OneDrive.
+- The project folder should not lie in a folder that is synchronised to a cloud, because the tools write thousands of
+  small files.
 - Student code runs on Java 21, the same version as the backend.
 
 ## Found out about Judge0
@@ -463,7 +518,6 @@ There are no new API endpoints. Nothing writes to the tables yet except the migr
   `ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT` and `..._MEMORY_LIMIT` switch that off.
 - **The official image contains only Java 13.** Our own image adds Java 21.
 - **It needs about 15 GB of disk space** and a few hundred MB of memory while idle.
-
 - **Its answers are cached for a second.** Asking through `/submissions/batch` avoids that. Together
   with a prepared archive of Java's own classes, a check takes about 1 second instead of 2 to 4.
 - **It keeps every program for ever.** Our backend deletes each one after reading the result, so no
