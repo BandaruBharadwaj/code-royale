@@ -15,6 +15,7 @@ hs_err_pid*
 # Frontend
 node_modules/
 dist/
+dist-demo/
 coverage/
 .vite/
 
