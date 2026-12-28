@@ -1,0 +1,66 @@
+.last-battles h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+.last-battles ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.last-battles li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.last-battles li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.last-battles li[data-outcome='WIN'] strong {
+  color: var(--win);
+}
+
+.last-battles p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.last-battles__facts,
+.last-battles__points span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.last-battles__points {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-align: right;
+}
+
+.last-battles__points span {
+  display: block;
+  font-weight: 400;
+}
+
+@media (max-width: 40rem) {
+  .last-battles li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-inline: 0;
+  }
+
+  .last-battles__points {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .last-battles__points span {
+    display: inline;
+    margin-left: 0.75rem;
+  }
+}

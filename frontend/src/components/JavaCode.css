@@ -1,0 +1,56 @@
+.java {
+  margin: 0;
+  padding-block: 0.75rem;
+  overflow: auto;
+  background: var(--bg-1);
+  counter-reset: line;
+  font: 0.8125rem / 1.65 var(--font-mono);
+  /* Otherwise >= looks like one sign */
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+
+.java code {
+  display: inline-block;
+  min-width: 100%;
+  font: inherit;
+  font-variant-ligatures: inherit;
+}
+
+.java__line {
+  display: block;
+  padding-right: 1.25rem;
+  border-left: 3px solid transparent;
+  counter-increment: line;
+}
+
+.java__line::before {
+  content: counter(line) / '';
+  display: inline-block;
+  width: 2.5rem;
+  margin-right: 1rem;
+  color: var(--muted);
+  text-align: right;
+  user-select: none;
+}
+
+.java__line--new {
+  border-left-color: var(--win);
+  background: color-mix(in srgb, var(--win) 10%, transparent);
+}
+
+.java__comment {
+  color: var(--code-comment);
+}
+
+.java__keyword {
+  color: var(--code-keyword);
+}
+
+.java__number {
+  color: var(--code-number);
+}
+
+.java__string {
+  color: var(--code-string);
+}

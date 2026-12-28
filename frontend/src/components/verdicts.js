@@ -32,6 +32,13 @@ export function describeSubmission({ status, tests }) {
   return `${VERDICTS[status]}: ${countPassed(tests)} of ${tests.length} tests passed. ${next}`
 }
 
+/** A code in a replay, in a few words. */
+export function describeCode({ status, testsPassed, testsTotal }) {
+  if (status === 'SYSTEM_ERROR') return 'could not be checked'
+  const verdict = VERDICTS[status].toLowerCase()
+  return status === 'COMPILE_ERROR' ? verdict : `${verdict}, ${testsPassed} of ${testsTotal} tests`
+}
+
 export function describeEffort({ runtimeMs, memoryKb }) {
   return `It used ${(runtimeMs / 1000).toFixed(2)} seconds and ${Math.round(memoryKb / 1024)} MB, including the start of Java.`
 }

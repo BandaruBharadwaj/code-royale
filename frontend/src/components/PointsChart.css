@@ -1,0 +1,160 @@
+.points-chart {
+  margin: 0;
+}
+
+.points-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.points-chart__key {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+/* The players differ in shape too, for everybody who sees blue and violet as the same colour */
+.points-chart__key::before,
+.points-chart__mark::before {
+  content: '';
+  flex: none;
+  width: 0.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--side);
+}
+
+.points-chart__key--opponent::before,
+.points-chart__mark--opponent::before {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+.points-chart__key--you,
+.points-chart__mark--you {
+  --side: var(--you);
+}
+
+.points-chart__key--opponent,
+.points-chart__mark--opponent {
+  --side: var(--rival);
+}
+
+.points-chart__plot {
+  position: relative;
+  height: 12rem;
+  margin-left: 3.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.points-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.points-chart path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.points-chart__line--you {
+  stroke: var(--you);
+}
+
+.points-chart__line--opponent {
+  stroke: var(--rival);
+}
+
+.points-chart__line--later {
+  opacity: 0.25;
+}
+
+.points-chart__tick {
+  position: absolute;
+  right: calc(100% + 0.625rem);
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.points-chart__limit {
+  position: absolute;
+  inset: 20% 0 auto;
+  border-top: 1.5px dashed var(--muted);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.points-chart__limit span {
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+}
+
+.points-chart__now {
+  position: absolute;
+  inset-block: -0.375rem 0;
+  width: 1px;
+  background: var(--text);
+}
+
+/* The mark is small, but the place to click is not */
+.points-chart__mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.points-chart__mark::before {
+  box-shadow: 0 0 0 2px var(--bg-0);
+}
+
+.points-chart__mark[data-later='true']::before {
+  background: color-mix(in srgb, var(--side) 35%, var(--bg-0));
+}
+
+.points-chart__mark:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+
+.points-chart__mark:is(:hover, :focus-visible)::after {
+  content: attr(data-text) / '';
+  position: absolute;
+  bottom: calc(100% + 0.125rem);
+  width: max-content;
+  max-width: min(17rem, 70vw);
+  padding: 0.375rem 0.625rem;
+  background: var(--bg-2);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--text);
+  font: 0.8125rem / 1.4 var(--font-body);
+  pointer-events: none;
+  text-align: left;
+}
+
+.points-chart__mark[data-edge='start']::after {
+  left: 0;
+}
+
+.points-chart__mark[data-edge='end']::after {
+  right: 0;
+}

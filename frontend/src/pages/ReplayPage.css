@@ -1,0 +1,166 @@
+.replay {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+}
+
+/* Long lines of code must not make the page wider than the screen */
+.replay > *,
+.replay__codes > * {
+  min-width: 0;
+}
+
+.replay h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.replay__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+}
+
+.replay__controls input {
+  display: block;
+  /* As long as the chart above it. The middle of the handle has to reach both ends. */
+  width: calc(100% - 3.25rem + 1rem);
+  height: 1.5rem;
+  margin: 0 0 1rem 2.75rem;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
+.replay__controls > div,
+.replay__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.replay__controls .button--quiet {
+  padding: 0.8125rem 1.25rem;
+  font-size: 1rem;
+}
+
+.replay__controls .button {
+  min-width: 6rem;
+}
+
+.replay__controls [aria-disabled='true'] {
+  cursor: default;
+}
+
+.replay__controls p {
+  margin: 0 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.replay__controls p span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.replay__codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.replay__side {
+  display: flex;
+  flex-direction: column;
+  height: min(42rem, 80vh);
+  border-top: 3px solid var(--side);
+  background: var(--bg-1);
+}
+
+.replay__side--you {
+  --side: var(--you);
+}
+
+.replay__side--rival {
+  --side: var(--rival);
+}
+
+.replay__player {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+}
+
+.replay__player > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.replay__player h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.replay__player p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.replay__player .replay__points {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.replay__verdict {
+  margin: 0;
+  padding: 0.625rem 1.25rem;
+  background: var(--bg-2);
+  font-size: 0.875rem;
+}
+
+.replay__verdict[data-solved='true'] {
+  color: var(--win);
+}
+
+.replay__verdict span {
+  display: inline-block;
+  margin-left: 0.75rem;
+  color: var(--muted);
+}
+
+.replay__side .java {
+  flex: 1;
+  min-height: 0;
+}
+
+.replay__actions .button--quiet {
+  padding: 0.8125rem 1.5rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 56rem) {
+  .replay__codes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .replay__side {
+    height: auto;
+    max-height: 34rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .replay__controls p {
+    margin-left: 0;
+  }
+}
