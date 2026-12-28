@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import './CodeEditor.css'
 
+/** A download can also stop without an error. Nobody should wait for it during a battle. */
+const LONGEST_LOADING_MS = 10_000
+
 /**
  * An editor for Java. It keeps its text itself and only reports changes. To replace the
  * text, give the component a new key.
@@ -18,19 +21,26 @@ export default function CodeEditor({ label, initialValue, readOnly = false, onCh
 
   useEffect(() => {
     let editor = null
-    let closed = false
+    let isWaiting = true
+    function giveUp() {
+      if (isWaiting) setState('failed')
+      isWaiting = false
+    }
+    const timer = setTimeout(giveUp, LONGEST_LOADING_MS)
     // Loaded only when someone needs it, because it is larger than the rest of the website
     import('./monaco.js')
       .then(({ createEditor }) => {
-        if (closed) return
+        // Too late: the page is closed, or somebody already types into the simple editor
+        if (!isWaiting) return
         editor = createEditor(box.current, { ...start.current, onChange: (value) => report.current(value) })
+        isWaiting = false
         setState('ready')
       })
-      .catch(() => {
-        if (!closed) setState('failed')
-      })
+      .catch(giveUp)
+      .finally(() => clearTimeout(timer))
     return () => {
-      closed = true
+      isWaiting = false
+      clearTimeout(timer)
       editor?.dispose()
     }
   }, [])
