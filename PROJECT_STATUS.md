@@ -20,6 +20,10 @@
 | 13. Hints and explanations | Not started |
 | 14. Security review and deployment | Not started |
 
+**About the history:** each phase was first saved in one or two large commits. They were divided by topic afterwards, so
+that they are easier to read. Every part has the date on which its phase was finished, not the date on which that part
+was written. Only the end of each phase was tested as a whole. The tags `phase-01` to `phase-11` mark these states.
+
 ## Phase 11
 
 The game needed two people at the same time, so a visitor could not try it alone. Now one click is enough.
