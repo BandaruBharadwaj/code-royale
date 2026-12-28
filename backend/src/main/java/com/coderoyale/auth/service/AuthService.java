@@ -11,6 +11,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.coderoyale.auth.domain.RefreshToken;
 import com.coderoyale.auth.repository.RefreshTokenRepository;
@@ -38,6 +39,11 @@ public class AuthService {
 	private static final Duration REGISTRATION_PERIOD = Duration.ofHours(1);
 
 	private static final int REGISTRATIONS_PER_ADDRESS = 100;
+
+	/** Without signs that look alike. */
+	private static final String GUEST_SIGNS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+	private static final int GUEST_SIGNS_IN_NAME = 6;
 
 	private final SecureRandom random = new SecureRandom();
 
@@ -75,9 +81,36 @@ public class AuthService {
 	}
 
 	public Session register(String email, String username, String password, String address) {
-		this.limiter.count("register " + address, REGISTRATIONS_PER_ADDRESS, REGISTRATION_PERIOD);
+		countRegistration(address);
 		Long userId = this.users.create(email, username, this.passwordEncoder.encode(password));
 		return open(userId);
+	}
+
+	/**
+	 * For somebody who only wants to try the game. The account works like any other, but nobody can
+	 * sign in to it again, unless the guest signs up later.
+	 */
+	public Session playAsGuest(String address) {
+		countRegistration(address);
+		return open(this.users.createGuest("Guest-" + randomSigns()));
+	}
+
+	/** Keeps the progress of a guest. */
+	public MyProfile signUpGuest(Long userId, String email, String username, String password, String address) {
+		countRegistration(address);
+		return this.users.signUpGuest(userId, email, username, this.passwordEncoder.encode(password));
+	}
+
+	/** Guests count too. Otherwise, somebody could fill the database with them. */
+	private void countRegistration(String address) {
+		this.limiter.count("register " + address, REGISTRATIONS_PER_ADDRESS, REGISTRATION_PERIOD);
+	}
+
+	/** There are 900 million possibilities, so nobody meets a name that exists. */
+	private String randomSigns() {
+		return this.random.ints(GUEST_SIGNS_IN_NAME, 0, GUEST_SIGNS.length())
+			.mapToObj((i) -> GUEST_SIGNS.substring(i, i + 1))
+			.collect(Collectors.joining());
 	}
 
 	public Session login(String email, String password, String address) {

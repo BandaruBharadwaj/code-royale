@@ -49,6 +49,12 @@ class AuthController {
 				this.auth.register(body.email(), body.username(), body.password(), request.getRemoteAddr()));
 	}
 
+	@PostMapping("/guest")
+	@Operation(summary = "Try the game without an account. The guest is signed in like any other player")
+	ResponseEntity<SessionResponse> playAsGuest(HttpServletRequest request) {
+		return signedIn(HttpStatus.CREATED, this.auth.playAsGuest(request.getRemoteAddr()));
+	}
+
 	@PostMapping("/login")
 	@Operation(summary = "Sign in")
 	ResponseEntity<SessionResponse> login(@Valid @RequestBody LoginRequest body, HttpServletRequest request) {

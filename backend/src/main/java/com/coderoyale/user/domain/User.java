@@ -24,6 +24,10 @@ public class User {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	@Enumerated(EnumType.STRING)
+	private AccountKind kind;
+
+	/** Only players have an email and a password. */
 	private String email;
 
 	private String username;
@@ -43,19 +47,50 @@ public class User {
 	protected User() {
 	}
 
-	public User(String email, String username, String passwordHash, Role role, Instant createdAt) {
-		this.email = email;
+	private User(AccountKind kind, String username, Role role, Instant createdAt) {
+		this.kind = kind;
 		this.username = username;
-		this.passwordHash = passwordHash;
 		this.status = UserStatus.ACTIVE;
 		this.createdAt = createdAt;
 		this.roles.add(role);
+	}
+
+	public static User player(String email, String username, String passwordHash, Role role, Instant createdAt) {
+		User user = new User(AccountKind.PLAYER, username, role, createdAt);
+		user.email = email;
+		user.passwordHash = passwordHash;
+		return user;
+	}
+
+	/** Somebody who only wants to try the game. Nobody can sign in to this account again. */
+	public static User guest(String username, Role role, Instant createdAt) {
+		return new User(AccountKind.GUEST, username, role, createdAt);
+	}
+
+	public static User computer(String username, Role role, Instant createdAt) {
+		return new User(AccountKind.COMPUTER, username, role, createdAt);
+	}
+
+	/** Turns a guest into a player who can sign in. */
+	public void signUp(String email, String username, String passwordHash) {
+		if (this.kind != AccountKind.GUEST) {
+			throw new IllegalStateException("Only guests can sign up");
+		}
+		this.kind = AccountKind.PLAYER;
+		this.email = email;
+		this.username = username;
+		this.passwordHash = passwordHash;
 	}
 
 	public Long getId() {
 		return this.id;
 	}
 
+	public AccountKind getKind() {
+		return this.kind;
+	}
+
+	/** Empty for guests and the computer. */
 	public String getEmail() {
 		return this.email;
 	}

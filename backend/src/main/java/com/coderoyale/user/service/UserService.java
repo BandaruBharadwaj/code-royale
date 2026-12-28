@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.coderoyale.common.web.ApiException;
+import com.coderoyale.user.domain.AccountKind;
 import com.coderoyale.user.domain.Avatar;
 import com.coderoyale.user.domain.Role;
 import com.coderoyale.user.domain.RoleName;
@@ -24,7 +25,9 @@ import com.coderoyale.user.repository.UserStatisticsRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class UserService {
@@ -32,6 +35,10 @@ public class UserService {
 	private static final List<Avatar> FREE_AVATARS = Arrays.stream(Avatar.values())
 		.filter((avatar) -> avatar.getPrice() == 0)
 		.toList();
+
+	private static final String COMPUTER_USERNAME = "Royale-Bot";
+
+	private static final String COMPUTER_NAME = "Royale Bot";
 
 	private final UserRepository users;
 
@@ -43,33 +50,93 @@ public class UserService {
 
 	private final AvatarService avatars;
 
+	private final TransactionTemplate transaction;
+
 	private final Clock clock;
 
 	UserService(UserRepository users, UserProfileRepository profiles, UserStatisticsRepository statistics,
-			RoleRepository roles, AvatarService avatars, Clock clock) {
+			RoleRepository roles, AvatarService avatars, TransactionTemplate transaction, Clock clock) {
 		this.users = users;
 		this.profiles = profiles;
 		this.statistics = statistics;
 		this.roles = roles;
 		this.avatars = avatars;
+		this.transaction = transaction;
 		this.clock = clock;
 	}
 
 	/** Creates a player. Nobody can become an admin by signing up. */
 	@Transactional
 	public Long create(String email, String username, String passwordHash) {
-		Role player = this.roles.findByName(RoleName.PLAYER).orElseThrow();
-		User user = new User(email, username, passwordHash, player, this.clock.instant());
+		return add(User.player(email, username, passwordHash, playerRole(), this.clock.instant()), username,
+				chooseAvatar(username));
+	}
+
+	/** Creates an account without email and password. */
+	@Transactional
+	public Long createGuest(String username) {
+		return add(User.guest(username, playerRole(), this.clock.instant()), username, chooseAvatar(username));
+	}
+
+	/**
+	 * Turns a guest into a player. The new name replaces the old one everywhere, and everything that
+	 * the guest has earned stays.
+	 */
+	@Transactional
+	public MyProfile signUpGuest(Long userId, String email, String username, String passwordHash) {
+		User user = this.users.findForChange(userId).orElseThrow(UserService::noAccount);
+		if (user.getKind() != AccountKind.GUEST) {
+			throw new ApiException(HttpStatus.CONFLICT, "You have an account already.");
+		}
+		UserProfile profile = findProfile(userId);
+		if (profile.getDisplayName().equals(user.getUsername())) {
+			profile.setDisplayName(username);
+		}
+		user.signUp(email, username, passwordHash);
+		save(user);
+		return MyProfile.of(profile);
+	}
+
+	/**
+	 * The account of the computer. Must not be called in a transaction: if two players need it for
+	 * the first time at the same moment, the database refuses one of the two new accounts.
+	 */
+	@Transactional(propagation = Propagation.NEVER)
+	public Long getComputerId() {
+		return this.users.findIdOfComputer().orElseGet(() -> {
+			try {
+				return this.transaction.execute((status) -> add(
+						User.computer(COMPUTER_USERNAME, playerRole(), this.clock.instant()), COMPUTER_NAME,
+						Avatar.ROBOT));
+			}
+			catch (RuntimeException ex) {
+				return this.users.findIdOfComputer().orElseThrow(() -> ex);
+			}
+		});
+	}
+
+	private Role playerRole() {
+		return this.roles.findByName(RoleName.PLAYER).orElseThrow();
+	}
+
+	private static Avatar chooseAvatar(String username) {
+		return FREE_AVATARS.get(Math.floorMod(username.hashCode(), FREE_AVATARS.size()));
+	}
+
+	private Long add(User user, String displayName, Avatar avatar) {
+		save(user);
+		this.profiles.save(new UserProfile(user, displayName, avatar.getKey()));
+		this.statistics.save(new UserStatistics(user));
+		return user.getId();
+	}
+
+	private void save(User user) {
 		try {
 			this.users.saveAndFlush(user);
 		}
 		catch (DataIntegrityViolationException ex) {
 			throw alreadyTaken(ex);
 		}
-		Avatar avatar = FREE_AVATARS.get(Math.floorMod(username.hashCode(), FREE_AVATARS.size()));
-		this.profiles.save(new UserProfile(user, username, avatar.getKey()));
-		this.statistics.save(new UserStatistics(user));
-		return user.getId();
 	}
 
 	/**
@@ -172,8 +239,11 @@ public class UserService {
 	}
 
 	private UserProfile findProfile(Long userId) {
-		return this.profiles.findWithUser(userId)
-			.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "This account no longer exists."));
+		return this.profiles.findWithUser(userId).orElseThrow(UserService::noAccount);
+	}
+
+	private static ApiException noAccount() {
+		return new ApiException(HttpStatus.NOT_FOUND, "This account no longer exists.");
 	}
 
 	private static boolean isActive(User user) {
